@@ -9,6 +9,7 @@ configuration.
 
 ### Added
 
+- GreenPT’s EU endpoint with DeepSeek V4.1 Flash (2026-12-14) and GLM-5.4.
 - **Model radar**: a daily GitHub Actions job (`.github/workflows/model-radar.yml`, 02:00 UTC and on
   demand) compares `providers/*.toml` with the public [models.dev](https://models.dev) catalog (MIT)
   and opens or updates one pull request from `bot/model-radar` with proposed price, context-window

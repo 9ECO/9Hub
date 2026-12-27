@@ -1,0 +1,34 @@
+# verified: 2026-12-27 https://docs.greenpt.ai/chat-completion
+# verified: 2026-12-27 https://docs.greenpt.ai/model-limits
+# verified: 2026-12-27 https://docs.greenpt.ai/reasoning
+# verified: 2026-12-27 https://docs.greenpt.ai/pricing
+# verified: 2026-12-27 https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2026-12-24&endPeriod=2026-12-24&format=csvdata
+# EU endpoint. GreenPT bills API credits in EUR. USD estimates per 1M tokens
+# use the ECB reference rate for 2026-12-24 (1 EUR = 1.0695 USD).
+id = "greenpt"
+name = "GreenPT"
+wire = "openai-chat"
+base_url = "https://api.greenpt.ai"
+auth = { kind = "bearer" }
+docs = "https://docs.greenpt.ai/models"
+tier = "paid"
+
+[[models]]
+id = "deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash (2026-12-14)"
+context = 1000000
+max_output = 262144
+input_per_mtok = 0.363630
+output_per_mtok = 1.433130
+cache_read_per_mtok = 0.074865
+caps = ["tools", "vision", "streaming", "thinking", "prompt_cache"]
+
+[[models]]
+id = "glm-5.4"
+name = "GLM-5.4"
+context = 1000000
+max_output = 128000
+input_per_mtok = 1.28340
+output_per_mtok = 4.224525
+cache_read_per_mtok = 0.21390
+caps = ["tools", "vision", "streaming", "thinking", "prompt_cache"]

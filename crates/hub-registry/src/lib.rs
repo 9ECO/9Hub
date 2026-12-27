@@ -373,6 +373,10 @@ pub const BUILTIN_PROVIDER_FILES: &[(&str, &str)] = &[
         "gpt4all.toml",
         include_str!("../../../providers/gpt4all.toml"),
     ),
+    (
+        "greenpt.toml",
+        include_str!("../../../providers/greenpt.toml"),
+    ),
     ("groq.toml", include_str!("../../../providers/groq.toml")),
     (
         "hetzner.toml",
