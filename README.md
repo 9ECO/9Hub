@@ -472,20 +472,20 @@ Messages works too: point it at
 
 ## Supported providers
 
-Generated from [`providers/*.toml`](providers/): 118 API and local providers, all in v0.3.0
+Generated from [`providers/*.toml`](providers/): 119 API and local providers on main
 (the three opt-in CLI Bridge entries are covered under
-[CLI Bridge](#cli-bridge-experimental-opt-in)). Prices and model lists were verified on 2026-12-21 and 2026-12-22.
+[CLI Bridge](#cli-bridge-experimental-opt-in)). See each provider file for verification dates.
 "Catalog prices" means the price and context window come from the models.dev catalog, not from the
 provider's own price page: treat them as approximate. "Costed at $0" means no per-token price is
 recorded, so spend on that provider is under-reported.
 
-**At a glance (118):**
+**At a glance (119):**
 
 - **Model labs (16):** OpenAI, Anthropic, Google Gemini, xAI, Mistral, Cohere, DeepSeek, Meta, Amazon Nova, AI21, Arcee, Reflection AI, Sakana AI, poolside, WRITER, Upstage
 - **Fast inference & GPU clouds (28):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Inception, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
 - **Gateways & aggregators (13):** OpenRouter, NVIDIA NIM, Vercel AI Gateway, Requesty, Hugging Face, AI/ML API, Kilo, LLM Gateway, OpenCode Console, Abacus.AI, Poe, Venice, Cortecs
 - **Hyperscalers & platforms (8):** Amazon Bedrock, Azure OpenAI, Cloudflare Workers AI, Oracle OCI, Snowflake Cortex, DigitalOcean, Vultr, Hetzner
-- **Europe (8):** Scaleway, OVHcloud, STACKIT, Infomaniak, evroc, Berget, Regolo, CloudFerro
+- **Europe (9):** Scaleway, OVHcloud, STACKIT, Infomaniak, evroc, Berget, Regolo, CloudFerro, GreenPT
 - **China & Asia (22):** Qwen (Model Studio, Bailian), Z.ai / Zhipu, Moonshot Kimi (+ China), MiniMax (+ China), SiliconFlow (+ China), StepFun, Baidu Qianfan, Volcano Engine Ark, BytePlus, Tencent TokenHub, Huawei MaaS, SenseNova, Xiaomi MiMo, LongCat, Qiniu, ModelScope, Sarvam
 - **Local servers, no key (23):** Ollama, LM Studio, vLLM, llama.cpp, Jan, SGLang, LocalAI, TGI, Docker Model Runner, Xinference, LiteLLM Proxy, KoboldCpp, TabbyAPI, GPT4All, text-generation-webui, Lemonade, mistral.rs, exo, LMDeploy, llamafile, RamaLama, llama-swap, MLX LM
 
@@ -527,6 +527,7 @@ Full list with ids, tiers, model counts and free tiers:
 | GMI Cloud | `gmicloud` | paid | `openai-chat` | 4 | | Open catalog; catalog prices |
 | Google Gemini | `gemini` | paid | `gemini` | 6 | Yes (`hub/free`) | |
 | GPT4All (local) | `gpt4all` | local | `openai-chat` | 0 | Local | Open catalog; port 4891 |
+| GreenPT | `greenpt` | paid | `openai-chat` | 2 | | EU endpoint, USD estimates converted from EUR |
 | Groq | `groq` | cheap | `openai-chat` | 3 | Yes (`hub/free`) | |
 | Hetzner AI Inference | `hetzner` | cheap | `openai-chat` | 4 | | EU; catalog prices |
 | Huawei Cloud ModelArts MaaS | `huawei-maas` | cheap | `openai-chat` | 3 | | Catalog prices converted from CNY |
