@@ -1,36 +1,83 @@
-# verified: 2026-12-22 models.dev catalog via https://mastra.ai/models/providers/meta.md
+# verified: 2026-12-30 https://dev.meta.ai/docs/models
+# verified: 2026-12-30 https://dev.meta.ai/docs/pricing-rate-limits
+# verified: 2026-12-30 https://dev.meta.ai/docs/protocols/chat-completions
+# verified: 2026-12-30 https://dev.meta.ai/docs/reasoning
 # Meta's developer Model API for the Muse models, OpenAI-compatible at https://api.meta.ai/v1.
-# Prices and context windows are from the models.dev catalog (as shown on mastra.ai), not from the
-# provider's own price page; treat them as approximate.
+# Prices in USD per 1M tokens, Standard mode, from Meta's own price page. Prompt caching is automatic
+# and has no separate write price, so cache_write_per_mtok equals the input price.
+# Meta publishes no output limit for Muse Wonder and Muse Spark, so max_output is left out there.
+# The -contributor models were removed from the API on 2026-12-16.
+# Quirks: Chat Completions answers 400 to `stop`, `logprobs` and n > 1; reasoning cannot be turned off.
 id = "meta"
 name = "Meta Model API"
 wire = "openai-chat"
 base_url = "https://api.meta.ai"
 auth = { kind = "bearer" }
 docs = "https://dev.meta.ai/docs"
+key_url = "https://dev.meta.ai"
 signup_url = "https://dev.meta.ai"
 tier = "paid"
 
 [[models]]
 id = "muse-spark-1.3"
 name = "Muse Spark 1.3"
-context = 1000000
+context = 1048576
 input_per_mtok = 1.25
 output_per_mtok = 4.25
-caps = ["tools", "vision", "streaming", "thinking"]
+cache_read_per_mtok = 0.15
+cache_write_per_mtok = 1.25
+caps = ["tools", "vision", "streaming", "thinking", "prompt_cache"]
 
 [[models]]
 id = "muse-wonder-1.0"
 name = "Muse Wonder 1.0"
-context = 1000000
+context = 1048576
 input_per_mtok = 4.0
 output_per_mtok = 20.0
-caps = ["tools", "vision", "streaming", "thinking"]
+cache_read_per_mtok = 0.2
+cache_write_per_mtok = 4.0
+caps = ["tools", "vision", "streaming", "thinking", "prompt_cache"]
 
 [[models]]
 id = "muse-ember-1.1"
 name = "Muse Ember 1.1"
-context = 1000000
+context = 1048576
+max_output = 524288
 input_per_mtok = 0.07
 output_per_mtok = 0.35
-caps = ["tools", "vision", "streaming"]
+cache_read_per_mtok = 0.002
+cache_write_per_mtok = 0.07
+caps = ["tools", "vision", "streaming", "thinking", "prompt_cache"]
+
+[[models]]
+id = "muse-spark-1.2"
+name = "Muse Spark 1.2"
+context = 1048576
+input_per_mtok = 1.25
+output_per_mtok = 4.25
+cache_read_per_mtok = 0.15
+cache_write_per_mtok = 1.25
+caps = ["tools", "vision", "streaming", "thinking", "prompt_cache"]
+
+[[models]]
+id = "muse-spark-1.1"
+name = "Muse Spark 1.1"
+context = 1048576
+input_per_mtok = 1.25
+output_per_mtok = 4.25
+cache_read_per_mtok = 0.15
+cache_write_per_mtok = 1.25
+caps = ["tools", "vision", "streaming", "thinking", "prompt_cache"]
+
+# Requests with more than 200K input tokens are billed at $0.30 in / $0.012 cached / $1.50 out for the
+# whole request; the schema has no tiered prices, so the hub under-reports those.
+[[models]]
+id = "muse-ember-1.0"
+name = "Muse Ember 1.0"
+context = 1048576
+max_output = 524288
+input_per_mtok = 0.1
+output_per_mtok = 0.5
+cache_read_per_mtok = 0.004
+cache_write_per_mtok = 0.1
+caps = ["tools", "vision", "streaming", "thinking", "prompt_cache"]

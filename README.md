@@ -582,7 +582,7 @@ Full list with ids, tiers, model counts and free tiers:
 | LMDeploy (local) | `lmdeploy` | local | `openai-chat` | 0 | Local | Open catalog; port 23333 |
 | LocalAI (local) | `localai` | local | `openai-chat` | 0 | Local | Open catalog; port 8080 |
 | LongCat (Meituan) | `longcat` | cheap | `openai-chat` | 2 | | Open catalog; LongCat-2.6 Flash Preview unpriced |
-| Meta Model API | `meta` | paid | `openai-chat` | 3 | | Muse models; catalog prices |
+| Meta Model API | `meta` | paid | `openai-chat` | 6 | | Muse Wonder, Spark and Ember |
 | MiniMax | `minimax` | cheap | `anthropic-messages` | 4 | | Anthropic-compatible endpoint |
 | MiniMax (China) | `minimax-cn` | cheap | `anthropic-messages` | 2 | | Anthropic-compatible endpoint; China platform; catalog prices |
 | Mistral AI | `mistral` | paid | `openai-chat` | 4 | | |
