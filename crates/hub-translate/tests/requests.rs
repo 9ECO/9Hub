@@ -333,6 +333,24 @@ fn openai_reasoning_models_use_max_completion_tokens() {
 }
 
 #[test]
+fn muse_models_get_no_stop() {
+    let oa = json!({"model": "m", "max_tokens": 100, "stop": ["END"],
+        "messages": [{"role": "user", "content": "x"}]});
+    let an = json!({"model": "m", "max_tokens": 100, "stop_sequences": ["END"],
+        "messages": [{"role": "user", "content": "x"}]});
+    for (fmt, body) in [(OA, &oa), (AN, &an)] {
+        let ir = decode_request(fmt, body).unwrap();
+        let out = encode_request(OA, &ir, "muse-spark-1.3").unwrap();
+        assert!(out.get("stop").is_none());
+        assert_eq!(out["max_tokens"], json!(100));
+        for other in ["gpt-6-luna", "meta/muse-spark-1.3"] {
+            let out = encode_request(OA, &ir, other).unwrap();
+            assert_eq!(out["stop"], json!(["END"]), "{other}");
+        }
+    }
+}
+
+#[test]
 fn round_trip_openai_anthropic_openai() {
     for name in ["openai_basic", "openai_tools", "openai_images"] {
         let body = load_json(&format!("requests/{name}.json"));

@@ -225,6 +225,13 @@ fn is_reasoning_model(model: &str) -> bool {
             || model.starts_with("gpt-5"))
 }
 
+/// Muse models on the Meta Model API answer 400 to `stop`
+/// (<https://dev.meta.ai/docs/protocols/chat-completions>). Gateways use `vendor/model` ids and
+/// are left alone.
+fn rejects_stop(model: &str) -> bool {
+    model.starts_with("muse-")
+}
+
 pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<Value> {
     let mut body = Map::new();
     body.insert("model".into(), json!(upstream_model));
@@ -258,7 +265,7 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
             body.insert("top_p".into(), crate::util::f32_json(p));
         }
     }
-    if !req.stop.is_empty() {
+    if !req.stop.is_empty() && !rejects_stop(upstream_model) {
         body.insert("stop".into(), json!(req.stop));
     }
     if req.stream {

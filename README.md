@@ -203,7 +203,7 @@ instead (`anthropic/claude-sonnet-5-6`, or just `claude-sonnet-5-6`) to bypass p
 
 | Tier | Targets |
 |---|---|
-| primary | Claude Sonnet 5.6, Claude Sonnet 5.5, GPT-6.2 Sol, Gemini Helium (direct, then via OpenRouter) |
+| primary | Claude Sonnet 5.6, Claude Sonnet 5.5, GPT-6.2 Sol, Gemini Helium (direct, then via OpenRouter), Muse Spark 1.3 (direct) |
 | cheap | DeepSeek V4 Pro, DeepSeek V4.1 Flash (direct, then OpenRouter), Gemini 3.8 Flash, Claude Haiku 5.5, GPT-6 Luna, … |
 | local | Ollama `qwen3-coder`, `qwen3.5` |
 

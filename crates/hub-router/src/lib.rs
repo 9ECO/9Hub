@@ -107,6 +107,7 @@ pub fn default_profiles() -> Vec<Profile> {
         "anthropic/claude-sonnet-5-5",
         "openai/gpt-6.2-sol",
         "gemini/gemini-helium",
+        "meta/muse-spark-1.3",
         "openrouter/anthropic/claude-sonnet-5.6",
         "openrouter/anthropic/claude-sonnet-5.5",
         "openrouter/openai/gpt-6.2-sol",
@@ -2739,6 +2740,10 @@ mod tests {
             .expect("balanced");
         let tiers: Vec<&str> = balanced.tiers.iter().map(|t| t.name.as_str()).collect();
         assert_eq!(tiers, vec!["primary", "cheap", "local"]);
+        assert!(balanced.tiers[0]
+            .targets
+            .iter()
+            .any(|t| t == "meta/muse-spark-1.3"));
         assert_eq!(RouterConfig::default().default_profile, "balanced");
     }
 
