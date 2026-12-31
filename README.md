@@ -30,14 +30,15 @@ Smart fallback, multi-account keys, explainable routing, and fewer tokens spent 
 
 > 9Hub was called **9AIHub** until v0.3. Your settings, keys and history carry over: see [upgrading](docs/getting-started.md#upgrading-from-9aihub).
 >
-> **v0.4.0, the first release named 9Hub, is not out yet.** Until it is, `npx 9hub`, the install scripts, the Docker image, the `9hub-*` downloads and Homebrew do not work; build from source with `cargo install` below, or use [v0.3.0](https://github.com/9eco/9hub/releases/tag/v0.3.0), whose command is `9aihub`.
+> **Coming shortly:** `npx 9hub` and Homebrew. Until they are live, use the install scripts below.
 >
 > **Status: v0.4.** Router, CLI, web app, desktop app and server mode work end to end with API keys from
 > 118 providers (plus local servers) and 13 coding tools. It is early software: expect rough edges
 > and possible config changes before 1.0.
 > Bugs and ideas are welcome in [Issues](https://github.com/9eco/9hub/issues).
 
-**New in v0.3.0:** [118 providers and `hub/free`](#code-for-free) ·
+**New in v0.4.0:** [the web app with one command](#1-install) · better fallback when a model is retired or full ·
+[model radar](docs/model-radar.md). **New in v0.3.0:** [118 providers and `hub/free`](#code-for-free) ·
 [accounts, hub keys and your own domain](#remote-access-accounts-and-hub-keys) ·
 [team hub on a VPS (Docker + HTTPS)](#run-it-for-your-team-vps--docker) ·
 [Runaway Guard](#runaway-guard-stop-agents-that-loop) · [Secret Shield](#secret-shield-keys-never-leave-your-machine) ·
