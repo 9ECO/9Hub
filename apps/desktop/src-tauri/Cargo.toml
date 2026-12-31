@@ -2,7 +2,7 @@
 name = "ninehub-desktop"
 version = "0.4.0"
 description = "9Hub desktop app: tray + dashboard with the hub server embedded in-process"
-authors = ["9Hub contributors"]
+authors = ["9ECO team", "9Hub contributors"]
 license = "MIT"
 edition = "2021"
 rust-version = "1.85"

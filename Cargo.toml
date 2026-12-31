@@ -20,7 +20,7 @@ edition = "2021"
 license = "MIT"
 repository = "https://github.com/9eco/9hub"
 rust-version = "1.85"
-authors = ["9Hub contributors"]
+authors = ["9ECO team", "9Hub contributors"]
 
 [workspace.dependencies]
 hub-ir = { path = "crates/hub-ir" }

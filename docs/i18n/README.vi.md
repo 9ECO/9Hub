@@ -722,4 +722,11 @@ Tài liệu (tiếng Anh): [Getting started](../../docs/getting-started.md) · [
 
 ## Giấy phép
 
+<a href="https://github.com/9eco"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/9eco-logo-dark-bg.svg">
+  <img alt="9ECO" src="../../docs/images/brand/9eco-logo-light-bg.svg" width="72">
+</picture></a>
+
+9Hub được phát triển bởi team [9ECO](https://github.com/9eco), cùng các cộng tác viên từ cộng đồng mã nguồn mở.
+
 [MIT](../../LICENSE). Xem [NOTICE](../../NOTICE) để biết giấy phép của bên thứ ba.

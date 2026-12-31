@@ -696,4 +696,11 @@ Cursor는 자사 서버에서 사용자 정의 엔드포인트를 호출하므�
 
 ## 라이선스
 
+<a href="https://github.com/9eco"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/9eco-logo-dark-bg.svg">
+  <img alt="9ECO" src="../../docs/images/brand/9eco-logo-light-bg.svg" width="72">
+</picture></a>
+
+9Hub는 [9ECO](https://github.com/9eco) 팀이 오픈 소스 커뮤니티 기여자들과 함께 개발합니다.
+
 [MIT](../../LICENSE). 서드파티 라이선스는 [NOTICE](../../NOTICE)를 보세요.

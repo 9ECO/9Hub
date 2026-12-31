@@ -832,4 +832,12 @@ Docs: [Getting started](docs/getting-started.md) · [Configuration](docs/configu
 
 ## License
 
-[MIT](LICENSE). See [NOTICE](NOTICE) for third-party licenses.
+<a href="https://github.com/9eco"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/brand/9eco-logo-dark-bg.svg">
+  <img alt="9ECO" src="docs/images/brand/9eco-logo-light-bg.svg" width="72">
+</picture></a>
+
+9Hub is developed by the [9ECO](https://github.com/9eco) team, with contributions from the open-source community.
+
+[MIT](LICENSE). The license does not cover the 9Hub and 9ECO names and logos; see [NOTICE](NOTICE) for
+that and for third-party licenses.

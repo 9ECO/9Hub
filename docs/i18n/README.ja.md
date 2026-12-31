@@ -714,4 +714,11 @@ Cursor は自社サーバーからカスタムエンドポイントを呼ぶた�
 
 ## ライセンス
 
+<a href="https://github.com/9eco"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/9eco-logo-dark-bg.svg">
+  <img alt="9ECO" src="../../docs/images/brand/9eco-logo-light-bg.svg" width="72">
+</picture></a>
+
+9Hub は [9ECO](https://github.com/9eco) チームが、オープンソースコミュニティのコントリビューターとともに開発しています。
+
 [MIT](../../LICENSE)。サードパーティのライセンスは [NOTICE](../../NOTICE) を参照してください。
