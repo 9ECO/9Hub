@@ -8,7 +8,7 @@ use serde::Serialize;
 
 /// Directories searched before `PATH` (same syntax as `PATH`). Lets tests and unusual
 /// installs put a specific CLI first without changing the system `PATH`.
-pub const PATH_ENV: &str = "NINEAIHUB_BRIDGE_PATH";
+pub const PATH_ENV: &str = "NINEHUB_BRIDGE_PATH";
 
 const VERSION_TIMEOUT: Duration = Duration::from_secs(10);
 

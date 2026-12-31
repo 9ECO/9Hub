@@ -1,4 +1,4 @@
-//! The built-in harness `9aihub-mini/1` (ADR-016 §5). The loop runs in this
+//! The built-in harness `9hub-mini/1` (ADR-016 §5). The loop runs in this
 //! process and talks to the hub over loopback (`/v1/chat/completions`, a
 //! temporary hub key); the model's tools act on the throwaway workspace, and
 //! `run_command` executes in the sandbox with no network.
@@ -293,7 +293,7 @@ fn classify_http(status: u16, body: &str) -> EndReason {
         .unwrap_or_else(|| body.chars().take(300).collect());
     let text = format!("HTTP {status}: {msg}");
     match status {
-        429 if msg.contains("9AIHub key") => EndReason::OverBudget(text),
+        429 if msg.contains("9Hub key") => EndReason::OverBudget(text),
         429 if msg.contains("Runaway Guard") => EndReason::RequestError(text),
         429 | 500..=599 | 403 | 401 => EndReason::Infra(text),
         _ => EndReason::RequestError(text),
@@ -514,7 +514,7 @@ mod tests {
 
     #[test]
     fn http_errors_are_classified() {
-        let key = r#"{"error":{"message":"daily USD limit of $1.00 reached for 9AIHub key 'prove-x' (used $1.01)"}}"#;
+        let key = r#"{"error":{"message":"daily USD limit of $1.00 reached for 9Hub key 'prove-x' (used $1.01)"}}"#;
         assert!(matches!(classify_http(429, key), EndReason::OverBudget(_)));
         assert!(matches!(classify_http(429, "{}"), EndReason::Infra(_)));
         assert!(matches!(classify_http(503, "x"), EndReason::Infra(_)));

@@ -27,7 +27,7 @@ secrets apart), and the provider cannot use the placeholder to test guesses.
 | `openai_key` | `sk-proj-…`, `sk-svcacct-…`, `sk-admin-…`, legacy `sk-…T3BlbkFJ…` |
 | `anthropic_key` | `sk-ant-api03-…`, `sk-ant-admin01-…` and similar |
 | `api_key` | other `sk-` + 32 or more letters and digits (DeepSeek-style keys) |
-| `hub_key` | 9AIHub keys: `sk-hub-…`, `sk-hub-u-…`, `sk-hub-admin-…`, `sk-hub-view-…` |
+| `hub_key` | 9Hub keys: `sk-hub-…`, `sk-hub-u-…`, `sk-hub-admin-…`, `sk-hub-view-…` |
 | `google_api_key` | `AIza…` (35 characters after the prefix) |
 | `aws_access_key_id` | `AKIA…`, `ASIA…`, `ABIA…`, `ACCA…` (AWS's documentation key `…EXAMPLE` is skipped) |
 | `aws_secret_key` | 40-character secret after `aws_secret_access_key` / `secret_access_key` |
@@ -80,9 +80,9 @@ handle real secrets.
 
 - Route reason in the request log: `shield: masked 2 secrets (github_token, openai_key)` and
   `shield: restored 1`.
-- Response header: `x-9aihub-shield: masked=2`.
+- Response header: `x-9hub-shield: masked=2`.
 - Dashboard → Overview / Live → *Guard* panel: secrets masked and restored, counts by type.
-- `GET /api/guard` → `shield.stats`, `9aihub guard list`.
+- `GET /api/guard` → `shield.stats`, `9hub guard list`.
 
 Never values, never placeholders.
 
@@ -95,7 +95,7 @@ allowlist = ["^sk_test_", "AKIA0000"]   # regexes: matching values are left alon
 mandatory_for_hub_keys = false   # true: hub-key requests cannot opt out
 ```
 
-A client can skip the shield for one request with the header `x-9aihub-shield: off` (for example a
+A client can skip the shield for one request with the header `x-9hub-shield: off` (for example a
 deliberate "rotate this key" prompt). On a company server set `mandatory_for_hub_keys = true` and
 staff requests ignore that header; the owner can still opt out. The route reason records
 `shield: skipped` when a request opts out.

@@ -34,7 +34,7 @@ fn cookie_from(r: &reqwest::Response) -> Option<String> {
         .get_all("set-cookie")
         .iter()
         .filter_map(|v| v.to_str().ok())
-        .find(|c| c.contains("9aihub_session=") && !c.contains("Max-Age=0"))
+        .find(|c| c.contains("9hub_session=") && !c.contains("Max-Age=0"))
         .map(|c| c.split(';').next().unwrap().to_string())
 }
 
@@ -405,7 +405,7 @@ async fn csrf_is_required_for_cookie_writes() {
     // The cookie is Secure + HttpOnly + SameSite=Strict + __Host- over HTTPS.
     let r = hub.login("owner", OWNER_PW, Via::Public).await;
     let sc = r.headers()["set-cookie"].to_str().unwrap().to_string();
-    assert!(sc.starts_with("__Host-9aihub_session="), "{sc}");
+    assert!(sc.starts_with("__Host-9hub_session="), "{sc}");
     for attr in ["HttpOnly", "Secure", "SameSite=Strict", "Path=/"] {
         assert!(sc.contains(attr), "{sc} lacks {attr}");
     }
@@ -552,7 +552,7 @@ async fn totp_login_flow() {
     assert!(v["uri"]
         .as_str()
         .unwrap()
-        .starts_with("otpauth://totp/9AIHub:owner?secret="));
+        .starts_with("otpauth://totp/9Hub:owner?secret="));
     let code_at = |t: i64| {
         let raw = hub_server::crypto::base32_decode(&secret).unwrap();
         format!("{:06}", hub_server::crypto::hotp(&raw, (t / 30) as u64))
@@ -573,7 +573,7 @@ async fn totp_login_flow() {
         .await;
     assert_eq!(r.status(), 200);
     // The seed is in the secret store, not in SQLite or any response.
-    let db = std::fs::read(hub.dir.path().join("9aihub.db")).unwrap();
+    let db = std::fs::read(hub.dir.path().join("9hub.db")).unwrap();
     assert!(!String::from_utf8_lossy(&db).contains(&secret));
 
     // Password step → challenge, no cookie yet.
@@ -921,7 +921,7 @@ async fn browser_chat_uses_a_session_and_one_of_the_users_keys() {
     let eve = hub.session("eve", USER_PW, Via::Public).await;
     let send = |s: &Sess, key: &str, csrf: bool| {
         hub.with_session(Method::POST, "/v1/chat/completions", Via::Public, s, csrf)
-            .header("x-9aihub-key-id", key)
+            .header("x-9hub-key-id", key)
             .json(&chat_body("openai/gpt-6-luna"))
             .send()
     };

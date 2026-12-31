@@ -1,4 +1,4 @@
-//! `9aihub bridge list|enable|disable|test` (CLI Bridge, ADR-009).
+//! `9hub bridge list|enable|disable|test` (CLI Bridge, ADR-009).
 
 use std::time::Instant;
 
@@ -30,7 +30,7 @@ pub enum BridgeCmd {
 
 pub const TERMS_NOTE: &str = "CLI Bridge runs your own official CLI, signed in with your own \
 account. You are responsible for following your vendor's terms; it is meant for personal, \
-interactive-rate use. 9AIHub never reads or stores the CLI's credentials.";
+interactive-rate use. 9Hub never reads or stores the CLI's credentials.";
 
 fn bridges(paths: &Paths) -> Vec<Provider> {
     registry(paths)
@@ -99,9 +99,7 @@ async fn list(paths: &Paths) -> Result<()> {
             def.map(|b| b.login.as_str()).unwrap_or("?"),
         );
     }
-    println!(
-        "\nEnable one with `9aihub bridge enable <id>`, check it with `9aihub bridge test <id>`."
-    );
+    println!("\nEnable one with `9hub bridge enable <id>`, check it with `9hub bridge test <id>`.");
     println!("{TERMS_NOTE}");
     Ok(())
 }

@@ -1,11 +1,11 @@
-//! `9aihub share`: read-only viewer links for the web dashboard (ADR-007).
+//! `9hub share`: read-only viewer links for the web dashboard (ADR-007).
 //!
 //! Creates the viewer token (`sk-hub-view-…`) if missing and prints a link
 //! with the token in the URL fragment. `--tunnel` helps expose the hub through
-//! `cloudflared` or `tailscale` when they are installed; 9AIHub never bundles
+//! `cloudflared` or `tailscale` when they are installed; 9Hub never bundles
 //! or downloads them. Since ADR-008 the viewer link works on this computer and
 //! its LAN only: through a tunnel everybody signs in with an account, and
-//! `--tunnel cloudflare` turns on quick public access (`9aihub public`).
+//! `--tunnel cloudflare` turns on quick public access (`9hub public`).
 
 use std::process::{Command, Stdio};
 
@@ -103,7 +103,7 @@ async fn revoke(paths: &Paths) -> Result<()> {
         );
     }
     println!("Viewer access revoked: every shared link stops working now.");
-    println!("Run `9aihub share` again to create a new link (with a new token).");
+    println!("Run `9hub share` again to create a new link (with a new token).");
     Ok(())
 }
 
@@ -137,7 +137,7 @@ fn print_links(cfg: &Config, s: &ShareState) {
         println!();
     }
     println!("The token is in the URL fragment (#…), so it never reaches server or tunnel logs.");
-    println!("Revoke with `9aihub share --revoke`; replace with `9aihub share --rotate`.");
+    println!("Revoke with `9hub share --revoke`; replace with `9hub share --rotate`.");
 }
 
 pub async fn share(paths: &Paths, args: ShareArgs) -> Result<()> {
@@ -158,10 +158,10 @@ pub async fn share(paths: &Paths, args: ShareArgs) -> Result<()> {
                     "To open it from a phone or another network, expose the hub with a tunnel:"
                 );
                 println!(
-                    "  9aihub share --tunnel cloudflare   (public https URL, needs `cloudflared`)"
+                    "  9hub share --tunnel cloudflare   (public https URL, needs `cloudflared`)"
                 );
                 println!(
-                    "  9aihub share --tunnel tailscale    (your tailnet only, needs `tailscale`)"
+                    "  9hub share --tunnel tailscale    (your tailnet only, needs `tailscale`)"
                 );
             }
             Ok(())
@@ -176,7 +176,7 @@ use hub_server::find_on_path;
 // ---------------------------------------------------------------- cloudflare
 
 /// `--tunnel cloudflare`: since ADR-008 this turns on quick public access
-/// (`9aihub public setup --quick`). The hub runs `cloudflared` itself, and
+/// (`9hub public setup --quick`). The hub runs `cloudflared` itself, and
 /// everything on the tunnel needs a sign-in: view-only links are local only.
 async fn cloudflare(paths: &Paths, cfg: &Config) -> Result<()> {
     if find_on_path("cloudflared").is_none() {
@@ -185,13 +185,13 @@ async fn cloudflare(paths: &Paths, cfg: &Config) -> Result<()> {
     }
     if !server_running(cfg).await {
         bail!(
-            "9AIHub is not running at {}. Start it first (`9aihub serve`), then run \
-             `9aihub share --tunnel cloudflare` again",
+            "9Hub is not running at {}. Start it first (`9hub serve`), then run \
+             `9hub share --tunnel cloudflare` again",
             local_base_url(cfg)
         );
     }
     println!("Note: through a tunnel nothing is anonymous any more; people sign in with an");
-    println!("account (`9aihub user add <name>`). View-only links work on this computer/LAN only.");
+    println!("account (`9hub user add <name>`). View-only links work on this computer/LAN only.");
     println!();
     crate::remote::public(
         paths,
@@ -217,7 +217,7 @@ pub fn tailscale_dns_name(status_json: &str) -> Option<String> {
 }
 
 const TAILSCALE_HINT: &str =
-    "tailscale is not installed (9AIHub never downloads it). Install it from \
+    "tailscale is not installed (9Hub never downloads it). Install it from \
 https://tailscale.com/download, sign in, then run this again.";
 
 async fn tailscale(paths: &Paths, cfg: &Config) -> Result<()> {
@@ -242,21 +242,19 @@ async fn tailscale(paths: &Paths, cfg: &Config) -> Result<()> {
     println!();
     println!("Stop it later with `tailscale serve --https=443 off` (or `tailscale serve reset`).");
     println!("Only devices on your tailnet can reach it. `tailscale funnel` would make it public:");
-    println!("prefer `9aihub share --tunnel cloudflare` for a throwaway public link.");
+    println!("prefer `9hub share --tunnel cloudflare` for a throwaway public link.");
     println!();
     // ADR-008: `tailscale serve` adds forwarding headers, so the hub treats it as
     // public: view-only links get 403 there and everybody signs in.
     println!("Through Tailscale the hub is treated as remote (ADR-008): view-only links don't work there.");
-    println!(
-        "Sign in with an account instead (`9aihub user add <name>`; the owner with `--owner`)."
-    );
+    println!("Sign in with an account instead (`9hub user add <name>`; the owner with `--owner`).");
     match &dns {
         Some(name) => println!(
-            "Recorded {name}; it is served while public access is on (`9aihub public status`)."
+            "Recorded {name}; it is served while public access is on (`9hub public status`)."
         ),
         None => {
             println!("Could not read this machine's tailnet name (is Tailscale signed in?).");
-            println!("Once you know it, record it: 9aihub share --host <machine>.<tailnet>.ts.net");
+            println!("Once you know it, record it: 9hub share --host <machine>.<tailnet>.ts.net");
         }
     }
     Ok(())
@@ -306,6 +304,6 @@ mod tests {
 
     #[test]
     fn path_lookup_misses_unknown_tools() {
-        assert!(find_on_path("definitely-not-a-9aihub-tool").is_none());
+        assert!(find_on_path("definitely-not-a-9hub-tool").is_none());
     }
 }

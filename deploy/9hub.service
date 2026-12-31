@@ -1,0 +1,66 @@
+# systemd unit for 9Hub in server mode without Docker (docs/server-mode.md).
+# Put a TLS reverse proxy (e.g. Caddy) on the same host in front of it:
+#   reverse_proxy 127.0.0.1:31391 { flush_interval -1 }
+#
+# Install:
+#   sudo install -m 0755 9hub /usr/local/bin/9hub
+#   sudo useradd --system --home-dir /var/lib/9hub --shell /usr/sbin/nologin 9hub
+#   sudo install -d -m 0750 -o root -g 9hub /etc/9hub
+#   openssl rand -hex 32 | sudo install -m 0440 -o root -g 9hub /dev/stdin /etc/9hub/secrets.key
+#   echo 'NINEHUB_PUBLIC_URL=https://hub.example.com' | sudo tee /etc/9hub/9hub.env
+#   sudo cp 9hub.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now 9hub
+#   sudo -u 9hub NINEHUB_HOME=/var/lib/9hub 9hub user add admin --owner
+
+[Unit]
+Description=9Hub company API hub (server mode)
+Documentation=https://github.com/9eco/9hub/blob/main/docs/server-mode.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=9hub
+Group=9hub
+Environment=NINEHUB_HOME=/var/lib/9hub
+Environment=NINEHUB_SERVER=1
+Environment=NINEHUB_HOST=127.0.0.1
+Environment=NINEHUB_PORT=31391
+Environment=NINEHUB_SECRETS=file
+Environment=NINEHUB_SECRETS_KEY_FILE=/etc/9hub/secrets.key
+Environment=RUST_LOG=info
+# NINEHUB_PUBLIC_URL (required) and optional NINEHUB_TRUSTED_PROXIES.
+EnvironmentFile=/etc/9hub/9hub.env
+ExecStart=/usr/local/bin/9hub serve
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+StateDirectory=9hub
+StateDirectoryMode=0700
+UMask=0077
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

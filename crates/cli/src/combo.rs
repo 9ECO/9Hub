@@ -1,4 +1,4 @@
-//! `9aihub combo add|list|rm|test` (combo models, ADR-012).
+//! `9hub combo add|list|rm|test` (combo models, ADR-012).
 //!
 //! Uses the running hub's admin API when it answers, so the change is live at
 //! once; otherwise edits config.toml directly (read on the next start).
@@ -12,7 +12,7 @@ use crate::{admin, load_config, registry, server_running};
 
 #[derive(clap::Subcommand)]
 pub enum ComboCmd {
-    /// Create or replace a combo: `9aihub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol`
+    /// Create or replace a combo: `9hub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol`
     Add {
         /// Name clients send as the model, e.g. `my-coder`
         name: String,
@@ -88,7 +88,7 @@ pub fn build(
 
 fn print(combos: &[Combo]) {
     if combos.is_empty() {
-        println!("No combos. Add one: 9aihub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol");
+        println!("No combos. Add one: 9hub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol");
         return;
     }
     for c in combos {
@@ -193,7 +193,7 @@ pub async fn run(paths: &Paths, cmd: ComboCmd) -> Result<()> {
         }
         ComboCmd::Test { name } => {
             if !live {
-                bail!("the hub is not running; start it with `9aihub serve`");
+                bail!("the hub is not running; start it with `9hub serve`");
             }
             let key = name.trim().to_ascii_lowercase();
             let v: Value = admin(

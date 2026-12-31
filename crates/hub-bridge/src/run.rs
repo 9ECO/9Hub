@@ -110,7 +110,7 @@ pub async fn spawn<P: Send + 'static>(
     permit: P,
 ) -> Result<Session, BridgeError> {
     let workdir = tempfile::Builder::new()
-        .prefix("9aihub-bridge-")
+        .prefix("9hub-bridge-")
         .tempdir()
         .map_err(|e| BridgeError::transient(format!("cannot create a temp directory: {e}")))?;
     let mut cmd = Command::new(&inv.program);

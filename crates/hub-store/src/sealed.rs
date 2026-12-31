@@ -1,5 +1,5 @@
 //! Encrypted `secrets.json` (ADR-010 §6): XChaCha20-Poly1305 with a 32-byte key
-//! from `NINEAIHUB_SECRETS_KEY` or `NINEAIHUB_SECRETS_KEY_FILE`.
+//! from `NINEHUB_SECRETS_KEY` or `NINEHUB_SECRETS_KEY_FILE`.
 //!
 //! Each entry is sealed separately with a random 192-bit nonce and the secret id
 //! as associated data, so ciphertexts cannot be moved between ids. A sealed
@@ -18,12 +18,13 @@ use serde::{Deserialize, Serialize};
 use crate::{Result, StoreError};
 
 /// Environment variable holding the key (64 hex chars or base64 of 32 bytes).
-pub const SECRETS_KEY_ENV: &str = "NINEAIHUB_SECRETS_KEY";
+pub const SECRETS_KEY_ENV: &str = "NINEHUB_SECRETS_KEY";
 /// Environment variable naming a file that holds the key (same encodings).
-pub const SECRETS_KEY_FILE_ENV: &str = "NINEAIHUB_SECRETS_KEY_FILE";
+pub const SECRETS_KEY_FILE_ENV: &str = "NINEHUB_SECRETS_KEY_FILE";
 /// `format` value of an encrypted secrets file.
 pub const SEALED_FORMAT: &str = "9aihub-secrets/xchacha20poly1305/v1";
 
+// Former project name on purpose: part of the encrypted data (ADR-021).
 const CHECK_AAD: &[u8] = b"9aihub:check";
 const CHECK_PLAIN: &[u8] = b"9aihub-secrets-key-ok";
 const NONCE_LEN: usize = 24;
@@ -85,7 +86,7 @@ impl SecretsKey {
         Self(k)
     }
 
-    /// Hex encoding (for `9aihub secrets-key generate`).
+    /// Hex encoding (for `9hub secrets-key generate`).
     pub fn to_hex(&self) -> String {
         self.0.iter().map(|b| format!("{b:02x}")).collect()
     }
@@ -190,7 +191,7 @@ pub(crate) fn read(path: &Path, key: &SecretsKey) -> Result<BTreeMap<String, Str
         .map_err(|e| key_err(format!("{}: invalid encrypted file ({e})", path.display())))?;
     if file.format != SEALED_FORMAT {
         return Err(key_err(format!(
-            "{}: unsupported secrets format '{}' (written by a newer 9AIHub?)",
+            "{}: unsupported secrets format '{}' (written by a newer 9Hub?)",
             path.display(),
             file.format
         )));
@@ -359,7 +360,7 @@ mod tests {
         let both = SecretsKey::from_vars(|_| Some(hex.to_string()));
         assert!(both.is_err());
         let missing = SecretsKey::from_vars(|k| {
-            (k == SECRETS_KEY_FILE_ENV).then(|| "/nonexistent/9aihub.key".to_string())
+            (k == SECRETS_KEY_FILE_ENV).then(|| "/nonexistent/9hub.key".to_string())
         });
         assert!(missing.is_err());
     }

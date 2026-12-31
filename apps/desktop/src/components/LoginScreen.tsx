@@ -100,7 +100,7 @@ export function LoginScreen({ reason, onSignedIn }: { reason: string | null; onS
         <div className="mb-6 flex flex-col items-center text-center">
           <Logo className="size-11 rounded-[12px] shadow-[0_6px_24px_-6px_rgb(109_85_240/0.7)]" />
           <h1 className="mt-4 text-[20px] font-semibold tracking-[-0.015em] text-fg">
-            {step === "totp" ? "Two-step verification" : "Sign in to 9AIHub"}
+            {step === "totp" ? "Two-step verification" : "Sign in to 9Hub"}
           </h1>
           <p className="mt-1.5 text-[13px] text-muted">
             {step === "totp"
@@ -248,7 +248,7 @@ export function LoginScreen({ reason, onSignedIn }: { reason: string | null; onS
                     <>
                       {" "}
                       On this computer the admin token works too (
-                      <code className="font-mono text-muted">9aihub key --show</code>).
+                      <code className="font-mono text-muted">9hub key --show</code>).
                     </>
                   )}
                 </p>

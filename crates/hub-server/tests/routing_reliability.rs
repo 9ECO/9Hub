@@ -44,7 +44,7 @@ async fn empty_non_stream_reply_fails_over() {
     hub.add_account("openai", "B", &b).await;
     let r = hub.openai(chat("hi")).await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-attempts"], "2");
+    assert_eq!(r.headers()["x-9hub-attempts"], "2");
     let v: Value = r.json().await.unwrap();
     assert_eq!(v["choices"][0]["message"]["content"], "from B");
     let logs = hub.logs(1).await;
@@ -68,7 +68,7 @@ async fn empty_stream_fails_over_before_the_first_byte() {
     body["stream"] = json!(true);
     let r = hub.openai(body).await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-attempts"], "2");
+    assert_eq!(r.headers()["x-9hub-attempts"], "2");
     let text = r.text().await.unwrap();
     assert!(text.contains("Hel") && text.contains("[DONE]"), "{text}");
     assert_eq!(hits(&a).await, 1);

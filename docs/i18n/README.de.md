@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/logo-b-lockup-dark-bg.png">
-  <img alt="9AIHub" src="../../docs/images/brand/logo-b-lockup-light-bg.png" width="360">
+  <img alt="9Hub" src="../../docs/images/brand/logo-b-lockup-light-bg.png" width="360">
 </picture>
 
 **Der KI-Router, den Sie wirklich in der Firma betreiben können.**
@@ -12,29 +12,31 @@
 Ein einziges natives Binary von ~15 MB, speichersicher, etwa 26 MB RAM im Leerlauf. Kein Node, kein Docker.<br>
 Intelligentes Fallback, mehrere Keys pro Anbieter, nachvollziehbares Routing und weniger Tokens für verrauschte Tool-Ausgaben.
 
-[![CI](https://github.com/modoro-digital/9AiHub/actions/workflows/ci.yml/badge.svg)](https://github.com/modoro-digital/9AiHub/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/modoro-digital/9AiHub?include_prereleases&sort=semver)](https://github.com/modoro-digital/9AiHub/releases)
-[![Downloads](https://img.shields.io/github/downloads/modoro-digital/9AiHub/total)](https://github.com/modoro-digital/9AiHub/releases)
+[![CI](https://github.com/9eco/9hub/actions/workflows/ci.yml/badge.svg)](https://github.com/9eco/9hub/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/9eco/9hub?include_prereleases&sort=semver)](https://github.com/9eco/9hub/releases)
+[![Downloads](https://img.shields.io/github/downloads/9eco/9hub/total)](https://github.com/9eco/9hub/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Platforms](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)](https://github.com/modoro-digital/9AiHub/releases)
-[![GitHub stars](https://img.shields.io/github/stars/modoro-digital/9AiHub?style=social)](https://github.com/modoro-digital/9AiHub/stargazers)
+[![Platforms](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)](https://github.com/9eco/9hub/releases)
+[![GitHub stars](https://img.shields.io/github/stars/9eco/9hub?style=social)](https://github.com/9eco/9hub/stargazers)
 
 [Schnellstart](#quick-start) · [Funktionen](#features) · [Team / VPS](#run-it-for-your-team-vps--docker) · [Unterstützte Tools](#supported-tools) · [Anbieter](#providers) · [FAQ](#faq) · [Changelog](../../CHANGELOG.md)
 
 [🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇷🇺 Русский](README.ru.md) · 🇩🇪 **Deutsch** · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · [🇮🇩 Bahasa Indonesia](README.id.md)
 
-![9AIHub-Desktop-App: Übersicht](../../docs/images/overview.png)
+![9Hub-Desktop-App: Übersicht](../../docs/images/overview.png)
 
 </div>
 
 > [!NOTE]
 > Diese Übersetzung kann hinter dem englischen README zurückliegen, das die maßgebliche Quelle ist. Verbesserungen per Pull Request sind willkommen.
 
-> **Status: v0.3.** Router, CLI, Desktop-App und Servermodus funktionieren durchgängig mit API-Keys von 118 Anbietern
+> 9Hub hieß bis v0.3 **9AIHub**. Einstellungen, Schlüssel und Verlauf bleiben erhalten: siehe [Upgrade](../getting-started.md#upgrading-from-9aihub).
+>
+> **Status: v0.4.** Router, CLI, Desktop-App und Servermodus funktionieren durchgängig mit API-Keys von 118 Anbietern
 > (plus lokale Server) und 13 Coding-Tools. Es ist frühe Software: Rechnen Sie mit Ecken und Kanten und möglichen
 > Konfigurationsänderungen vor 1.0.
-> Bugs und Ideen sind in den [Issues](https://github.com/modoro-digital/9AiHub/issues) willkommen.
+> Bugs und Ideen sind in den [Issues](https://github.com/9eco/9hub/issues) willkommen.
 
 **Neu in v0.3.0:** [118 Anbieter und `hub/free`](#code-for-free) ·
 [Konten, Hub-Keys und eigene Domain](#remote-access-accounts-and-hub-keys) ·
@@ -46,17 +48,17 @@ Intelligentes Fallback, mehrere Keys pro Anbieter, nachvollziehbares Routing und
 
 ---
 
-<a id="why-9aihub"></a>
+<a id="why-9hub"></a>
 
-## Warum 9AIHub
+## Warum 9Hub
 
 Sie nutzen Claude Code in einem Terminal, OpenCode in einem anderen und Cline im Editor. Jedes Tool will seinen
 eigenen Key, seine eigene Base-URL, seine eigene Konfigurationsdatei. Läuft ein Key ins Rate Limit, bleibt Ihr Agent stehen.
 Und wer wissen will, was das alles kostet, öffnet fünf Dashboards.
 
-| Das Problem | Was 9AIHub tut |
+| Das Problem | Was 9Hub tut |
 |---|---|
-| Jedes Tool braucht eine eigene Einrichtung | `9aihub connect claude-code` schreibt die Konfiguration für Sie, mit Backup. `9aihub disconnect` stellt sie wieder her. |
+| Jedes Tool braucht eine eigene Einrichtung | `9hub connect claude-code` schreibt die Konfiguration für Sie, mit Backup. `9hub disconnect` stellt sie wieder her. |
 | Ein 429 und Ihr Agent steht | **Profile** weichen über Stufen und Anbieter aus, bevor das erste Byte Ihr Tool erreicht. |
 | „Warum hat er *dieses* Modell genommen?“ | Jede Anfrage protokolliert, **warum** sie dorthin geroutet wurde: welche Kandidaten übersprungen wurden und aus welchem Grund. |
 | Mehrere Keys für einen Anbieter | **Multi-Account**-Round-Robin mit Cooldown pro Key. Ein limitierter Key pausiert, die anderen arbeiten weiter. |
@@ -72,7 +74,7 @@ um Einrichtung mit einem Befehl, Routing, das Sie erklären können, und Kosten,
 ## So funktioniert es
 
 ```
-  Claude Code ─┐                    ┌───────────────── 9aihub (127.0.0.1:31391) ─────────────────┐
+  Claude Code ─┐                    ┌───────────────── 9hub (127.0.0.1:31391) ─────────────────┐
   OpenCode    ─┤  OpenAI Chat or    │                                                             │
   Cline       ─┼─ Anthropic ───────▶│  decode ─▶ Squeeze ─▶ Router ─▶ translate ─▶ upstream call   │
   Qwen Code   ─┤  Messages          │   (IR)    (tool output)  │       (wire format)              │
@@ -87,7 +89,7 @@ um Einrichtung mit einem Befehl, Routing, das Sie erklären können, und Kosten,
 ```
 
 1. Ihr Tool sendet eine normale Anfrage im Format OpenAI Chat Completions, OpenAI Responses oder Anthropic Messages.
-2. 9AIHub dekodiert sie in ein einheitliches internes Format, wendet Squeeze auf die Tool-Ergebnisse an und wählt aus
+2. 9Hub dekodiert sie in ein einheitliches internes Format, wendet Squeeze auf die Tool-Ergebnisse an und wählt aus
    Ihrem Profil eine geordnete Liste von Kandidaten.
 3. Es übersetzt die Anfrage in das Wire-Format des Anbieters (OpenAI, Anthropic oder Gemini), streamt die Antwort
    im Format *Ihres Tools* zurück und schreibt Metadaten in ein lokales SQLite-Ledger.
@@ -100,19 +102,19 @@ um Einrichtung mit einem Befehl, Routing, das Sie erklären können, und Kosten,
 
 ```bash
 # From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
+cargo install --locked --git https://github.com/9eco/9hub ninehub
 ```
 
 - **Vorgefertigte Binaries** für Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) und Windows (x86_64)
-  hängen an jedem [GitHub Release](https://github.com/modoro-digital/9AiHub/releases), mit SHA-256-Prüfsummen.
+  hängen an jedem [GitHub Release](https://github.com/9eco/9hub/releases), mit SHA-256-Prüfsummen.
 - Installer für die **Desktop-App** (`.dmg`, `.msi`/`.exe`, `.AppImage`/`.deb`) finden Sie auf derselben Release-Seite.
   Sie sind vorerst nicht signiert.
 - **Homebrew** (macOS und Linux, CLI mit eingebautem Dashboard):
-  `brew install modoro-digital/tap/9aihub`, danach `9aihub serve` oder `brew services start nineaihub`.
+  `brew install 9eco/tap/9hub`, danach `9hub serve` oder `brew services start ninehub`.
   Meldet brew, dass der Tap nicht existiert, ist er noch nicht veröffentlicht: Nutzen Sie bis dahin die fertigen
   Binaries. Für die Desktop-App gibt es noch keinen Cask, weil sie weder signiert noch notarisiert ist
   ([Details](../../docs/getting-started.md#homebrew)).
-- **Docker** (Servermodus, für einen gemeinsamen Team-Hub): `docker pull ghcr.io/modoro-digital/9aihub:0.3.0`,
+- **Docker** (Servermodus, für einen gemeinsamen Team-Hub): `docker pull ghcr.io/9eco/9hub:0.4.0`,
   oder die Compose-Datei mit automatischem HTTPS unter [Für Ihr Team betreiben](#run-it-for-your-team-vps--docker).
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -122,12 +124,12 @@ cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
 Die Desktop-Builds sind noch nicht code-signiert, daher warnt Ihr Betriebssystem beim ersten Öffnen.
 Wenn Sie sicher sein wollen, dass die Datei von uns stammt, prüfen Sie zuerst die SHA-256-Prüfsumme auf der Release-Seite.
 
-- **macOS:** Öffnen Sie die `.dmg`, ziehen Sie 9AIHub in „Programme“ und starten Sie es einmal – macOS blockiert es.
+- **macOS:** Öffnen Sie die `.dmg`, ziehen Sie 9Hub in „Programme“ und starten Sie es einmal – macOS blockiert es.
   Gehen Sie zu **Systemeinstellungen → Datenschutz & Sicherheit**, scrollen Sie nach unten, klicken Sie auf **Dennoch öffnen** und bestätigen Sie.
   (Seit macOS 15 Sequoia funktioniert Rechtsklick → Öffnen für unsignierte Apps nicht mehr.)
-  Meldet macOS, die App sei „beschädigt“, führen Sie einmal `xattr -dr com.apple.quarantine /Applications/9AIHub.app` aus.
+  Meldet macOS, die App sei „beschädigt“, führen Sie einmal `xattr -dr com.apple.quarantine /Applications/9Hub.app` aus.
 - **Windows:** SmartScreen zeigt „Windows protected your PC“. Klicken Sie auf **More info** und dann auf **Run anyway**.
-- **Linux:** `chmod +x 9AIHub_*.AppImage` und starten, oder das `.deb` installieren.
+- **Linux:** `chmod +x 9Hub_*.AppImage` und starten, oder das `.deb` installieren.
 
 Sie möchten keine unsignierten Apps ausführen? Nutzen Sie die CLI (`cargo install` oben) und öffnen Sie das Dashboard
 im Browser unter `http://127.0.0.1:31391/`.
@@ -135,12 +137,12 @@ im Browser unter `http://127.0.0.1:31391/`.
 ### 2. Starten, Key hinzufügen, Tool verbinden
 
 ```bash
-9aihub                                          # start the router on http://127.0.0.1:31391
-echo "$ANTHROPIC_API_KEY" | 9aihub add-key anthropic   # key is read from stdin, stored in your OS keychain
-9aihub connect claude-code                      # point Claude Code at 9AIHub (backup + reversible)
+9hub                                          # start the router on http://127.0.0.1:31391
+echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
+9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
 
-Starten Sie `claude` neu, führen Sie `/status` aus, und Sie sollten die Base-URL von 9AIHub sehen. Das war's.
+Starten Sie `claude` neu, führen Sie `/status` aus, und Sie sollten die Base-URL von 9Hub sehen. Das war's.
 Fügen Sie weitere Keys hinzu (`openai`, `gemini`, `openrouter`, `deepseek`), und das Standardprofil `hub/balanced`
 nutzt sie als Fallbacks.
 
@@ -152,19 +154,19 @@ Vollständige Anleitung: [docs/getting-started.md](../../docs/getting-started.md
 
 | Befehl | Was er tut |
 |---|---|
-| `9aihub` / `9aihub serve [--host H] [--port P]` | Startet den Router (Standardbefehl) |
-| `9aihub connect <client>` | Konfiguriert einen Client für 9AIHub (automatische Clients) oder gibt die genauen manuellen Schritte aus |
-| `9aihub disconnect <client>` | Entfernt nur, was 9AIHub geschrieben hat, und stellt überschriebene Werte wieder her |
-| `9aihub clients` | Listet unterstützte Clients: erkannt, verbunden, automatisch oder manuell |
-| `9aihub status` | Zeigt, ob der Router läuft, seine Adresse und die heutigen Zahlen |
-| `9aihub key [--show]` | Gibt Ihren lokalen Client-Key `sk-hub-…` aus (maskiert, außer mit `--show`) |
-| `9aihub key create\|list\|revoke` | Vom Hub ausgegebene Keys (`sk-hub-u-…`) mit Limits für Tokens, Kosten, Rate und Modelle |
-| `9aihub user add\|list\|disable\|enable\|delete\|reset-password` | Konten für das Web-Dashboard (Owner + Basiskonten) |
-| `9aihub public setup\|status\|stop` | Öffentlicher Zugriff auf Ihrer eigenen Domain über einen Cloudflare Tunnel (standardmäßig aus) |
-| `9aihub add-key <provider> [--label L] [--base-url URL]` | Fügt ein Anbieterkonto hinzu; der Key wird von stdin gelesen (oder abgefragt) |
-| `9aihub providers` | Listet Anbieter und Ihre konfigurierten Konten |
-| `9aihub prove scan\|tasks\|run\|report` | Prove: spielt Ihre eigenen Commits auf mehreren Modellen nach, bewertet von Ihren Tests (`scan` und `run --dry-run` sind kostenlos) |
-| `9aihub doctor [--network]` | Prüft Konfiguration, Port, Datenbank, Secrets und Client-Einrichtung; `--network` sendet zusätzlich eine winzige Testanfrage pro Konto |
+| `9hub` / `9hub serve [--host H] [--port P]` | Startet den Router (Standardbefehl) |
+| `9hub connect <client>` | Konfiguriert einen Client für 9Hub (automatische Clients) oder gibt die genauen manuellen Schritte aus |
+| `9hub disconnect <client>` | Entfernt nur, was 9Hub geschrieben hat, und stellt überschriebene Werte wieder her |
+| `9hub clients` | Listet unterstützte Clients: erkannt, verbunden, automatisch oder manuell |
+| `9hub status` | Zeigt, ob der Router läuft, seine Adresse und die heutigen Zahlen |
+| `9hub key [--show]` | Gibt Ihren lokalen Client-Key `sk-hub-…` aus (maskiert, außer mit `--show`) |
+| `9hub key create\|list\|revoke` | Vom Hub ausgegebene Keys (`sk-hub-u-…`) mit Limits für Tokens, Kosten, Rate und Modelle |
+| `9hub user add\|list\|disable\|enable\|delete\|reset-password` | Konten für das Web-Dashboard (Owner + Basiskonten) |
+| `9hub public setup\|status\|stop` | Öffentlicher Zugriff auf Ihrer eigenen Domain über einen Cloudflare Tunnel (standardmäßig aus) |
+| `9hub add-key <provider> [--label L] [--base-url URL]` | Fügt ein Anbieterkonto hinzu; der Key wird von stdin gelesen (oder abgefragt) |
+| `9hub providers` | Listet Anbieter und Ihre konfigurierten Konten |
+| `9hub prove scan\|tasks\|run\|report` | Prove: spielt Ihre eigenen Commits auf mehreren Modellen nach, bewertet von Ihren Tests (`scan` und `run --dry-run` sind kostenlos) |
+| `9hub doctor [--network]` | Prüft Konfiguration, Port, Datenbank, Secrets und Client-Einrichtung; `--network` sendet zusätzlich eine winzige Testanfrage pro Konto |
 
 <a id="features"></a>
 
@@ -172,7 +174,7 @@ Vollständige Anleitung: [docs/getting-started.md](../../docs/getting-started.md
 
 ### Profile: eine Strategie wählen, nicht ein Modell
 
-Senden Sie den Modellnamen `hub/<profile>`, und 9AIHub geht die Stufen des Profils der Reihe nach durch. Innerhalb einer Stufe
+Senden Sie den Modellnamen `hub/<profile>`, und 9Hub geht die Stufen des Profils der Reihe nach durch. Innerhalb einer Stufe
 werden die Ziele nacheinander probiert, und die Konten jedes Anbieters rotieren per Round-Robin. Senden Sie stattdessen einen konkreten Namen
 (`anthropic/claude-sonnet-5-5` oder einfach `claude-sonnet-5-5`), um Profile zu umgehen.
 
@@ -227,9 +229,9 @@ Abo-Tokens):
 | SambaNova, Requesty | [cloud.sambanova.ai](https://cloud.sambanova.ai), [app.requesty.ai](https://app.requesty.ai) | GPT-OSS 120B / Gemma 4 31B, kleine Tageslimits |
 
 ```bash
-9aihub add-key nvidia        # paste the key when prompted; repeat for each provider
-9aihub add-key gemini
-9aihub connect claude-code --map opus=hub/free --map sonnet=hub/free --map haiku=hub/free
+9hub add-key nvidia        # paste the key when prompted; repeat for each provider
+9hub add-key gemini
+9hub connect claude-code --map opus=hub/free --map sonnet=hub/free --map haiku=hub/free
 ```
 
 Der Filter **Providers → Free tier** in der Desktop-App listet jedes Gratis-Kontingent mit Limits und Anmeldelink.
@@ -276,9 +278,9 @@ Agents bleiben manchmal hängen: derselbe Tool-Call mit denselben Argumenten und
 oder eine Session, die weit mehr Tokens verbrennt als jede normale Aufgabe. Der Hub beobachtet jede Agent-Session
 (nur Hashes, im Speicher) auf wiederholte identische Turns (standardmäßig 6), mehr als 120 Requests pro Minute oder
 mehr als 50 Mio. Tokens / $20 in einer Session. Beim ersten Mal **warnt** er (Routing-Hinweis,
-`x-9aihub-guard: warn`, Dashboard); läuft die Schleife weiter, **blockiert** er die Session für 10 Minuten mit einer
+`x-9hub-guard: warn`, Dashboard); läuft die Schleife weiter, **blockiert** er die Session für 10 Minuten mit einer
 klaren Fehlermeldung im Format Ihres Tools. Blockierte Requests erreichen nie einen Anbieter. Fortsetzen lässt sich
-über das Guard-Panel im Dashboard oder mit `9aihub guard resume <id>`; Hub-Keys können eigene Session-Limits haben.
+über das Guard-Panel im Dashboard oder mit `9hub guard resume <id>`; Hub-Keys können eigene Session-Limits haben.
 Details: [docs/runaway-guard.md](../../docs/runaway-guard.md).
 
 <a id="secret-shield-keys-never-leave-your-machine"></a>
@@ -287,7 +289,7 @@ Details: [docs/runaway-guard.md](../../docs/runaway-guard.md).
 
 Bevor ein Request zum Anbieter geht, maskiert der Hub API-Keys und Tokens, die er in Prompts und Tool-Ergebnissen
 findet (OpenAI, Anthropic, Google, AWS, GitHub, Slack, Stripe, JWTs, private Schlüssel, hochentropische `.env`-Secrets,
-9AIHub-Keys und per exaktem Abgleich jeden im Hub gespeicherten Anbieter-Key), mit stabilen Platzhaltern wie
+9Hub-Keys und per exaktem Abgleich jeden im Hub gespeicherten Anbieter-Key), mit stabilen Platzhaltern wie
 `[REDACTED:openai_key:3f2a]`. Schreibt das Modell einen Platzhalter zurück (etwa ein Agent, der Ihre `.env` schreibt),
 setzt der Hub auf dem Weg zu Ihrem Tool den echten Wert wieder ein, auch beim Streaming. Die Zuordnung lebt nur für
 diesen Request. Der Routing-Grund lautet `shield: masked 2 secrets`; das Dashboard zählt Typen, zeigt nie Werte.
@@ -298,13 +300,13 @@ verpflichtend machen. Details: [docs/secret-shield.md](../../docs/secret-shield.
 
 ### Prove: das günstigste Modell, das *Ihre* Arbeit schafft
 
-Benchmarks sagen wenig über Ihre Codebasis. `9aihub prove scan` geht Ihre Git-Historie durch, wählt Commits, die
+Benchmarks sagen wenig über Ihre Codebasis. `9hub prove scan` geht Ihre Git-Historie durch, wählt Commits, die
 Code und Tests gemeinsam ändern, und prüft jeden in einer Wegwerf-Kopie: Die Tests des Commits müssen auf dem Parent
 fehlschlagen und auf dem Commit bestehen (je zweimal, um wackelige Tests auszusortieren). Das kostet nichts und
-schickt Ihren Code nirgendwohin. `9aihub prove run --models a/x,b/y --dry-run` zeigt den Plan und eine
+schickt Ihren Code nirgendwohin. `9hub prove run --models a/x,b/y --dry-run` zeigt den Plan und eine
 Kostenschätzung anhand der Katalogpreise. Ein echter Lauf lässt jedes Modell die Aufgaben über den Hub mit demselben
 eingebauten Harness neu lösen (die Befehle des Modells laufen in einer Docker- oder bubblewrap-Sandbox ohne
-Netzwerk), bewertet jeden Versuch mit den Original-Tests des Commits, und `9aihub prove report` zeigt pro Modell die
+Netzwerk), bewertet jeden Versuch mit den Original-Tests des Commits, und `9hub prove report` zeigt pro Modell die
 Erfolgsquote mit 95%-Intervall, die Kosten pro gelöster Aufgabe und die Median-Zeit.
 
 **Echte Läufe kosten Geld und schicken Ihren Code an die angegebenen Modelle, deshalb sind sie standardmäßig aus.**
@@ -362,11 +364,11 @@ Geben Sie Ihrem eigenen Modell einen Namen, etwa `my-coder`, und hinterlegen Sie
 es über `/v1` aufrufen, es erscheint in `/v1/models`, und die Modell-Allowlists von Hub-Keys gelten auch für seine Ziele.
 
 ```sh
-9aihub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
+9hub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
 ```
 
 Verwalten Sie Combos auf der Seite **Combos** (Reihenfolge per Drag & Drop, testen, welches Ziel antwortet) oder mit
-`9aihub combo add|list|rm|test`. Details: [docs/combos.md](../../docs/combos.md).
+`9hub combo add|list|rm|test`. Details: [docs/combos.md](../../docs/combos.md).
 
 <a id="free-model--price-updates"></a>
 
@@ -378,7 +380,7 @@ wird zu einem signierten Katalog gebaut; der Hub prüft ihn einmal täglich, ver
 ältere oder zu große Dateien ab und behält offline die letzte gültige Kopie. Aktualisiert werden nur Daten: Endpoint
 und Authentifizierung eines Anbieters, den Sie schon nutzen, ändern sich nie, und Ihre eigenen Provider-Dateien haben
 immer Vorrang. Der Request ist anonym (keine IDs, keine Telemetrie). Abschalten mit `[catalog] auto_update = false`;
-Version und **Check now** finden Sie unter **Settings → Model catalog** und in `9aihub catalog status|update`. Die
+Version und **Check now** finden Sie unter **Settings → Model catalog** und in `9hub catalog status|update`. Die
 Prüfung läuft nur in Builds, die den öffentlichen Schlüssel des Katalogs enthalten; bis die Maintainer ihn
 veröffentlichen ([Einrichtung für Maintainer](../../docs/catalog.md#maintainer-setup-one-time)), sendet der Hub keinen
 Request und nutzt die im Binary enthaltenen Daten. Details: [docs/catalog.md](../../docs/catalog.md).
@@ -400,11 +402,11 @@ Details: [docs/desktop.md](../../docs/desktop.md).
 
 ### Web-Dashboard und schreibgeschütztes Teilen
 
-`9aihub serve` stellt das Dashboard auch unter `http://127.0.0.1:31391/` bereit. `9aihub share` gibt einen
+`9hub serve` stellt das Dashboard auch unter `http://127.0.0.1:31391/` bereit. `9hub share` gibt einen
 **Nur-Lesen-Link** für Ihr Handy oder einen anderen Rechner aus: Live-Verkehr, Nutzung und Anbieterzustand, aber keine
 Keys, Prompts oder Einstellungen. Mit `--tunnel cloudflare` oder `--tunnel tailscale` erreichen Sie es aus einem anderen
 Netzwerk (mit Tools, die Sie bereits installiert haben; nichts ist gebündelt). Widerrufen Sie den Zugriff jederzeit mit
-`9aihub share --revoke`. Details: [docs/remote-dashboard.md](../../docs/remote-dashboard.md).
+`9hub share --revoke`. Details: [docs/remote-dashboard.md](../../docs/remote-dashboard.md).
 
 <a id="remote-access-accounts-and-hub-keys"></a>
 
@@ -440,22 +442,22 @@ Test-Keys von NVIDIA NIM und Cohere, weil deren Testbedingungen die eigene Evalu
 nicht einen geteilten Firmen-Hub (der Admin kann sie wieder zulassen).
 
 ```sh
-git clone https://github.com/modoro-digital/9AiHub.git && cd 9AiHub/deploy
+git clone https://github.com/9eco/9hub.git && cd 9hub/deploy
 cp .env.example .env                                  # HUB_DOMAIN=hub.example.com
-mkdir -p secrets && openssl rand -hex 32 > secrets/9aihub_secrets_key
-sudo chown 10001:10001 secrets/9aihub_secrets_key && sudo chmod 400 secrets/9aihub_secrets_key
-docker compose up -d                                  # 9AIHub + Caddy (automatic HTTPS)
-docker compose exec 9aihub 9aihub user add admin --owner
+mkdir -p secrets && openssl rand -hex 32 > secrets/9hub_secrets_key
+sudo chown 10001:10001 secrets/9hub_secrets_key && sudo chmod 400 secrets/9hub_secrets_key
+docker compose up -d                                  # 9Hub + Caddy (automatic HTTPS)
+docker compose exec 9hub 9hub user add admin --owner
 ```
 
-Die Compose-Datei zieht `ghcr.io/modoro-digital/9aihub` (linux/amd64 und linux/arm64; eine Version pinnen Sie mit
-`NINEAIHUB_VERSION=0.3.0` in `deploy/.env`). Das Image wird vom Release-Workflow gepusht und erscheint daher kurz nach
+Die Compose-Datei zieht `ghcr.io/9eco/9hub` (linux/amd64 und linux/arm64; eine Version pinnen Sie mit
+`NINEHUB_VERSION=0.4.0` in `deploy/.env`). Das Image wird vom Release-Workflow gepusht und erscheint daher kurz nach
 den Release-Dateien. Um es aus diesem Checkout zu bauen, kommentieren Sie die Zeile `build:` in
 `deploy/docker-compose.yml` ein.
 
-Melden Sie sich dann unter `https://hub.example.com` an. Ohne Docker: `9aihub serve --server --public-url
+Melden Sie sich dann unter `https://hub.example.com` an. Ohne Docker: `9hub serve --server --public-url
 https://hub.example.com` hinter einem beliebigen TLS-Reverse-Proxy, mit der systemd-Unit aus
-[`deploy/9aihub.service`](../../deploy/9aihub.service). Backups, Upgrades, Schlüsselrotation und Firewall:
+[`deploy/9hub.service`](../../deploy/9hub.service). Backups, Upgrades, Schlüsselrotation und Firewall:
 [docs/server-mode.md](../../docs/server-mode.md).
 
 <a id="supported-tools"></a>
@@ -464,19 +466,19 @@ https://hub.example.com` hinter einem beliebigen TLS-Reverse-Proxy, mit der syst
 
 | Client | Einrichtung | Wie |
 |---|---|---|
-| **Claude Code** | Automatisch + Modell-Mapping | Setzt `ANTHROPIC_BASE_URL` und `ANTHROPIC_AUTH_TOKEN` in `~/.claude/settings.json`. Optional werden die Stufen Opus / Sonnet / Haiku, Subagents und das Startmodell auf ein beliebiges 9AIHub-Ziel gemappt (`9aihub connect claude-code --map opus=hub/best --map haiku=hub/cheap`). |
-| **OpenCode** | Automatisch + Modell-Mapping | Fügt einen `9aihub`-Provider (`@ai-sdk/openai-compatible`), `model` und optional `small_model` zu `~/.config/opencode/opencode.json` hinzu. |
+| **Claude Code** | Automatisch + Modell-Mapping | Setzt `ANTHROPIC_BASE_URL` und `ANTHROPIC_AUTH_TOKEN` in `~/.claude/settings.json`. Optional werden die Stufen Opus / Sonnet / Haiku, Subagents und das Startmodell auf ein beliebiges 9Hub-Ziel gemappt (`9hub connect claude-code --map opus=hub/best --map haiku=hub/cheap`). |
+| **OpenCode** | Automatisch + Modell-Mapping | Fügt einen `9hub`-Provider (`@ai-sdk/openai-compatible`), `model` und optional `small_model` zu `~/.config/opencode/opencode.json` hinzu. |
 | **Qwen Code** | Automatisch + Modell-Mapping | Fügt einen Eintrag `modelProviders.openai` hinzu, wählt den OpenAI-Authentifizierungstyp und setzt `model.name` in `~/.qwen/settings.json`. |
-| **Factory Droid** | Automatisch + Modell-Mapping | Fügt bis zu drei Einträge `9AIHub · <model>` zu `customModels` in `~/.factory/settings.json` hinzu. |
-| **DeepSeek Harness** | Automatisch | Setzt `DEEPSEEK_BASE_URL` und `DEEPSEEK_API_KEY` in `~/.dsh/.env` (`9aihub connect dsh`). Die DeepSeek-Route spricht Anthropic Messages; `deepseek-*` per `model_map` umleiten. |
+| **Factory Droid** | Automatisch + Modell-Mapping | Fügt bis zu drei Einträge `9Hub · <model>` zu `customModels` in `~/.factory/settings.json` hinzu. |
+| **DeepSeek Harness** | Automatisch | Setzt `DEEPSEEK_BASE_URL` und `DEEPSEEK_API_KEY` in `~/.dsh/.env` (`9hub connect dsh`). Die DeepSeek-Route spricht Anthropic Messages; `deepseek-*` per `model_map` umleiten. |
 | **Cline**, **Roo Code**, **Kilo Code** | Manuell | OpenAI-Compatible-Provider mit Base-URL `http://127.0.0.1:31391/v1` und Ihrem `sk-hub-…`-Key. Diese Erweiterungen speichern Einstellungen im Editor-Speicher, daher können wir sie nicht schreiben. |
 | **Continue** | Manuell | Ein `provider: openai`-Modell mit `apiBase` in `~/.continue/config.yaml`. |
 | **Zed** | Manuell | `language_models.openai_compatible` in den Zed-Einstellungen; der Key kommt ins Agent Panel. |
 | **Crush**, **Goose**, **Aider** | Manuell | Eigener Completions-Provider (`crushrc`), OpenAI-Provider mit `OPENAI_HOST` (`goose configure`) oder `openai-api-base` + `openai/<model>` (aider). |
-| **Codex CLI** | Automatisch + Modell-Mapping | Fügt einen `[model_providers.9aihub]`-Provider mit `wire_api = "responses"` sowie `model_provider` und `model` zu `~/.codex/config.toml` hinzu. Codex spricht mit der OpenAI **Responses API** von 9AIHub (`/v1/responses`), die zu jedem Anbieter routet. |
-| **Cursor** | Nicht unterstützt | Cursor ruft eigene Endpunkte von seinen eigenen Servern aus auf, daher ist ein Hub auf `127.0.0.1` für Cursor nicht erreichbar. 9AIHub ins Internet zu stellen wird weder unterstützt noch empfohlen. |
+| **Codex CLI** | Automatisch + Modell-Mapping | Fügt einen `[model_providers.9hub]`-Provider mit `wire_api = "responses"` sowie `model_provider` und `model` zu `~/.codex/config.toml` hinzu. Codex spricht mit der OpenAI **Responses API** von 9Hub (`/v1/responses`), die zu jedem Anbieter routet. |
+| **Cursor** | Nicht unterstützt | Cursor ruft eigene Endpunkte von seinen eigenen Servern aus auf, daher ist ein Hub auf `127.0.0.1` für Cursor nicht erreichbar. 9Hub ins Internet zu stellen wird weder unterstützt noch empfohlen. |
 
-`connect` sichert die Originaldatei einmal (`<file>.9aihub.bak`), schreibt atomar, fasst keine Datei an,
+`connect` sichert die Originaldatei einmal (`<file>.9hub.bak`), schreibt atomar, fasst keine Datei an,
 die es nicht parsen kann, und protokolliert genau, was es geändert hat, damit `disconnect` nur das wiederherstellt.
 Details und Quellen pro Client: [docs/clients.md](../../docs/clients.md).
 
@@ -511,16 +513,16 @@ eingebauten Liste. Siehe [docs/adding-a-provider.md](../../docs/adding-a-provide
 
 `config.toml` wird beim ersten Start mit einem frischen lokalen Key und den eingebauten Profilen angelegt.
 
-| OS | Konfiguration (`config.toml`, `providers/`) | Daten (`9aihub.db`) |
+| OS | Konfiguration (`config.toml`, `providers/`) | Daten (`9hub.db`) |
 |---|---|---|
-| Linux | `~/.config/9aihub/` | `~/.local/share/9aihub/` |
-| macOS | `~/Library/Application Support/9aihub/` | ebenda |
-| Windows | `%APPDATA%\9aihub\` | ebenda |
+| Linux | `~/.config/9hub/` | `~/.local/share/9hub/` |
+| macOS | `~/Library/Application Support/9hub/` | ebenda |
+| Windows | `%APPDATA%\9hub\` | ebenda |
 
 | Variable | Wirkung |
 |---|---|
-| `NINEAIHUB_HOME` | Legt alles (Konfiguration, Anbieter, Datenbank, Secrets-Datei) in genau dieses eine Verzeichnis |
-| `NINEAIHUB_SECRETS=file` | Speichert API-Keys in einer `secrets.json` mit Rechten `0600` statt im Schlüsselbund des Betriebssystems (Headless-Server, CI) |
+| `NINEHUB_HOME` | Legt alles (Konfiguration, Anbieter, Datenbank, Secrets-Datei) in genau dieses eine Verzeichnis |
+| `NINEHUB_SECRETS=file` | Speichert API-Keys in einer `secrets.json` mit Rechten `0600` statt im Schlüsselbund des Betriebssystems (Headless-Server, CI) |
 
 ```toml
 host = "127.0.0.1"
@@ -574,14 +576,14 @@ wenn Sie sie weiter nutzen wollen. Vollständige Referenz: [docs/configuration.m
 - **Keys bleiben an ihren Endpunkt gebunden.** Wer die Base-URL eines Kontos auf einen anderen Host ändert, muss
   dessen API-Key neu eingeben.
 - **Keys im Schlüsselbund des Betriebssystems** (macOS Keychain, Windows Credential Manager, Secret Service unter Linux).
-  Ist kein Schlüsselbund verfügbar, landen Keys in einer `0600`-Datei und 9AIHub warnt Sie. Das beim ersten Einsatz gewählte
+  Ist kein Schlüsselbund verfügbar, landen Keys in einer `0600`-Datei und 9Hub warnt Sie. Das beim ersten Einsatz gewählte
   Backend wird gemerkt, damit Keys nicht „verschwinden“, wenn sich die Verfügbarkeit des Schlüsselbunds ändert. Keys gelangen nie
   in SQLite oder Logs.
 - **Logs nur mit Metadaten.** Das Ledger speichert Modell, Tokens, Kosten, Latenz, Status und Routing-Grund,
   nicht Ihre Prompts oder Antworten. Fehlertexte vom Anbieter werden auf 300 Zeichen gekürzt, und alles, was
   wie ein Key aussieht, wird geschwärzt.
 - **Schreibgeschütztes Teilen ist Opt-in.** Das Viewer-Token (`sk-hub-view-…`) liest nur geschwärzte
-  Metadaten auf `/view/api/*`, ist rate-limitiert und wird mit `9aihub share --revoke` widerrufen.
+  Metadaten auf `/view/api/*`, ist rate-limitiert und wird mit `9hub share --revoke` widerrufen.
 - **Der Chat bleibt auf Ihrem Rechner.** Der Chat-Bildschirm der Desktop-App speichert Unterhaltungen nur in der lokalen
   IndexedDB der App. Sie gehen an den Anbieter, mit dem Sie chatten, werden aber nie in die Logs des Hubs geschrieben
   oder über den Viewer-Link geteilt. Löschen Sie eine Unterhaltung, ist sie weg.
@@ -595,10 +597,10 @@ wenn Sie sie weiter nutzen wollen. Vollständige Referenz: [docs/configuration.m
 - **Öffentlicher Zugriff ist Opt-in und nie anonym.** Auf dem öffentlichen Hostnamen braucht das Dashboard ein Konto
   (Cookies mit `Secure; HttpOnly; SameSite=Strict`, CSRF-Tokens, Rate Limit und Sperre bei der Anmeldung) und `/v1/*`
   einen Hub-Key. Der Admin-Token wird dort abgelehnt.
-- **Keine Telemetrie.** 9AIHub spricht nur mit den Anbietern, die Sie konfigurieren: keine Analytics, keine
+- **Keine Telemetrie.** 9Hub spricht nur mit den Anbietern, die Sie konfigurieren: keine Analytics, keine
   Crash-Reports. Die einzige Ausnahme ist die abschaltbare Prüfung des [Modellkatalogs](../../docs/catalog.md): einmal
   täglich ein anonymer `GET` einer öffentlichen, signierten Datei auf GitHub (keine Kennungen, nur
-  `User-Agent: 9aihub/<version>`). Abschalten mit `[catalog] auto_update = false`.
+  `User-Agent: 9hub/<version>`). Abschalten mit `[catalog] auto_update = false`.
 
 Eine Schwachstelle gefunden? Siehe [SECURITY.md](../../SECURITY.md).
 
@@ -606,7 +608,7 @@ Eine Schwachstelle gefunden? Siehe [SECURITY.md](../../SECURITY.md).
 
 ## Abonnements & Nutzungsbedingungen
 
-9AIHub **liest, speichert oder proxyt niemals OAuth-Tokens von Abonnements** (Claude Pro/Max, ChatGPT Plus
+9Hub **liest, speichert oder proxyt niemals OAuth-Tokens von Abonnements** (Claude Pro/Max, ChatGPT Plus
 und Ähnliches). Es arbeitet mit **offiziellen API-Keys** des jeweiligen Anbieters.
 
 Verbraucher-Abonnements sind für die eigenen Apps des Anbieters lizenziert. Anthropic etwa erlaubt Drittanbieter-Tools
@@ -620,14 +622,14 @@ Ihr Abo-Token durch einen Proxy zu schleusen würde Ihr Konto gefährden, deshal
 ### CLI Bridge (experimentell, Opt-in)
 
 Die *CLI Bridge* startet **Ihre eigene installierte, unveränderte offizielle CLI** (Claude Code `claude -p`,
-`codex exec`, Gemini CLI), die sich über den Login des Anbieters anmeldet. 9AIHub startet die CLI nur als
+`codex exec`, Gemini CLI), die sich über den Login des Anbieters anmeldet. 9Hub startet die CLI nur als
 Unterprozess in einem leeren temporären Ordner, mit abgeschalteten oder eingeschränkten CLI-eigenen Tools. Die
 Zugangsdaten-Dateien der CLI liest es nie.
 
 ```sh
 claude login                      # the vendor's own sign-in, once
-9aihub bridge test claude-cli
-9aihub bridge enable claude-cli   # then use hub/subscription or claude-cli/default
+9hub bridge test claude-cli
+9hub bridge enable claude-cli   # then use hub/subscription or claude-cli/default
 ```
 
 Die Einschränkungen im Klartext: nur Text (Requests mit Client-Tools umgehen die Bridge standardmäßig), ein paar Sekunden
@@ -650,15 +652,15 @@ Nicht geplant: per Web-Scraping „kostenlose“ Anbieter, MITM-Abfangen, Wieder
 
 ## Häufige Fragen
 
-### Ist 9AIHub kostenlos und Open Source?
+### Ist 9Hub kostenlos und Open Source?
 
-Ja. Der Code steht unter MIT-Lizenz und liegt auf GitHub. 9AIHub selbst kostet nichts: Sie zahlen die Anbieter
+Ja. Der Code steht unter MIT-Lizenz und liegt auf GitHub. 9Hub selbst kostet nichts: Sie zahlen die Anbieter
 direkt für das, was Sie mit Ihren eigenen API-Keys nutzen, oder Sie verwenden kostenlose Tarife (Cohere, NVIDIA NIM) und
 lokale Modelle über Ollama.
 
 ### Schickt es meine Prompts irgendwohin außer zum gewählten Anbieter?
 
-Nein. Es gibt keinen 9AIHub-Server dazwischen. Der Router läuft auf Ihrem Rechner, bindet an `127.0.0.1` und schickt
+Nein. Es gibt keinen 9Hub-Server dazwischen. Der Router läuft auf Ihrem Rechner, bindet an `127.0.0.1` und schickt
 jeden Request direkt an den Anbieter, den Ihr Profil auswählt. Es gibt keine Telemetrie, und das Ledger speichert nur
 Metadaten, nie Prompts oder Antworten. Ein Prompt an einen Cloud-Anbieter verlässt Ihren Rechner natürlich, weil der
 Anbieter ihn lesen muss, aber API-Keys und Tokens darin maskiert vorher der [Secret Shield](../../docs/secret-shield.md).
@@ -667,14 +669,14 @@ Routen Sie zu Ollama, wenn alles lokal bleiben soll. Siehe [Datenschutz & Sicher
 ### Welche Tools funktionieren?
 
 Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid und DeepSeek Harness verbinden sich automatisch. Cline, Roo
-Code, Kilo Code, Continue, Zed, Crush, Goose und Aider brauchen ein paar manuelle Schritte, die 9AIHub für Sie
+Code, Kilo Code, Continue, Zed, Crush, Goose und Aider brauchen ein paar manuelle Schritte, die 9Hub für Sie
 ausgibt. Jedes andere Tool, das OpenAI Chat Completions, die OpenAI Responses API oder Anthropic
 Messages spricht, funktioniert ebenfalls. Cursor nicht, weil es eigene Endpunkte von seinen Servern aus aufruft.
 Siehe [Unterstützte Tools](#supported-tools).
 
 ### Kann ich mein Claude- oder ChatGPT-Abo nutzen?
 
-Nicht über dessen Tokens. 9AIHub arbeitet mit offiziellen API-Keys und liest, speichert oder proxyt nie OAuth-Tokens
+Nicht über dessen Tokens. 9Hub arbeitet mit offiziellen API-Keys und liest, speichert oder proxyt nie OAuth-Tokens
 von Abos. Die experimentelle, optionale [CLI Bridge](#cli-bridge-experimental-opt-in) steuert stattdessen Ihre eigene
 installierte offizielle CLI. Ansonsten nutzen Sie API-Keys, Gratis-Kontingente oder lokale Modelle. Siehe
 [Abonnements & Nutzungsbedingungen](#subscriptions--terms-of-service).

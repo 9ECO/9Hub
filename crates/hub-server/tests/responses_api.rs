@@ -63,7 +63,7 @@ async fn non_stream_to_openai_chat_upstream() {
     )
     .await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-route"], "openai/gpt-6-luna");
+    assert_eq!(r.headers()["x-9hub-route"], "openai/gpt-6-luna");
     let v: Value = r.json().await.unwrap();
     assert_eq!(v["object"], "response");
     assert_eq!(v["status"], "completed");
@@ -129,7 +129,7 @@ async fn stream_tool_call_via_anthropic_upstream() {
         .to_str()
         .unwrap()
         .starts_with("text/event-stream"));
-    assert!(r.headers()["x-9aihub-warning"]
+    assert!(r.headers()["x-9hub-warning"]
         .to_str()
         .unwrap()
         .contains("web_search"));

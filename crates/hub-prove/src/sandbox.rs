@@ -501,7 +501,7 @@ impl Capture {
         let mut out = String::from_utf8_lossy(&self.head).into_owned();
         if truncated {
             out.push_str(&format!(
-                "\n… [{} bytes cut by 9AIHub Prove] …\n",
+                "\n… [{} bytes cut by 9Hub Prove] …\n",
                 self.total - self.head.len() - self.tail.len()
             ));
         }
@@ -892,7 +892,7 @@ impl Sandbox for DockerSandbox {
     }
     fn run(&self, spec: &RunSpec<'_>) -> Result<RunOutput> {
         std::fs::create_dir_all(spec.cache)?;
-        let name = format!("9aihub-prove-{}", uuid::Uuid::new_v4().simple());
+        let name = format!("9hub-prove-{}", uuid::Uuid::new_v4().simple());
         let mut cmd = Command::new("docker");
         cmd.args(self.args(spec, &name));
         let n = name.clone();

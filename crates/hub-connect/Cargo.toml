@@ -1,6 +1,6 @@
 [package]
 name = "hub-connect"
-description = "One-command client setup (Claude Code, Codex, OpenCode, ...) for 9AIHub"
+description = "One-command client setup (Claude Code, Codex, OpenCode, ...) for 9Hub"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

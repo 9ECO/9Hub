@@ -1,7 +1,7 @@
 //! CLI Bridge glue (ADR-009): synthetic accounts, per-bridge concurrency, attempts
 //! for the proxy, and the `/api/bridges` admin API.
 //!
-//! 9AIHub only spawns the user's installed CLI. Nothing here reads, stores or forwards
+//! 9Hub only spawns the user's installed CLI. Nothing here reads, stores or forwards
 //! any vendor credential.
 
 use std::collections::HashMap;

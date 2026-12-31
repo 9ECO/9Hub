@@ -103,7 +103,7 @@ export function PublicAccessSection() {
                 <p className="flex items-center gap-1.5 font-medium text-fg">
                   <AlertTriangle className="size-4 text-warn" aria-hidden /> cloudflared is not installed
                 </p>
-                <p className="mt-1 text-muted">9AIHub runs Cloudflare’s connector but never downloads it. Install it, then start again:</p>
+                <p className="mt-1 text-muted">9Hub runs Cloudflare’s connector but never downloads it. Install it, then start again:</p>
                 <pre className="mt-1.5 overflow-x-auto font-mono text-[11.5px] text-muted">
                   {"macOS    brew install cloudflared\nWindows  winget install --id Cloudflare.cloudflared\nLinux    see developers.cloudflare.com › Tunnel › Downloads"}
                 </pre>

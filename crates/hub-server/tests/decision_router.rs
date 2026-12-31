@@ -325,15 +325,18 @@ async fn shield_opt_out_is_never_sent_to_a_hosted_decider() {
         json!({}),
     )
     .await;
-    let (text, _) = ask(&s, "anything", &[("x-9aihub-shield", "off")]).await;
-    assert_eq!(text, "from strong");
+    // The second name is from before the rename to 9Hub (ADR-021).
+    for name in ["x-9hub-shield", "x-9aihub-shield"] {
+        let (text, _) = ask(&s, "anything", &[(name, "off")]).await;
+        assert_eq!(text, "from strong");
+    }
     assert!(hits(&s.decider).await.is_empty());
-    let reason = routed(&s.hub, 1).await[0]["route_reason"]
+    let reason = routed(&s.hub, 2).await[1]["route_reason"]
         .as_str()
         .unwrap()
         .to_string();
     assert!(
-        reason.starts_with("decision: skipped (x-9aihub-shield: off"),
+        reason.starts_with("decision: skipped (x-9hub-shield: off"),
         "{reason}"
     );
     s.hub.handle.shutdown().await;

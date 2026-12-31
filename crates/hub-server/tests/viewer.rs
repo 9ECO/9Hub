@@ -301,7 +301,7 @@ async fn tunnel_hosts_pass_the_allowlist_only_while_public_access_is_on() {
         .await;
     assert_eq!(r.status(), StatusCode::MISDIRECTED_REQUEST);
 
-    // NINEAIHUB_VIEW_HOSTS adds public names the same way (unique name: env is process-wide).
+    // NINEHUB_VIEW_HOSTS adds public names the same way (unique name: env is process-wide).
     std::env::set_var(
         hub_server::VIEW_HOSTS_ENV,
         format!("other.example, {env_host}"),

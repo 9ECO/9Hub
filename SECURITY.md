@@ -1,6 +1,6 @@
 # Security policy
 
-9AIHub handles API keys and sits between your tools and paid APIs, so we take security reports
+9Hub handles API keys and sits between your tools and paid APIs, so we take security reports
 seriously.
 
 ## Reporting a vulnerability
@@ -8,7 +8,7 @@ seriously.
 **Please don't open a public issue.** Report privately through GitHub:
 
 1. Go to the repository's **Security** tab → **Report a vulnerability**
-   (<https://github.com/modoro-digital/9AiHub/security/advisories/new>).
+   (<https://github.com/9eco/9hub/security/advisories/new>).
 2. Include the version or commit, your OS, steps to reproduce, and the impact you see.
 
 We aim to acknowledge reports within **3 business days** and to agree on a fix and disclosure
@@ -38,7 +38,7 @@ Especially interesting:
   token limits or model allowlist; recovering a hub key, password or Cloudflare token from the API,
   logs or database; forging the client IP in the audit log
 
-Out of scope: issues that need an attacker who already runs code as your user, exposing 9AIHub to
+Out of scope: issues that need an attacker who already runs code as your user, exposing 9Hub to
 the internet yourself (for example a Cursor tunnel) without the `sk-hub` key, spend-cap overshoot
 by requests that were already in flight (documented), and vulnerabilities in upstream providers and
 Cloudflare.
@@ -48,7 +48,7 @@ Cloudflare.
 - Binds to `127.0.0.1` by default. Clients and the admin API authenticate with a generated local key.
 - Provider keys are stored in the OS keychain, or in a `0600` file as a fallback.
 - Request logs hold metadata only. There is no telemetry.
-- 9AIHub never reads, stores or proxies subscription OAuth tokens.
+- 9Hub never reads, stores or proxies subscription OAuth tokens.
 - Read-only sharing (ADR-007) is off by default. The viewer token is a third secret that only reads
   redacted usage metadata. It is accepted through tunnels (unlike the admin token), rate-limited
   per token and compared in constant time. Share links carry it in the URL fragment, which never
@@ -79,6 +79,6 @@ Cloudflare.
   - Hub keys are stored as SHA-256 only and shown once. Revocation applies to the next request.
     Token limits reserve an estimate before forwarding, so concurrent requests can't overshoot much.
   - The Cloudflare API token and the tunnel token live in the secret store. The tunnel token is
-    passed to `cloudflared` in `TUNNEL_TOKEN`, not on the command line. 9AIHub never downloads
+    passed to `cloudflared` in `TUNNEL_TOKEN`, not on the command line. 9Hub never downloads
     `cloudflared`.
   - The audit log trusts `CF-Connecting-IP` only from a loopback peer.

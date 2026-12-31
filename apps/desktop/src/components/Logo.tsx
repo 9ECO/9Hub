@@ -1,7 +1,7 @@
 import logoUrl from "../assets/logo.svg";
 import logoSmallUrl from "../assets/logo-small.svg";
 
-/** The 9AIHub mark: a nine-spoke web on a dark tile. `large` uses the
+/** The 9Hub mark: a nine-spoke web on a dark tile. `large` uses the
  *  detailed artwork; the default is the simplified variant drawn for small sizes. */
 export function Logo({ className, large = false }: { className?: string; large?: boolean }) {
   return (

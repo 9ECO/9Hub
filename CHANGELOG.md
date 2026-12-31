@@ -7,6 +7,19 @@ configuration.
 
 ## [Unreleased]
 
+## [0.4.0] - Unreleased
+
+### Changed
+
+- **9AIHub is now 9Hub.** The repository moved to [9eco/9hub](https://github.com/9eco/9hub), the
+  command is `9hub`, the crate and Homebrew formula are `ninehub`, the Docker image is
+  `ghcr.io/9eco/9hub`, and environment variables start with `NINEHUB_`. Existing config, keys, usage
+  history, chats, `NINEAIHUB_*` variables and `x-9aihub-*` request headers keep working. See
+  [Upgrading from 9AIHub](docs/getting-started.md#upgrading-from-9aihub) and
+  [ADR-021](.10x/adrs/021-rename-to-9hub.md).
+- **Breaking:** response headers are now `x-9hub-*` (were `x-9aihub-*`), and web dashboard users have
+  to sign in again.
+
 ### Added
 
 - **Model radar**: a daily GitHub Actions job (`.github/workflows/model-radar.yml`, 02:00 UTC and on

@@ -298,7 +298,7 @@ pub fn init_baseline(git_dir: &Path, work: &Path) -> Result<()> {
     let mut c = ws_cmd(git_dir, work);
     c.args([
         "-c",
-        "user.name=9aihub-prove",
+        "user.name=9hub-prove",
         "-c",
         "user.email=prove@localhost",
         "-c",

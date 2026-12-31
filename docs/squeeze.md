@@ -59,7 +59,7 @@ Squeeze works on every eligible tool result in the conversation, including the o
 provider's cached prompt prefix (at or before an Anthropic `cache_control` breakpoint). The
 `cache_control` markers themselves are passed through untouched.
 
-This does not break caching. The provider caches the exact bytes 9AIHub sends, and the squeezed form
+This does not break caching. The provider caches the exact bytes 9Hub sends, and the squeezed form
 of a tool result is a pure, deterministic function of:
 
 - the tool result's text,
@@ -67,12 +67,12 @@ of a tool result is a pure, deterministic function of:
 - the `[squeeze]` settings, and
 - the Squeeze version (`hub_squeeze::SQUEEZE_VERSION`).
 
-Clients resend the same history every turn, so 9AIHub sends the same squeezed bytes every turn and
+Clients resend the same history every turn, so 9Hub sends the same squeezed bytes every turn and
 the cached prefix keeps matching. The cache simply holds the smaller, squeezed prefix, so every
 cache read is cheaper too.
 
 **One-time cache miss.** Changing the `[squeeze]` settings (including turning Squeeze on or off) or
-upgrading to a 9AIHub release with a different `SQUEEZE_VERSION` changes the bytes of old turns.
+upgrading to a 9Hub release with a different `SQUEEZE_VERSION` changes the bytes of old turns.
 The next request in a running session then pays for one cache write instead of a cache read; after
 that, hits resume. Squeeze never changes its output based on anything else (time, account, other
 messages).

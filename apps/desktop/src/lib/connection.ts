@@ -78,7 +78,7 @@ let session: SessionState | null = null;
 export const currentSession = () => session;
 
 /** Mock dev server: the fake account session lives in this tab only. */
-const MOCK_SESSION = "9aihub.mock.session";
+const MOCK_SESSION = "9hub.mock.session";
 
 /**
  * Who this UI acts as, or `null` when a browser must sign in first.
@@ -197,7 +197,7 @@ export async function signIn(raw: string): Promise<Role> {
     throw new SignInError(
       t.startsWith("sk-hub-")
         ? "That is the proxy key for AI tools; it can’t open the dashboard."
-        : "That doesn’t look like a 9AIHub token (sk-hub-view-… or sk-hub-admin-…).",
+        : "That doesn’t look like a 9Hub token (sk-hub-view-… or sk-hub-admin-…).",
     );
   if (role === "admin" && !isLocalOrigin() && !IS_MOCK)
     throw new SignInError("Admin tokens only work on the hub’s own computer. Ask for a view-only link instead.");
@@ -291,4 +291,4 @@ export function signOut() {
 }
 
 /** Fired when the hub rejects the browser session (revoked link, wrong token). */
-export const UNAUTHORIZED_EVENT = "9aihub:unauthorized";
+export const UNAUTHORIZED_EVENT = "9hub:unauthorized";

@@ -58,7 +58,7 @@ impl Hub {
 }
 
 async fn hub_at(dir: &std::path::Path, catalog_toml: &str) -> Hub {
-    std::env::set_var("NINEAIHUB_SECRETS", "file");
+    std::env::set_var("NINEHUB_SECRETS", "file");
     std::env::remove_var(hub_store::CATALOG_AUTO_UPDATE_ENV);
     let cfg = dir.join("config.toml");
     if !cfg.exists() {
@@ -179,7 +179,7 @@ async fn update_verify_overlay_etag_rollback_and_offline_cache() {
     let r = &reqs[0];
     assert_eq!(
         r.headers.get("user-agent").unwrap().to_str().unwrap(),
-        format!("9aihub/{}", env!("CARGO_PKG_VERSION"))
+        format!("9hub/{}", env!("CARGO_PKG_VERSION"))
     );
     assert!(r.url.query().is_none());
     assert!(r.headers.get("authorization").is_none());

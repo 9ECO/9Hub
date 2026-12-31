@@ -6,7 +6,7 @@ order, falling back on errors, cooldowns and exhausted quota just as it does for
 notes: [ADR-012](../.10x/adrs/012-combo-models.md).
 
 Combos work on every `/v1` endpoint (OpenAI Chat Completions, Responses and Anthropic Messages)
-and appear in `/v1/models` with `owned_by: "9aihub-combo"`. `hub/my-coder` works too.
+and appear in `/v1/models` with `owned_by: "9hub-combo"`. `hub/my-coder` works too.
 
 ## Strategies
 
@@ -26,11 +26,11 @@ combo and shows which target answered, how many attempts it took and the latency
 **CLI:**
 
 ```sh
-9aihub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
-9aihub combo add team-cheap deepseek/deepseek-flash=3 groq/openai/gpt-oss-120b=1 --strategy round-robin
-9aihub combo list
-9aihub combo test my-coder      # needs a running hub
-9aihub combo rm my-coder
+9hub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
+9hub combo add team-cheap deepseek/deepseek-flash=3 groq/openai/gpt-oss-120b=1 --strategy round-robin
+9hub combo list
+9hub combo test my-coder      # needs a running hub
+9hub combo rm my-coder
 ```
 
 `=N` sets a round-robin weight. The CLI goes through the admin API when the hub is running and

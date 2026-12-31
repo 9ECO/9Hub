@@ -113,7 +113,7 @@ async fn role_only_stream_then_eof_falls_back() {
     hub.add_account("openai", "A", &a).await;
     hub.add_account("openai", "B", &b).await;
     let r = hub.openai(chat("openai/gpt-6-luna", true)).await;
-    assert_eq!(r.headers()["x-9aihub-attempts"], "2");
+    assert_eq!(r.headers()["x-9hub-attempts"], "2");
     let body = r.text().await.unwrap();
     assert!(body.contains("Hel") && body.contains("[DONE]"), "{body}");
     hub.handle.shutdown().await;
@@ -143,7 +143,7 @@ async fn role_only_chunk_then_error_falls_back() {
     hub.add_account("openai", "B", &b).await;
     let r = hub.anthropic(chat("openai/gpt-6-luna", true)).await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-attempts"], "2");
+    assert_eq!(r.headers()["x-9hub-attempts"], "2");
     let body = r.text().await.unwrap();
     assert!(
         body.contains("Hel") && !body.contains("backend busy"),
@@ -567,9 +567,9 @@ async fn model_map_via_api_longest_pattern_wins() {
     let r = hub.send_json(Method::PUT, "/api/settings", s).await;
     assert_eq!(r.status(), 200);
     let r = hub.anthropic(chat("claude-sonnet-4-5", false)).await;
-    assert_eq!(r.headers()["x-9aihub-route"], "openai/gpt-6-luna");
+    assert_eq!(r.headers()["x-9hub-route"], "openai/gpt-6-luna");
     let r = hub.anthropic(chat("CLAUDE-HAIKU-4-5", false)).await;
-    assert_eq!(r.headers()["x-9aihub-route"], "anthropic/claude-haiku-5-5");
+    assert_eq!(r.headers()["x-9hub-route"], "anthropic/claude-haiku-5-5");
     let row = wait_log(&hub, |r| r["requested_model"] == "CLAUDE-HAIKU-4-5").await;
     assert!(row["route_reason"]
         .as_str()
@@ -670,7 +670,7 @@ async fn budgets_are_rebuilt_from_today_only_after_restart() {
         }))
         .await;
     assert_eq!(r.status(), 200);
-    let db = hub.dir.path().join("9aihub.db");
+    let db = hub.dir.path().join("9hub.db");
     let now = jiff::Timestamp::now().as_millisecond();
     // Yesterday's spend must not count after a restart.
     let store = hub_store::Store::open(&db).unwrap();
@@ -685,7 +685,7 @@ async fn budgets_are_rebuilt_from_today_only_after_restart() {
     drop(store);
     let hub = restart(hub).await;
     let r = hub.openai(chat("hub/t", false)).await;
-    assert_eq!(r.headers()["x-9aihub-route"], "openai/gpt-6-luna");
+    assert_eq!(r.headers()["x-9hub-route"], "openai/gpt-6-luna");
 
     // Today's spend recorded before the restart is restored: tier exhausted.
     let store = hub_store::Store::open(&db).unwrap();
@@ -695,7 +695,7 @@ async fn budgets_are_rebuilt_from_today_only_after_restart() {
     drop(store);
     let hub = restart(hub).await;
     let r = hub.openai(chat("hub/t", false)).await;
-    assert_eq!(r.headers()["x-9aihub-route"], "anthropic/claude-haiku-5-5");
+    assert_eq!(r.headers()["x-9hub-route"], "anthropic/claude-haiku-5-5");
     hub.handle.shutdown().await;
 }
 
@@ -747,14 +747,14 @@ async fn fast_streams_are_not_delayed_by_nagle() {
 #[tokio::test]
 async fn running_hub_is_recognised_by_its_health_signature() {
     let hub = hub().await;
-    assert!(hub_server::is_9aihub_at(&hub.base).await);
+    assert!(hub_server::is_9hub_at(&hub.base).await);
     let other = MockServer::start().await;
     Mock::given(method("GET"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({"status": "ok"})))
         .mount(&other)
         .await;
-    assert!(!hub_server::is_9aihub_at(&other.uri()).await);
-    assert!(!hub_server::is_9aihub_at("http://127.0.0.1:1").await);
+    assert!(!hub_server::is_9hub_at(&other.uri()).await);
+    assert!(!hub_server::is_9hub_at("http://127.0.0.1:1").await);
     let cfg = hub_store::Config {
         host: "0.0.0.0".into(),
         port: 4242,
@@ -767,7 +767,7 @@ async fn running_hub_is_recognised_by_its_health_signature() {
 #[tokio::test]
 async fn retention_change_via_api_prunes_old_logs() {
     let hub = hub().await;
-    let db = hub.dir.path().join("9aihub.db");
+    let db = hub.dir.path().join("9hub.db");
     let now = jiff::Timestamp::now().as_millisecond();
     let store = hub_store::Store::open(&db).unwrap();
     store

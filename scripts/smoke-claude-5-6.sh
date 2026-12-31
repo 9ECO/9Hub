@@ -4,17 +4,17 @@
 #   scripts/smoke-claude-5-6.sh                      # claude-opus-5-6
 #   MODEL=claude-sonnet-5-6 scripts/smoke-claude-5-6.sh
 #
-# Needs a running hub (`9aihub`) with an Anthropic key (`9aihub add-key anthropic`), Squeeze and
+# Needs a running hub (`9hub`) with an Anthropic key (`9hub add-key anthropic`), Squeeze and
 # Secret Shield at their defaults, plus curl and jq. Sends 3 requests (a few cents). Each turn sends
 # the previous answer back unchanged, thinking blocks included, with a fake `.env` password (Secret
 # Shield masks it) and a long tool result (Squeeze shortens it). Pass: every turn prints HTTP 200 and
-# `x-9aihub-route: anthropic/<MODEL>`. Fail: HTTP 400 "... bound to a different conversation".
-# Env: HUB (default http://127.0.0.1:31391), HUB_KEY (default: from `9aihub key --show`), MODEL.
+# `x-9hub-route: anthropic/<MODEL>`. Fail: HTTP 400 "... bound to a different conversation".
+# Env: HUB (default http://127.0.0.1:31391), HUB_KEY (default: from `9hub key --show`), MODEL.
 set -euo pipefail
 
 HUB="${HUB:-http://127.0.0.1:31391}"
 MODEL="${MODEL:-claude-opus-5-6}"
-HUB_KEY="${HUB_KEY:-$(9aihub key --show | awk '/^API key/ {print $NF}')}"
+HUB_KEY="${HUB_KEY:-$(9hub key --show | awk '/^API key/ {print $NF}')}"
 hdr="$(mktemp)"
 trap 'rm -f "$hdr"' EXIT
 
@@ -33,7 +33,7 @@ call() {
 
 report() { # turn, body
   printf 'turn %s: %s | %s | ' "$1" "$(head -1 "$hdr" | tr -d '\r')" \
-    "$(grep -i '^x-9aihub-route' "$hdr" | tr -d '\r' || echo 'no route header')"
+    "$(grep -i '^x-9hub-route' "$hdr" | tr -d '\r' || echo 'no route header')"
   jq -c '{stop_reason, blocks: [.content[]?.type], error: .error.message}' <<<"$2"
 }
 

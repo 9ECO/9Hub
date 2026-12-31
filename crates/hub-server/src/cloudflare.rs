@@ -63,7 +63,7 @@ impl Client {
     pub fn new(base: &str, token: &str) -> Self {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(30))
-            .user_agent(format!("9aihub/{}", env!("CARGO_PKG_VERSION")))
+            .user_agent(format!("9hub/{}", env!("CARGO_PKG_VERSION")))
             .build()
             .unwrap_or_default();
         Self {
@@ -196,7 +196,7 @@ impl Client {
                     "content": format!("{tunnel_id}.cfargotunnel.com"),
                     "proxied": true,
                     "ttl": 1,
-                    "comment": "9AIHub public access (managed by 9AIHub)"
+                    "comment": "9Hub public access (managed by 9Hub)"
                 })),
             )
             .await?;
@@ -256,7 +256,7 @@ impl Client {
         service: &str,
     ) -> Result<Created, CfError> {
         let name = format!(
-            "9aihub-{}-{}",
+            "9hub-{}-{}",
             hostname.replace('.', "-"),
             &uuid::Uuid::new_v4().simple().to_string()[..6]
         );

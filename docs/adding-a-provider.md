@@ -1,7 +1,7 @@
 # Adding a provider
 
 Providers are **data**, not code. Each one is a TOML file in [`providers/`](../providers/), embedded
-into the binary at compile time. If the provider speaks a wire format 9AIHub already supports, adding
+into the binary at compile time. If the provider speaks a wire format 9Hub already supports, adding
 it is a TOML file and one line of Rust.
 
 Supported wire formats:
@@ -54,7 +54,7 @@ tier = "cheap"
 # path = "/chat/completions"               # optional, only if the endpoint is not {base}/v1/...
 
 [headers]                                  # optional static headers
-X-Client = "9AIHub"
+X-Client = "9Hub"
 
 [free_tier]                                # optional: an official free tier
 available = true                           # default true
@@ -178,7 +178,7 @@ and local ones bind to `127.0.0.1` with `auth = none`, and that every free tier 
 ## Local-only overrides
 
 Don't need it upstream? Drop the same file in `<config dir>/providers/` (see
-[configuration.md](configuration.md)). No rebuild needed; restart 9AIHub. A file with a built-in `id`
+[configuration.md](configuration.md)). No rebuild needed; restart 9Hub. A file with a built-in `id`
 replaces that provider entirely.
 
 ## Custom endpoints from the app
@@ -186,7 +186,7 @@ replaces that provider entirely.
 For a self-hosted or private OpenAI-/Anthropic-compatible server you don't need to write TOML:
 open **Providers → Custom endpoints → Add OpenAI-compatible / Add Anthropic-compatible** in the
 desktop app, enter a name, base URL, model ids (with optional context and prices) and an optional
-API key. 9AIHub writes `<config dir>/providers/custom-<slug>.toml`, stores the key in the secret
+API key. 9Hub writes `<config dir>/providers/custom-<slug>.toml`, stores the key in the secret
 store (never in the file), creates an account and makes `custom-<slug>/<model>` routable
 immediately, without a restart. Deleting it from the provider drawer removes the file, its accounts
 and their keys. The same is available over the admin API (`POST /api/custom-providers`, see

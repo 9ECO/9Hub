@@ -54,13 +54,13 @@ fn symlinked_claude_settings_stay_a_symlink() {
     let text = fs::read_to_string(&real).unwrap();
     assert!(text.contains("sk-hub-test123"), "{text}");
     assert_eq!(mode(&real), 0o600, "file holding the hub key must be 0600");
-    let bak = claude.join("settings.json.9aihub.bak");
+    let bak = claude.join("settings.json.9hub.bak");
     assert_eq!(mode(&bak), 0o600);
     assert_eq!(
         fs::read_to_string(&bak).unwrap(),
         "{\n  \"model\": \"opus\"\n}\n"
     );
-    assert_eq!(mode(&claude.join("settings.json.9aihub.json")), 0o600);
+    assert_eq!(mode(&claude.join("settings.json.9hub.json")), 0o600);
     assert!(temp_files(&claude).is_empty() && temp_files(&dotfiles).is_empty());
 
     disconnect(&env, "claude-code").unwrap();

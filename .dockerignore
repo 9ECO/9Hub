@@ -5,6 +5,6 @@ target-*
 **/node_modules
 apps/desktop/dist
 apps/desktop/src-tauri/target
-*.9aihub.bak
+*.9hub.bak
 deploy/.env
 deploy/secrets

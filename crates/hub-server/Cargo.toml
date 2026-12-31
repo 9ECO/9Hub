@@ -1,6 +1,6 @@
 [package]
 name = "hub-server"
-description = "9AIHub proxy server and admin API"
+description = "9Hub proxy server and admin API"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -43,7 +43,7 @@ mime_guess = { version = "2", optional = true }
 [features]
 # Embed the built web dashboard (apps/desktop/dist) and serve it at `/`.
 # Build the UI first (`pnpm -C apps/desktop build`); without it the build
-# still succeeds and only warns. `NINEAIHUB_UI_DIR` overrides at runtime.
+# still succeeds and only warns. `NINEHUB_UI_DIR` overrides at runtime.
 embed-ui = ["dep:include_dir", "dep:mime_guess"]
 
 [dev-dependencies]

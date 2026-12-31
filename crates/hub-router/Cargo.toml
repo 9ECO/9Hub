@@ -1,6 +1,6 @@
 [package]
 name = "hub-router"
-description = "Model resolution, profiles, health and fallback policy for 9AIHub"
+description = "Model resolution, profiles, health and fallback policy for 9Hub"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -13,7 +13,7 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      description: What should 9AIHub do? Config, CLI, UI, or behavior examples help.
+      description: What should 9Hub do? Config, CLI, UI, or behavior examples help.
     validations:
       required: true
   - type: textarea

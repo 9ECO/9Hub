@@ -114,7 +114,7 @@ impl ModelInfo {
     }
 }
 
-/// How 9AIHub talks to a provider.
+/// How 9Hub talks to a provider.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ProviderKind {
@@ -1561,7 +1561,7 @@ context = 1000
 
     #[test]
     fn with_overrides_missing_dir_is_builtin() {
-        let reg = Registry::with_overrides(Path::new("/definitely/not/here/9aihub")).expect("ok");
+        let reg = Registry::with_overrides(Path::new("/definitely/not/here/9hub")).expect("ok");
         assert_eq!(reg.providers().count(), BUILTIN_PROVIDER_FILES.len());
     }
 

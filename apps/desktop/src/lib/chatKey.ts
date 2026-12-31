@@ -1,10 +1,10 @@
 // Which of the signed-in account's hub keys the browser Chat sends requests
-// with (`X-9AIHub-Key-Id`). Only the id is stored; the key itself never
+// with (`X-9Hub-Key-Id`). Only the id is stored; the key itself never
 // reaches the browser (ADR-008).
 import { useEffect, useState } from "react";
 
 const KEY = "9aihub.chat.keyId";
-const EVENT = "9aihub:chat-key";
+const EVENT = "9hub:chat-key";
 
 export function getChatKeyId(): string {
   try {

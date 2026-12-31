@@ -2,7 +2,7 @@
 //! commit that touched `providers/`. A downloaded catalog is applied only when its
 //! `sequence` is newer, so an old cached catalog never downgrades a newer binary.
 //!
-//! `NINEAIHUB_BUILTIN_CATALOG_SEQ` overrides it (builds without git, e.g. Docker);
+//! `NINEHUB_BUILTIN_CATALOG_SEQ` overrides it (builds without git, e.g. Docker);
 //! without git and without the variable it is 0 (any valid catalog applies).
 
 use std::path::PathBuf;
@@ -25,9 +25,9 @@ fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("manifest dir"));
     let root = manifest.join("../..");
     let providers = root.join("providers");
-    println!("cargo::rerun-if-env-changed=NINEAIHUB_BUILTIN_CATALOG_SEQ");
+    println!("cargo::rerun-if-env-changed=NINEHUB_BUILTIN_CATALOG_SEQ");
     println!("cargo::rerun-if-changed={}", providers.display());
-    let seq = std::env::var("NINEAIHUB_BUILTIN_CATALOG_SEQ")
+    let seq = std::env::var("NINEHUB_BUILTIN_CATALOG_SEQ")
         .ok()
         .and_then(|v| v.trim().parse::<u64>().ok())
         .or_else(|| {
@@ -44,5 +44,5 @@ fn main() {
         })
         .or_else(|| git_time(&root, &["log", "-1", "--format=%ct"]))
         .unwrap_or(0);
-    println!("cargo::rustc-env=NINEAIHUB_BUILTIN_CATALOG_SEQ={seq}");
+    println!("cargo::rustc-env=NINEHUB_BUILTIN_CATALOG_SEQ={seq}");
 }

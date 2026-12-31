@@ -1,7 +1,7 @@
-//! 9AIHub desktop shell.
+//! 9Hub desktop shell.
 //!
 //! Starts the hub server in-process on Tauri's tokio runtime (or attaches to a
-//! 9AIHub that `9aihub serve` already runs on the configured port), exposes the
+//! 9Hub that `9hub serve` already runs on the configured port), exposes the
 //! connection (base URL, proxy API key, admin token) to the UI via
 //! `get_connection`, and lives in the system tray: closing the window hides it,
 //! "Quit" exits.
@@ -63,12 +63,12 @@ fn start_server(app: &AppHandle) {
                     api_key: handle.api_key.clone(),
                     admin_token: handle.admin_token.clone(),
                 };
-                tracing::info!(url = %conn.base_url, "9AIHub server listening");
+                tracing::info!(url = %conn.base_url, "9Hub server listening");
                 ServerState::Ready(conn)
             }
             Ok(Err(e)) => match attach_running().await {
                 Some(conn) => {
-                    tracing::info!(url = %conn.base_url, "attached to a running 9AIHub");
+                    tracing::info!(url = %conn.base_url, "attached to a running 9Hub");
                     ServerState::Ready(conn)
                 }
                 None => {
@@ -89,13 +89,13 @@ fn start_server(app: &AppHandle) {
     });
 }
 
-/// If the configured port already serves 9AIHub (e.g. `9aihub serve`), use it:
+/// If the configured port already serves 9Hub (e.g. `9hub serve`), use it:
 /// both share the same config file, so the keys are read from there.
 async fn attach_running() -> Option<Connection> {
     let paths = hub_store::Paths::resolve();
     let cfg = hub_store::Config::load_or_create(&paths.config_file).ok()?;
     let base_url = hub_server::local_base_url(&cfg);
-    if !hub_server::is_9aihub_at(&base_url).await {
+    if !hub_server::is_9hub_at(&base_url).await {
         return None;
     }
     Some(Connection {
@@ -114,17 +114,17 @@ fn show_main(app: &AppHandle) {
 }
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Open 9AIHub", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", "Open 9Hub", true, None::<&str>)?;
     // TODO: wire to a hub-server pause switch once the server exposes one.
     let pause = MenuItem::with_id(app, "pause", "Pause routing", false, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit 9AIHub", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit 9Hub", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &pause, &sep, &quit])?;
 
     let icon = Image::from_bytes(include_bytes!("../icons/tray.png"))?;
     TrayIconBuilder::with_id("main")
         .icon(icon)
-        .tooltip("9AIHub")
+        .tooltip("9Hub")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -166,7 +166,7 @@ pub fn run() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("error while building 9AIHub");
+        .expect("error while building 9Hub");
 
     app.run(|app, event| {
         // macOS: clicking the Dock icon re-opens the hidden window.

@@ -88,7 +88,7 @@ fn check_usable(st: &AppState, key: &ApiKey) -> Result<(), AuthErr> {
         return Err((
             StatusCode::FORBIDDEN,
             format!(
-                "this 9AIHub key ('{}') was revoked at {}",
+                "this 9Hub key ('{}') was revoked at {}",
                 key.name,
                 fmt_ts(t)
             ),
@@ -98,11 +98,7 @@ fn check_usable(st: &AppState, key: &ApiKey) -> Result<(), AuthErr> {
         if exp <= now_ms() {
             return Err((
                 StatusCode::FORBIDDEN,
-                format!(
-                    "this 9AIHub key ('{}') expired at {}",
-                    key.name,
-                    fmt_ts(exp)
-                ),
+                format!("this 9Hub key ('{}') expired at {}", key.name, fmt_ts(exp)),
             ));
         }
     }
@@ -112,7 +108,7 @@ fn check_usable(st: &AppState, key: &ApiKey) -> Result<(), AuthErr> {
             _ => {
                 return Err((
                     StatusCode::FORBIDDEN,
-                    "the account that owns this 9AIHub key is disabled".into(),
+                    "the account that owns this 9Hub key is disabled".into(),
                 ))
             }
         }
@@ -127,12 +123,7 @@ pub fn authenticate(st: &AppState, token: &str) -> Result<Arc<ApiKey>, AuthErr> 
         .store
         .key_by_hash(&sha256_hex(token))
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-        .ok_or_else(|| {
-            (
-                StatusCode::UNAUTHORIZED,
-                "invalid 9AIHub API key".to_string(),
-            )
-        })?;
+        .ok_or_else(|| (StatusCode::UNAUTHORIZED, "invalid 9Hub API key".to_string()))?;
     check_usable(st, &key)?;
     Ok(Arc::new(key))
 }
@@ -339,7 +330,7 @@ impl KeyLimiter {
             return Err(LimitError {
                 status: 403,
                 message: format!(
-                    "model '{model}' is not allowed for 9AIHub key '{}' (allowed: {})",
+                    "model '{model}' is not allowed for 9Hub key '{}' (allowed: {})",
                     key.name,
                     l.models.join(", ")
                 ),
@@ -359,7 +350,7 @@ impl KeyLimiter {
         let err = |what: &str, limit: String, used: String, secs: u64, at_ms: i64| LimitError {
             status: 429,
             message: format!(
-                "{what} of {limit} reached for 9AIHub key '{}' (used {used}); resets at {} (in {})",
+                "{what} of {limit} reached for 9Hub key '{}' (used {used}); resets at {} (in {})",
                 key.name,
                 fmt_ts(at_ms),
                 fmt_in(secs)
@@ -384,7 +375,7 @@ impl KeyLimiter {
                 return Err(LimitError {
                     status: 429,
                     message: format!(
-                        "rate limit of {rpm} requests per minute reached for 9AIHub key '{}'; resets in {secs}s",
+                        "rate limit of {rpm} requests per minute reached for 9Hub key '{}'; resets in {secs}s",
                         key.name
                     ),
                     retry_after_s: Some(secs),

@@ -36,7 +36,7 @@ too.
 With the default `mode = "block"`:
 
 1. The **first** request that trips a rule is still forwarded. The answer carries
-   `x-9aihub-guard: warn`, the route reason in the request log gets
+   `x-9hub-guard: warn`, the route reason in the request log gets
    `guard: warn — <reason>`, and the dashboard's Guard panel shows the session as *Warned*.
 2. Each further request that still trips a rule is a strike. At `block_after` strikes (default 3,
    so two more looping requests after the warning) the session is **blocked** for `cooldown_secs`
@@ -47,13 +47,13 @@ While a session is blocked, every request gets an error in the client's own form
 (OpenAI Chat):
 
 ```json
-{"error": {"message": "9AIHub Runaway Guard stopped this session: the same tool call with the same result repeated 8 times. Resume in the dashboard or wait 10 min.",
+{"error": {"message": "9Hub Runaway Guard stopped this session: the same tool call with the same result repeated 8 times. Resume in the dashboard or wait 10 min.",
            "type": "runaway_guard_error", "param": null, "code": "runaway_guard_blocked"}}
 ```
 
 Anthropic clients get `{"type": "error", "error": {"type": "runaway_guard_error", "message": …}}`,
 Gemini-format bodies carry `status` and an `ErrorInfo` with `reason: RUNAWAY_GUARD`. Headers:
-`x-9aihub-guard: block`, `x-should-retry: false`, `Retry-After: <seconds left>`.
+`x-9hub-guard: block`, `x-should-retry: false`, `Retry-After: <seconds left>`.
 
 ### Why 429 for most clients and 400 for Codex
 
@@ -71,9 +71,9 @@ the hub during the block, at no cost. Sources are listed in ADR-015.
 ## Resume
 
 - Dashboard: **Overview** or **Live** → *Guard* panel → **Resume** on the session.
-- CLI on the hub's machine: `9aihub guard list`, then `9aihub guard resume <id>`.
+- CLI on the hub's machine: `9hub guard list`, then `9hub guard resume <id>`.
 - On a server (server mode) the admin token is refused over HTTP, so use the dashboard (owner
-  sign-in). `9aihub guard` says so.
+  sign-in). `9hub guard` says so.
 - Or wait: blocks expire after `cooldown_secs`.
 
 Resuming (or expiry) starts the session's counters again: caps count from that moment, the
@@ -106,7 +106,7 @@ block_status = "auto"    # "auto" | "429" | "400"
 
 Hub keys (`sk-hub-u-…`) can have their own session caps, which replace `session_tokens` and
 `session_usd` for that key's sessions. In the dashboard: **Keys** → create or edit → *Runaway Guard
-per agent session*. From the CLI: `9aihub key create --name intern --session-tokens 5000000
+per agent session*. From the CLI: `9hub key create --name intern --session-tokens 5000000
 --session-usd 5`. API: `session_tokens` / `session_usd` on `POST`/`PATCH /api/keys` (0 clears).
 
 ## API

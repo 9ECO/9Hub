@@ -1,4 +1,4 @@
-//! `9aihub prove scan` (ADR-016 §2): walk history, apply the selection rules,
+//! `9hub prove scan` (ADR-016 §2): walk history, apply the selection rules,
 //! verify each candidate with the oracle check. Spends nothing, sends nothing.
 
 use std::path::{Path, PathBuf};

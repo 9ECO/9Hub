@@ -1,6 +1,6 @@
 # Remote access: your own domain, accounts and hub keys
 
-9AIHub can be reached from anywhere at a host name on your own domain, for example
+9Hub can be reached from anywhere at a host name on your own domain, for example
 `https://hub.example.com`, through a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/).
 Nothing on that host name is anonymous:
 
@@ -15,7 +15,7 @@ same accounts and hub keys behind your own reverse proxy, with no tunnel.
 
 ## Before you start
 
-1. **Install `cloudflared` yourself.** 9AIHub runs it but never bundles or downloads it.
+1. **Install `cloudflared` yourself.** 9Hub runs it but never bundles or downloads it.
    - macOS: `brew install cloudflared`
    - Windows: `winget install --id Cloudflare.cloudflared`
    - Linux: see [Cloudflare's downloads page](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
@@ -69,32 +69,32 @@ The hub starts the tunnel again on its next start while public access is on.
 
 ### No domain? Quick tunnel
 
-**Quick tunnel (trycloudflare.com)** in the same card, or `9aihub public setup --quick`, or
-`9aihub share --tunnel cloudflare`, runs `cloudflared tunnel --url …`. You get a random
+**Quick tunnel (trycloudflare.com)** in the same card, or `9hub public setup --quick`, or
+`9hub share --tunnel cloudflare`, runs `cloudflared tunnel --url …`. You get a random
 `https://….trycloudflare.com` address that changes on every start. It needs no Cloudflare account
 or token, and the same rule applies: sign in or use a hub key.
 
 ### From the command line
 
-The hub must be running (`9aihub serve`) for these commands:
+The hub must be running (`9hub serve`) for these commands:
 
 ```sh
 # Owner account (the password is read without echo; or pass --password-stdin)
-9aihub user add owner --owner
+9hub user add owner --owner
 
 # Named tunnel on your zone (the token is read without echo, or from stdin with --token-stdin)
-9aihub public setup --zone example.com --subdomain hub
-9aihub public status
-9aihub public stop                 # one-click off
-9aihub public stop --teardown      # also delete the tunnel and DNS record
-9aihub public stop --forget-token  # also remove the Cloudflare API token
+9hub public setup --zone example.com --subdomain hub
+9hub public status
+9hub public stop                 # one-click off
+9hub public stop --teardown      # also delete the tunnel and DNS record
+9hub public stop --forget-token  # also remove the Cloudflare API token
 ```
 
 ## Accounts
 
 | | Owner | Basic account |
 |---|---|---|
-| Created by | first public setup, `9aihub user add --owner`, or `POST /api/users` while no owner exists | the owner (Users page, `9aihub user add`) |
+| Created by | first public setup, `9hub user add --owner`, or `POST /api/users` while no owner exists | the owner (Users page, `9hub user add`) |
 | Dashboard | everything, remotely too, after sign-in (+ 2FA) | **My usage** (own keys, limits, usage, recent requests) and **Chat** |
 | Can change | everything | own password and 2FA only |
 | Chat | with any of the owner's keys | with one of their own keys; its limits apply |
@@ -106,19 +106,19 @@ The hub must be running (`9aihub serve`) for these commands:
 - **Sign-in limits**: each IP gets a burst of 10 attempts, refilling at 1 every 6 seconds. After 5
   wrong passwords an account is locked for 30 seconds, and each further failure doubles the lock, up
   to 1 hour. The owner can unlock an account early. A 2FA challenge is valid for 5 minutes and allows 5 codes.
-- **Sessions** use a `__Host-9aihub_session` cookie (`Secure; HttpOnly; SameSite=Strict; Path=/`).
-  On plain-HTTP localhost the cookie is named `9aihub_session` and isn't `Secure`. Sessions end after
+- **Sessions** use a `__Host-9hub_session` cookie (`Secure; HttpOnly; SameSite=Strict; Path=/`).
+  On plain-HTTP localhost the cookie is named `9hub_session` and isn't `Secure`. Sessions end after
   12 hours without activity or 7 days in total. Disabling an account or changing its password ends
   all of its sessions immediately.
 - **CSRF**: every unsafe request made with a session must carry the `X-CSRF-Token` returned by
   `/auth/login` or `GET /auth/session`. If an `Origin` header is present, it must match `Host`.
 - **Lost the owner password?** On the hub's computer, run
-  `9aihub user reset-password <owner> --reset-totp`. This edits the database directly and also clears
+  `9hub user reset-password <owner> --reset-totp`. This edits the database directly and also clears
   the lockout and all sessions.
 
 ## Hub keys (`sk-hub-u-…`)
 
-Create keys on the **Keys** page, with `9aihub key create`, or with `POST /api/keys`. Each key can have:
+Create keys on the **Keys** page, with `9hub key create`, or with `POST /api/keys`. Each key can have:
 
 | Limit | Field | Over the limit |
 |---|---|---|
@@ -134,7 +134,7 @@ OpenAI `{"error": {"type": "rate_limit_error", "code": "rate_limit_exceeded", �
 it resets, for example:
 
 ```
-daily token limit of 500000 reached for 9AIHub key 'alice · laptop' (used 500212); resets at 2026-12-22 00:00 CET (in 4h 58m)
+daily token limit of 500000 reached for 9Hub key 'alice · laptop' (used 500212); resets at 2026-12-22 00:00 CET (in 4h 58m)
 ```
 
 - **Token limits are enforced before the request goes upstream.** Each request reserves its
@@ -143,7 +143,7 @@ daily token limit of 500000 reached for 9AIHub key 'alice · laptop' (used 50021
 - **Spend limits** are checked against recorded spend, because the price is known only afterwards.
   Requests already in flight can overshoot a spend cap by their own cost.
 - The key is shown **once**. The hub stores only its SHA-256 hash and a short prefix for display.
-- **Revoking** a key (`DELETE /api/keys/{id}`, `9aihub key revoke`) takes effect on the next request.
+- **Revoking** a key (`DELETE /api/keys/{id}`, `9hub key revoke`) takes effect on the next request.
 - Each request log records its `key_id`. Filter with `GET /api/requests?key_id=…`, see per-key totals
   in Usage › *By key* (`GET /api/usage/keys`), and see a key's recent requests from its card.
 - `GET /v1/models` lists only the models a key may use.
@@ -166,7 +166,7 @@ export ANTHROPIC_AUTH_TOKEN=sk-hub-u-…
 | `/` and static assets | the sign-in screen (no data) | - |
 | `/auth/login`, `/auth/login/totp`, `/auth/session`, `/auth/logout` | sign-in only | - |
 | `/api/*` | `401` | owner session: everything. Basic session: `/api/me*` only (`403` elsewhere). The **admin token is refused** (`403`). |
-| `/v1/*` | `401` (in the client's format) | hub keys. The owner's local proxy key only if *Accept the owner's proxy key* is on (off by default). A session needs `X-9AIHub-Key-Id`. |
+| `/v1/*` | `401` (in the client's format) | hub keys. The owner's local proxy key only if *Accept the owner's proxy key* is on (off by default). A session needs `X-9Hub-Key-Id`. |
 | `/view/*` | `403`: view-only links are for this computer and the LAN only | - |
 | `/health` | `401` | - |
 
@@ -202,9 +202,9 @@ address. Notes:
 - API clients can't complete an Access login. Either add a *Bypass* (or *Service Auth*) policy for
   the path `/v1/*`, or give each tool an Access service token
   (`CF-Access-Client-Id` / `CF-Access-Client-Secret` headers).
-- 9AIHub doesn't read Access headers. Its own accounts and keys are always required.
+- 9Hub doesn't read Access headers. Its own accounts and keys are always required.
 
-9AIHub doesn't configure Access for you; this is documented guidance only.
+9Hub doesn't configure Access for you; this is documented guidance only.
 
 ## View-only links
 

@@ -1,4 +1,4 @@
-//! `9aihub catalog status|update`: the free, signed model & price catalog (ADR-013).
+//! `9hub catalog status|update`: the free, signed model & price catalog (ADR-013).
 //!
 //! Uses the running hub's admin API when it answers (the update is live at once);
 //! otherwise reads / updates the cache in the data directory (used on the next start).

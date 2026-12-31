@@ -91,12 +91,12 @@ impl Srv {
             .get_all("set-cookie")
             .iter()
             .filter_map(|v| v.to_str().ok())
-            .find(|c| c.contains("9aihub_session="))
+            .find(|c| c.contains("9hub_session="))
             .expect("cookie")
             .to_string();
         // Behind a TLS proxy the cookie is always __Host- + Secure, even for a
         // request that reached the hub without any forwarding header.
-        assert!(set.starts_with("__Host-9aihub_session="), "{set}");
+        assert!(set.starts_with("__Host-9hub_session="), "{set}");
         assert!(set.contains("Secure") && set.contains("HttpOnly"), "{set}");
         let v: Value = r.json().await.unwrap();
         Sess {
