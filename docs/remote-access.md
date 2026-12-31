@@ -144,8 +144,8 @@ daily token limit of 500000 reached for 9Hub key 'alice · laptop' (used 500212)
   output. Coding agents resend most of the conversation from the cache on each turn, so set limits with
   that in mind, or use a spend limit, which prices cached tokens at the cache rate.
 - **Leaving early still counts.** If the client disconnects before the provider reports usage, the hub
-  estimates it (prompt size plus the text already streamed, 4 bytes per token) and marks the request
-  "usage estimated". Reasoning that a provider bills but doesn't stream can't be seen, so it is missing
+  estimates it (prompt size plus the text already streamed, 4 bytes per token and 1,600 tokens per
+  image) and marks the request "usage estimated". Leaving before the provider is reached costs nothing. Reasoning that a provider bills but doesn't stream can't be seen, so it is missing
   from the estimate.
 - **Spend limits** are checked against recorded spend, because the price is known only afterwards.
   Requests already in flight can overshoot a spend cap by their own cost.

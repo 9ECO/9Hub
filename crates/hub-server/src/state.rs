@@ -83,6 +83,7 @@ impl AppState {
         let ua = format!("9hub/{}", env!("CARGO_PKG_VERSION"));
         let http = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(10))
+            .connector_layer(crate::connecting::ConnectLayer)
             .pool_idle_timeout(Duration::from_secs(90))
             .tcp_keepalive(Duration::from_secs(30))
             .tcp_nodelay(true)
@@ -91,6 +92,7 @@ impl AppState {
         let http_local = reqwest::Client::builder()
             .no_proxy()
             .connect_timeout(Duration::from_secs(10))
+            .connector_layer(crate::connecting::ConnectLayer)
             .pool_idle_timeout(Duration::from_secs(90))
             .tcp_nodelay(true)
             .user_agent(ua)

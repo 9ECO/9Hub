@@ -6,6 +6,7 @@
 //! Prompt bodies and secrets are never logged.
 
 use std::convert::Infallible;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -268,8 +269,9 @@ struct Ctx {
     /// Estimated prompt size, charged when the client leaves before the provider
     /// reports usage.
     approx_input: u64,
-    /// Attempt whose request is at the provider, with its number.
-    in_flight: Option<(Attempt, usize)>,
+    /// Attempt whose request is at the provider, once its flag is false (true = still
+    /// connecting, see [`crate::connecting`]).
+    in_flight: Option<(Attempt, Arc<AtomicBool>)>,
     done: bool,
 }
 
@@ -295,12 +297,15 @@ impl Drop for Ctx {
         if self.log.route_reason.is_empty() {
             self.log.route_reason = "client disconnected before the response started".into();
         }
-        // The provider already has the prompt and bills it, so the key pays for it too.
-        if let Some((a, n)) = self.in_flight.take() {
-            self.set_attempt(&a, n);
+        // Once the provider has the prompt it bills it, so the key pays for it too. The
+        // provider stays off the row: a cancel is not one of its errors.
+        let sent = self.in_flight.take();
+        if let Some((a, _)) = sent.filter(|(_, c)| !c.load(Ordering::Relaxed)) {
             let usage = estimate_missing(Usage::default(), self.approx_input, 0);
             self.charge(&a, &usage);
-            self.notes.push(ESTIMATED_NOTE.into());
+            self.log.account_id = Some(a.account_id.clone());
+            self.notes
+                .push(format!("{ESTIMATED_NOTE} for {}/{}", a.provider, a.model));
         }
         self.finish(499, Some("client disconnected".into()));
     }
@@ -1018,8 +1023,9 @@ async fn run_attempts(
             rb = rb.timeout(NON_STREAM_TIMEOUT);
         }
         drop(body);
-        ctx.in_flight = Some((a.clone(), n));
-        let resp = match rb.send().await {
+        let connecting = Arc::new(AtomicBool::new(false));
+        ctx.in_flight = Some((a.clone(), connecting.clone()));
+        let resp = match crate::connecting::track(connecting, rb.send()).await {
             Ok(r) => r,
             Err(e) => {
                 let msg = transport_message(&e);
@@ -1597,12 +1603,24 @@ struct PumpState {
     usage: Usage,
     /// Bytes of text, reasoning and tool input seen so far.
     streamed_bytes: u64,
+    /// The answer's stop event was seen.
+    stopped: bool,
     ttft_ms: Option<u64>,
     error: Option<StreamErr>,
     started: Instant,
 }
 
 impl PumpState {
+    /// The client left before upstream EOF: estimate what the provider did not report.
+    /// Returns `false` when the answer was complete and its usage is already final.
+    fn estimate_abandoned(&mut self, approx_input: u64) -> bool {
+        if self.stopped && self.usage.output_tokens > 0 {
+            return false;
+        }
+        self.usage = estimate_missing(self.usage, approx_input, self.streamed_bytes);
+        true
+    }
+
     fn frames(&mut self, evs: &[StreamEvent]) -> Vec<String> {
         let mut out = Vec::new();
         for ev in evs {
@@ -1618,6 +1636,7 @@ impl PumpState {
                 StreamEvent::Usage { usage } => {
                     self.usage.merge_max(usage);
                 }
+                StreamEvent::Stop { .. } => self.stopped = true,
                 StreamEvent::Error { message, kind } => {
                     self.error.get_or_insert_with(|| StreamErr {
                         message: util::scrub(message),
@@ -1662,6 +1681,7 @@ async fn pump(
         enc: ctx.stream_encoder(),
         usage: Usage::default(),
         streamed_bytes: 0,
+        stopped: false,
         ttft_ms: None,
         error: None,
         started: ctx.started,
@@ -1761,9 +1781,7 @@ async fn pump(
         recovered.as_deref(),
     );
     let note = note.as_deref();
-    // `!ended`: the final usage report never arrived.
-    if client_gone && !ended {
-        ps.usage = estimate_missing(ps.usage, ctx.approx_input, ps.streamed_bytes);
+    if client_gone && !ended && ps.estimate_abandoned(ctx.approx_input) {
         ctx.notes.push(ESTIMATED_NOTE.into());
     }
     let PumpState {
@@ -1792,6 +1810,7 @@ async fn pump_bridge(
         enc: ctx.stream_encoder(),
         usage: Usage::default(),
         streamed_bytes: 0,
+        stopped: false,
         ttft_ms: None,
         error: None,
         started: ctx.started,
@@ -1852,8 +1871,7 @@ async fn pump_bridge(
     } else {
         "subscription via official CLI"
     };
-    if client_gone && !ended {
-        ps.usage = estimate_missing(ps.usage, ctx.approx_input, ps.streamed_bytes);
+    if client_gone && !ended && ps.estimate_abandoned(ctx.approx_input) {
         ctx.notes.push(ESTIMATED_NOTE.into());
     }
     let PumpState {

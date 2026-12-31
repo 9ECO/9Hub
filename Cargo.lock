@@ -1254,6 +1254,8 @@ dependencies = [
  "tokio-stream",
  "toml",
  "tower-http",
+ "tower-layer",
+ "tower-service",
  "tracing",
  "uuid",
  "wiremock",
