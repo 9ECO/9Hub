@@ -193,8 +193,11 @@ Restore: put the files back in an empty data directory with the same secrets key
 
 ```sh
 cd 9hub/deploy
-docker compose pull && docker compose up -d       # or set NINEHUB_VERSION in .env to pin a release
+nano .env                                         # set NINEHUB_VERSION to the new release
+docker compose pull && docker compose up -d
 ```
+
+`NINEHUB_VERSION` is required, so an upgrade only happens when you choose it.
 
 Back up first. The database schema migrates forward on start; downgrades are not supported.
 systemd installs: replace `/usr/local/bin/9hub` and `sudo systemctl restart 9hub`.
@@ -241,6 +244,14 @@ sudo ufw enable
 
 Docker publishes ports with its own iptables rules, past `ufw`. The compose file publishes only
 Caddy's 80/443, so the hub port stays private; don't add a `ports:` entry for the `9hub` service.
+
+## Resource limits
+
+- **Memory**: the hub container is limited to 1 GB (`HUB_MEMORY` in `.env`; `MemoryMax` in the systemd
+  unit) and Caddy to 256 MB. A container that goes over its limit is restarted, and requests in
+  progress are cut off.
+- **Logs**: each container keeps at most 5 files of 10 MB. The audit log and usage history are in the
+  database and are not affected.
 
 ## Hardening checklist
 

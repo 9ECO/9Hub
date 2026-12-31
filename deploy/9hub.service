@@ -35,6 +35,7 @@ ExecStart=/usr/local/bin/9hub serve
 Restart=on-failure
 RestartSec=3
 TimeoutStopSec=15
+MemoryMax=1G
 
 StateDirectory=9hub
 StateDirectoryMode=0700

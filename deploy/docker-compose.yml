@@ -11,13 +11,23 @@
 # network and treats every request as public: owner sign-in, hub keys.
 name: 9hub
 
+# Docker keeps container logs forever by default; Caddy logs every request.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 services:
   9hub:
-    image: ghcr.io/9eco/9hub:${NINEHUB_VERSION:-latest}
+    image: ghcr.io/9eco/9hub:${NINEHUB_VERSION:?set NINEHUB_VERSION in deploy/.env}
     # Or build from this checkout: `docker compose build` with
     # build: { context: .., dockerfile: Dockerfile }
     restart: unless-stopped
     init: true
+    # Each password check needs about 19 MiB, so a flood of sign-ins must not take the VPS down.
+    mem_limit: ${HUB_MEMORY:-1g}
+    logging: *logging
     environment:
       NINEHUB_PUBLIC_URL: https://${HUB_DOMAIN:?set HUB_DOMAIN in deploy/.env}
       # Only Caddy (fixed address below) may report the client IP.
@@ -43,6 +53,8 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    mem_limit: 256m
+    logging: *logging
     depends_on:
       - 9hub
     ports:

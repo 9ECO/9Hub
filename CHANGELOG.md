@@ -50,6 +50,10 @@ configuration.
   runs the router.
 - **Breaking:** response headers are now `x-9hub-*` (were `x-9aihub-*`), and web dashboard users have
   to sign in again.
+- **Docker deployment**: `NINEHUB_VERSION` must be set in `deploy/.env` (it no longer falls back to
+  `latest`), container logs are capped at 50 MB each, the hub is limited to 1 GB of memory
+  (`HUB_MEMORY`) and Caddy to 256 MB, and Caddy sends a `Content-Security-Policy`. The systemd unit
+  sets `MemoryMax=1G`.
 
 ### Added
 
