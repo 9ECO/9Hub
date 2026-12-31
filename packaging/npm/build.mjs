@@ -81,7 +81,10 @@ for (const t of TARGETS) {
   }
   const unpacked = join(tmp, t.target);
   mkdirSync(unpacked);
-  if (t.zip) execFileSync("unzip", ["-q", path, "-d", unpacked]);
+  // Windows has no unzip; its own tar (bsdtar) reads zip files.
+  if (t.zip && process.platform === "win32") {
+    execFileSync(join(process.env.SystemRoot, "System32", "tar.exe"), ["-xf", path, "-C", unpacked]);
+  } else if (t.zip) execFileSync("unzip", ["-q", path, "-d", unpacked]);
   // Through stdin: GNU tar on Windows takes the drive letter of a path for a host name.
   else execFileSync("tar", ["-xz"], { cwd: unpacked, input: readFileSync(path) });
 
