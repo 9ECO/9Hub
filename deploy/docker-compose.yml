@@ -25,7 +25,7 @@ services:
     # build: { context: .., dockerfile: Dockerfile }
     restart: unless-stopped
     init: true
-    # Each password check needs about 19 MiB, so a flood of sign-ins must not take the VPS down.
+    # A backstop: the hub itself limits how many passwords it hashes at once.
     mem_limit: ${HUB_MEMORY:-1g}
     logging: *logging
     environment:

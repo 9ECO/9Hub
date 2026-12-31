@@ -465,7 +465,7 @@ async fn ensure_owner(st: &AppState, owner: Option<OwnerBody>) -> Result<(), Res
         ));
     };
     let store = st.store.clone();
-    match tokio::task::spawn_blocking(move || {
+    match crate::accounts::spawn_hashing(move || {
         crate::accounts::create_user(&store, &o.username, &o.password, UserRole::Owner)
     })
     .await
