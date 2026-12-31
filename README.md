@@ -30,6 +30,8 @@ Smart fallback, multi-account keys, explainable routing, and fewer tokens spent 
 
 > 9Hub was called **9AIHub** until v0.3. Your settings, keys and history carry over: see [upgrading](docs/getting-started.md#upgrading-from-9aihub).
 >
+> **v0.4.0, the first release named 9Hub, is not out yet.** Until it is, the Docker image, the `9hub-*` downloads and Homebrew do not work; build from source with `cargo install` below, or use [v0.3.0](https://github.com/9eco/9hub/releases/tag/v0.3.0), whose command is `9aihub`.
+>
 > **Status: v0.4.** Router, CLI, desktop app and server mode work end to end with API keys from
 > 118 providers (plus local servers) and 13 coding tools. It is early software: expect rough edges
 > and possible config changes before 1.0.
