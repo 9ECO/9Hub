@@ -7,6 +7,7 @@ import type { Settings } from "@/lib/types";
 import { fmtInt, fmtUptime } from "@/lib/format";
 import { useTheme, type ThemePref } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { MakerMark } from "@/components/MakerMark";
 import { Badge, Button, Card, ErrorState, Input, PageHeader, Skeleton, Switch } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/overlay";
 import { ShareSection } from "@/components/settings/ShareSection";
@@ -110,7 +111,7 @@ export function SettingsPage() {
 
         <AppearanceSection />
 
-        <Section title="About" description="Developed by the 9ECO team.">
+        <Section title="About" description="Developed by the 9ECO team." actions={<MakerMark className="h-7 text-[#011c45] dark:text-white" />}>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 px-5 py-4 text-[12.5px] md:grid-cols-4">
             <Info k="Version" v={status.data ? `v${status.data.version}` : "–"} />
             <Info k="Endpoint" v={status.data?.base_url ?? "–"} mono />

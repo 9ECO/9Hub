@@ -678,6 +678,11 @@ API 密钥、免费额度或本地模型。参见[订阅与服务条款](#subscr
 
 ## 许可证
 
+<a href="https://github.com/9eco"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/9eco-logo-dark-bg.svg">
+  <img alt="9ECO" src="../../docs/images/brand/9eco-logo-light-bg.svg" width="72">
+</picture></a>
+
 9Hub 由 [9ECO](https://github.com/9eco) 团队开发，并得到开源社区贡献者的支持。
 
 [MIT](../../LICENSE)。第三方许可证见 [NOTICE](../../NOTICE)。

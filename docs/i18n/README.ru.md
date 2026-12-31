@@ -724,6 +724,11 @@ CLI и панель в браузере.
 
 ## Лицензия
 
+<a href="https://github.com/9eco"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/9eco-logo-dark-bg.svg">
+  <img alt="9ECO" src="../../docs/images/brand/9eco-logo-light-bg.svg" width="72">
+</picture></a>
+
 9Hub разрабатывает команда [9ECO](https://github.com/9eco) вместе с участниками сообщества открытого ПО.
 
 [MIT](../../LICENSE). Лицензии сторонних компонентов см. в [NOTICE](../../NOTICE).

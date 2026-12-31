@@ -727,6 +727,11 @@ Documentação (em inglês): [Getting started](../../docs/getting-started.md) ·
 
 ## Licença
 
+<a href="https://github.com/9eco"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/9eco-logo-dark-bg.svg">
+  <img alt="9ECO" src="../../docs/images/brand/9eco-logo-light-bg.svg" width="72">
+</picture></a>
+
 O 9Hub é desenvolvido pela equipe [9ECO](https://github.com/9eco), com contribuições da comunidade de código aberto.
 
 [MIT](../../LICENSE). Veja [NOTICE](../../NOTICE) para as licenças de terceiros.
