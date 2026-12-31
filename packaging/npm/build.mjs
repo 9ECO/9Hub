@@ -82,7 +82,8 @@ for (const t of TARGETS) {
   const unpacked = join(tmp, t.target);
   mkdirSync(unpacked);
   if (t.zip) execFileSync("unzip", ["-q", path, "-d", unpacked]);
-  else execFileSync("tar", ["-xzf", path, "-C", unpacked]);
+  // Through stdin: GNU tar on Windows takes the drive letter of a path for a host name.
+  else execFileSync("tar", ["-xz"], { cwd: unpacked, input: readFileSync(path) });
 
   const name = `9hub-${t.os}-${t.cpu}`;
   const file = t.zip ? "9hub.exe" : "9hub";
