@@ -4,7 +4,7 @@
 use std::ffi::OsString;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
@@ -13,6 +13,19 @@ use serde_json::{json, Value};
 
 /// How long a new background hub may take to answer.
 const START_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Set for a background hub that has to write its own log file (Windows).
+pub const LOG_FILE_ENV: &str = "NINEHUB_LOG_FILE";
+
+/// The log file named by [`LOG_FILE_ENV`], opened for appending.
+pub fn own_log() -> Option<std::fs::File> {
+    let path = std::env::var_os(LOG_FILE_ENV).filter(|v| !v.is_empty())?;
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .ok()
+}
 
 /// What plain `9hub` does: the web app when a person runs it in a terminal,
 /// the router in the foreground otherwise (services, containers, scripts).
@@ -183,24 +196,7 @@ async fn start_background(paths: &Paths, cfg: &Config) -> Result<()> {
     let err =
         std::fs::File::create(&log).with_context(|| format!("cannot write {}", log.display()))?;
     let exe = std::env::current_exe().context("cannot find the 9hub binary")?;
-    let mut cmd = Command::new(exe);
-    cmd.arg("serve")
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(err)
-        // Do not keep the folder the user happens to be in busy.
-        .current_dir(&paths.data_dir);
-    if std::env::var_os("RUST_LOG").is_none() {
-        cmd.env("RUST_LOG", "warn");
-    }
-    if let Some(home) = std::env::var_os("NINEHUB_HOME").filter(|v| !v.is_empty()) {
-        cmd.env("NINEHUB_HOME", std::path::absolute(home)?);
-    }
-    if let Some(dir) = std::env::var_os(hub_server::UI_DIR_ENV).filter(|v| !v.is_empty()) {
-        cmd.env(hub_server::UI_DIR_ENV, std::path::absolute(dir)?);
-    }
-    detach(&mut cmd);
-    let mut child = cmd.spawn().context("cannot start the hub")?;
+    let mut child = spawn_hub(&exe, paths, err, &log)?;
 
     let base = crate::local_base_url(cfg);
     let t0 = Instant::now();
@@ -208,15 +204,15 @@ async fn start_background(paths: &Paths, cfg: &Config) -> Result<()> {
         if hub_server::is_9hub_at(&base).await {
             return Ok(());
         }
-        if let Some(status) = child.try_wait()? {
+        if child.stopped()? {
             // Another `9hub` may have won the race for the port.
             if hub_server::is_9hub_at(&base).await {
                 return Ok(());
             }
-            bail!("the hub stopped right away ({status})\n{}", tail(&log));
+            bail!("the hub stopped right away\n{}", tail(&log));
         }
         if t0.elapsed() > START_TIMEOUT {
-            give_up(&mut child);
+            child.give_up();
             bail!(
                 "the hub did not answer at {base} within {}s\n{}",
                 START_TIMEOUT.as_secs(),
@@ -227,11 +223,6 @@ async fn start_background(paths: &Paths, cfg: &Config) -> Result<()> {
     }
 }
 
-fn give_up(child: &mut Child) {
-    let _ = child.kill();
-    let _ = child.wait();
-}
-
 fn tail(log: &Path) -> String {
     let text = std::fs::read_to_string(log).unwrap_or_default();
     let lines: Vec<&str> = text.lines().collect();
@@ -239,21 +230,93 @@ fn tail(log: &Path) -> String {
     format!("{}\n(log: {})", lines[from..].join("\n"), log.display())
 }
 
-/// Outlive this terminal: own process group on Unix (Ctrl-C and the terminal's
-/// hang-up go to the foreground group only), no console window on Windows.
-fn detach(cmd: &mut Command) {
+/// `9hub serve`, outliving this command and its terminal.
+fn hub_command(program: &Path, paths: &Paths) -> Result<Command> {
+    let mut cmd = Command::new(program);
+    // Do not keep the folder the user happens to be in busy.
+    cmd.current_dir(&paths.data_dir)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    if std::env::var_os("RUST_LOG").is_none() {
+        cmd.env("RUST_LOG", "warn");
+    }
+    for key in ["NINEHUB_HOME", hub_server::UI_DIR_ENV] {
+        if let Some(dir) = std::env::var_os(key).filter(|v| !v.is_empty()) {
+            cmd.env(key, std::path::absolute(dir)?);
+        }
+    }
+    Ok(cmd)
+}
+
+#[cfg(not(windows))]
+struct Hub(std::process::Child);
+
+#[cfg(not(windows))]
+impl Hub {
+    fn stopped(&mut self) -> Result<bool> {
+        Ok(self.0.try_wait()?.is_some())
+    }
+
+    fn give_up(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+#[cfg(not(windows))]
+fn spawn_hub(exe: &Path, paths: &Paths, err: std::fs::File, _log: &Path) -> Result<Hub> {
+    let mut cmd = hub_command(exe, paths)?;
+    cmd.arg("serve").stderr(err);
     #[cfg(unix)]
     {
+        // Own process group: Ctrl-C and the terminal's hang-up go to the
+        // foreground group only.
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        cmd.creation_flags(CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
+    Ok(Hub(cmd.spawn().context("cannot start the hub")?))
+}
+
+/// On Windows a child inherits every inheritable handle, so a hub started
+/// directly would hold the caller's output pipe open and `9hub open | more`, or
+/// a script reading our output, would never end. `Start-Process` starts it
+/// through the shell, which passes no handles; the hub then writes the log
+/// itself ([`LOG_FILE_ENV`]).
+#[cfg(windows)]
+struct Hub {
+    log: PathBuf,
+}
+
+#[cfg(windows)]
+impl Hub {
+    /// `main` writes a fatal error to the log as its last line.
+    fn stopped(&mut self) -> Result<bool> {
+        let text = std::fs::read_to_string(&self.log).unwrap_or_default();
+        Ok(text.lines().any(|l| l.starts_with("error: ")))
     }
+
+    fn give_up(&mut self) {}
+}
+
+#[cfg(windows)]
+fn spawn_hub(exe: &Path, paths: &Paths, _err: std::fs::File, log: &Path) -> Result<Hub> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const SCRIPT: &str = "$ErrorActionPreference = 'Stop'; \
+        Start-Process -FilePath $env:NINEHUB_BACKGROUND_EXE -ArgumentList 'serve' -WindowStyle Hidden";
+    let mut cmd = hub_command(Path::new("powershell.exe"), paths)?;
+    cmd.args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT])
+        .env("NINEHUB_BACKGROUND_EXE", exe)
+        .env(LOG_FILE_ENV, log)
+        .creation_flags(CREATE_NO_WINDOW);
+    let status = cmd
+        .status()
+        .context("cannot start the hub (PowerShell is needed)")?;
+    if !status.success() {
+        bail!("cannot start the hub in the background; run `9hub serve` instead");
+    }
+    Ok(Hub { log: log.into() })
 }
 
 /// Whether a browser on this machine would be visible to the user.

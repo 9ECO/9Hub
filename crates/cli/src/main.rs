@@ -202,9 +202,17 @@ fn server_mode(cfg: &Config) -> bool {
 fn init_tracing(default: &str) {
     use tracing_subscriber::EnvFilter;
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default));
-    let _ = tracing_subscriber::fmt()
+    let fmt = tracing_subscriber::fmt()
         .with_env_filter(filter)
-        .with_target(false)
+        .with_target(false);
+    if let Some(file) = web::own_log() {
+        let _ = fmt
+            .with_ansi(false)
+            .with_writer(std::sync::Arc::new(file))
+            .try_init();
+        return;
+    }
+    let _ = fmt
         .with_ansi(std::io::stderr().is_terminal())
         .with_writer(std::io::stderr)
         .try_init();
@@ -232,6 +240,9 @@ fn main() {
     let res = rt.block_on(run(cli));
     if let Err(e) = res {
         eprintln!("error: {e:#}");
+        if let Some(mut log) = web::own_log() {
+            let _ = writeln!(log, "error: {e:#}");
+        }
         std::process::exit(1);
     }
 }
