@@ -20,10 +20,11 @@ Then let `.github/workflows/npm.yml` publish later versions:
 
 ```bash
 for p in 9hub 9hub-darwin-arm64 9hub-darwin-x64 9hub-linux-arm64 9hub-linux-x64 9hub-win32-x64; do
-  npm trust github "$p" --file npm.yml --repo 9eco/9hub --allow-publish --yes
+  npm trust github "$p" --file npm.yml --repo 9ECO/9hub --allow-publish --yes
 done
 ```
 
+The organization is spelled `9ECO` there because npm compares the repository name exactly.
 A new trust setup must be used within 2 days or it expires, so run this shortly before the next
 release. Finally add the repository variable `NPM_PUBLISH` = `true`
 (Settings → Secrets and variables → Actions → Variables).
