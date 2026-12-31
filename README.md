@@ -839,4 +839,5 @@ Docs: [Getting started](docs/getting-started.md) · [Configuration](docs/configu
 
 9Hub is developed by the [9ECO](https://github.com/9eco) team, with contributions from the open-source community.
 
-[MIT](LICENSE). See [NOTICE](NOTICE) for third-party licenses.
+[MIT](LICENSE). The license does not cover the 9Hub and 9ECO names and logos; see [NOTICE](NOTICE) for
+that and for third-party licenses.
