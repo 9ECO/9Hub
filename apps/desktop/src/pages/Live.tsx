@@ -150,7 +150,7 @@ export function LivePage({ requests, live }: { requests: UseQueryResult<RequestL
             <EmptyState
               icon={<Activity />}
               title="Waiting for the first request"
-              description="Point a tool at 9AIHub and send a prompt. Requests stream in here as they happen."
+              description="Point a tool at 9Hub and send a prompt. Requests stream in here as they happen."
             />
           ) : (
             <EmptyState icon={<Search />} title="No matching requests" description="Try a different filter." />

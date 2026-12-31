@@ -115,8 +115,8 @@ export function ShareSection() {
 
             {!s.ui_served && (
               <p className="rounded-lg border border-warn/30 bg-warn/8 px-3 py-2 text-[12px] text-fg">
-                This hub doesn’t serve the web dashboard yet. Use a release build of the <code className="font-mono">9aihub</code> CLI, or
-                set <code className="font-mono">NINEAIHUB_UI_DIR</code> to a built <code className="font-mono">apps/desktop/dist</code>.
+                This hub doesn’t serve the web dashboard yet. Use a release build of the <code className="font-mono">9hub</code> CLI, or
+                set <code className="font-mono">NINEHUB_UI_DIR</code> to a built <code className="font-mono">apps/desktop/dist</code>.
               </p>
             )}
           </div>
@@ -230,15 +230,15 @@ function TunnelHelp({ tunnel }: { tunnel: Tunnel }) {
         <>
           <p>
             A free quick tunnel gives you a public <span className="font-mono">https://….trycloudflare.com</span> address. Needs{" "}
-            <span className="font-mono">cloudflared</span> installed; 9AIHub never downloads it.
+            <span className="font-mono">cloudflared</span> installed; 9Hub never downloads it.
           </p>
-          <Cmd cmd="9aihub share --tunnel cloudflare" />
+          <Cmd cmd="9hub share --tunnel cloudflare" />
           <p className="text-faint">It prints the full viewer link and stops when you press Ctrl-C.</p>
         </>
       ) : (
         <>
           <p>Serve the hub over HTTPS to devices on your tailnet only (nothing is public).</p>
-          <Cmd cmd="9aihub share --tunnel tailscale" />
+          <Cmd cmd="9hub share --tunnel tailscale" />
           <p className="text-faint">
             It prints the exact <span className="font-mono">tailscale serve</span> command and your <span className="font-mono">*.ts.net</span>{" "}
             link.

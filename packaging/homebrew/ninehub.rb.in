@@ -1,0 +1,67 @@
+# Template for the Homebrew formula published to 9eco/homebrew-tap.
+# Rendered by scripts/update-homebrew-formula.sh; do not edit the rendered copy by hand.
+#
+# Homebrew derives the class name from the file name, and a Ruby class cannot start with a
+# digit, so the formula is named `ninehub` (the Cargo package name). The tap ships an alias
+# `Aliases/9hub`, so `brew install 9eco/tap/9hub` works too. Either way the
+# installed command is `9hub`.
+class Ninehub < Formula
+  desc "Local AI router for coding agents with fallback, key rotation and cost tracking"
+  homepage "https://github.com/9eco/9hub"
+  license "MIT"
+
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
+  on_macos do
+    on_arm do
+      url "https://github.com/9eco/9hub/releases/download/v@VERSION@/@ASSET@-v@VERSION@-aarch64-apple-darwin.tar.gz"
+      sha256 "@SHA256_AARCH64_APPLE_DARWIN@"
+    end
+    on_intel do
+      url "https://github.com/9eco/9hub/releases/download/v@VERSION@/@ASSET@-v@VERSION@-x86_64-apple-darwin.tar.gz"
+      sha256 "@SHA256_X86_64_APPLE_DARWIN@"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "https://github.com/9eco/9hub/releases/download/v@VERSION@/@ASSET@-v@VERSION@-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "@SHA256_AARCH64_UNKNOWN_LINUX_GNU@"
+    end
+    on_intel do
+      url "https://github.com/9eco/9hub/releases/download/v@VERSION@/@ASSET@-v@VERSION@-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "@SHA256_X86_64_UNKNOWN_LINUX_GNU@"
+    end
+  end
+
+  def install
+    bin.install "@ASSET@" => "9hub"
+  end
+
+  def caveats
+    <<~EOS
+      Start the router (keep the terminal open):
+        9hub serve
+      or run it in the background and at login:
+        brew services start ninehub
+
+      Dashboard: http://127.0.0.1:31391/
+      Connect a tool, e.g.: 9hub connect claude-code   (see `9hub clients`)
+      Check the setup:      9hub doctor
+    EOS
+  end
+
+  service do
+    run [opt_bin/"9hub", "serve"]
+    keep_alive true
+    log_path var/"log/9hub.log"
+    error_log_path var/"log/9hub.log"
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/9hub --version")
+  end
+end

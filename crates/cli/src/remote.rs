@@ -1,4 +1,4 @@
-//! `9aihub user …`, `9aihub key create|list|revoke` and `9aihub public …`
+//! `9hub user …`, `9hub key create|list|revoke` and `9hub public …`
 //! (ADR-008).
 //!
 //! Users and keys are changed directly in the SQLite database, so they work
@@ -38,7 +38,7 @@ pub enum UserCmd {
     /// Delete an account with its sessions and keys
     Delete { username: String },
     /// Set a new password, clear the lockout and end all sessions
-    /// (recovery: `9aihub user reset-password owner`)
+    /// (recovery: `9hub user reset-password owner`)
     ResetPassword {
         username: String,
         /// Also turn off two-factor sign-in (lost authenticator)
@@ -216,7 +216,7 @@ pub fn user(paths: &Paths, cmd: UserCmd) -> Result<()> {
                 UserRole::User
             };
             if owner && store.owner()?.is_some() {
-                bail!("an owner account already exists (`9aihub user list`)");
+                bail!("an owner account already exists (`9hub user list`)");
             }
             let pw = read_new_password(password_stdin)?;
             let u = hub_server::create_user(&store, &username, &pw, role)
@@ -227,9 +227,7 @@ pub fn user(paths: &Paths, cmd: UserCmd) -> Result<()> {
         UserCmd::List => {
             let users = store.list_users()?;
             if users.is_empty() {
-                println!(
-                    "No accounts yet. Create the owner with `9aihub user add <name> --owner`."
-                );
+                println!("No accounts yet. Create the owner with `9hub user add <name> --owner`.");
             }
             let keys = store.list_keys(None)?;
             for u in users {
@@ -295,7 +293,7 @@ pub fn user(paths: &Paths, cmd: UserCmd) -> Result<()> {
                     Ok(u) => u,
                     Err(_) => store
                         .owner()?
-                        .context("no owner account exists (`9aihub user add <name> --owner`)")?,
+                        .context("no owner account exists (`9hub user add <name> --owner`)")?,
                 }
             } else {
                 store.find_user(&username)?
@@ -402,7 +400,7 @@ pub fn key(paths: &Paths, cmd: KeyCmd) -> Result<()> {
         KeyCmd::List => {
             let keys = store.list_keys(None)?;
             if keys.is_empty() {
-                println!("No hub-issued keys. Create one with `9aihub key create --user <name>`.");
+                println!("No hub-issued keys. Create one with `9hub key create --user <name>`.");
                 return Ok(());
             }
             let users: std::collections::HashMap<String, String> = store
@@ -451,7 +449,7 @@ pub fn key(paths: &Paths, cmd: KeyCmd) -> Result<()> {
                 .collect();
             let k = match matches.as_slice() {
                 [k] => *k,
-                [] => bail!("no key '{key}' (`9aihub key list`)"),
+                [] => bail!("no key '{key}' (`9hub key list`)"),
                 _ => bail!("several keys are named '{key}'; use the id"),
             };
             store.revoke_key(&k.id, now_ms())?;
@@ -513,7 +511,7 @@ async fn running_cfg(paths: &Paths) -> Result<hub_store::Config> {
     let cfg = load_config(paths)?;
     if !server_running(&cfg).await {
         bail!(
-            "9AIHub is not running at {}. Start it first (`9aihub serve`); the hub runs cloudflared itself",
+            "9Hub is not running at {}. Start it first (`9hub serve`); the hub runs cloudflared itself",
             local_base_url(&cfg)
         );
     }
@@ -545,7 +543,7 @@ fn print_public(v: &Value) {
         "  Owner         {}",
         v["owner"]
             .as_str()
-            .unwrap_or("(none: create one with `9aihub user add <name> --owner`)")
+            .unwrap_or("(none: create one with `9hub user add <name> --owner`)")
     );
     println!(
         "  Proxy key on the public host: {}",
@@ -701,7 +699,7 @@ pub async fn public(paths: &Paths, cmd: PublicCmd) -> Result<()> {
             print_public(&v);
             println!();
             println!("Everything on the public host needs a sign-in or a hub key (sk-hub-u-…).");
-            println!("Stop any time: 9aihub public stop");
+            println!("Stop any time: 9hub public stop");
         }
     }
     Ok(())
@@ -726,7 +724,7 @@ mod tests {
     fn owner_recovery_resets_password_lockout_and_sessions() {
         let dir = tempfile::tempdir().unwrap();
         let paths = Paths::under(dir.path());
-        std::env::set_var("NINEAIHUB_SECRETS", "file");
+        std::env::set_var("NINEHUB_SECRETS", "file");
         let store = open_store(&paths).unwrap();
         let u =
             hub_server::create_user(&store, "boss", "first-password-1", UserRole::Owner).unwrap();
@@ -742,7 +740,7 @@ mod tests {
         };
         store.create_session("h", &s, None, None).unwrap();
         store.set_totp_enabled(&u.id, true).unwrap();
-        // `9aihub user reset-password owner` finds the owner by role.
+        // `9hub user reset-password owner` finds the owner by role.
         let found = store
             .find_user("owner")
             .or_else(|_| store.owner().map(Option::unwrap))

@@ -7,13 +7,13 @@ use serde::{Deserialize, Serialize};
 use crate::{Result, StoreError};
 
 /// `1`/`true` turns server mode on for this run.
-pub const SERVER_ENV: &str = "NINEAIHUB_SERVER";
+pub const SERVER_ENV: &str = "NINEHUB_SERVER";
 /// Public URL of the hub in server mode, e.g. `https://hub.example.com`.
-pub const PUBLIC_URL_ENV: &str = "NINEAIHUB_PUBLIC_URL";
+pub const PUBLIC_URL_ENV: &str = "NINEHUB_PUBLIC_URL";
 /// Comma-separated IPs/CIDRs of reverse proxies whose `X-Forwarded-For` is trusted.
-pub const TRUSTED_PROXIES_ENV: &str = "NINEAIHUB_TRUSTED_PROXIES";
+pub const TRUSTED_PROXIES_ENV: &str = "NINEHUB_TRUSTED_PROXIES";
 /// `1`/`true` keeps trial-only providers (NVIDIA NIM, Cohere) in `hub/free` (ADR-014).
-pub const FREE_INCLUDE_TRIAL_ENV: &str = "NINEAIHUB_FREE_INCLUDE_TRIAL";
+pub const FREE_INCLUDE_TRIAL_ENV: &str = "NINEHUB_FREE_INCLUDE_TRIAL";
 
 /// `[server]` in `config.toml`. Off by default.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]

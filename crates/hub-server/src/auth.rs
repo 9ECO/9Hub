@@ -13,7 +13,7 @@
 //! | `/v1/*` | owner proxy key, hub key, session + key id | hub key, session + key id; owner key only if allowed |
 //!
 //! Host allowlist (DNS-rebinding defence) on every route: loopback names, the
-//! configured host, `NINEAIHUB_ALLOWED_HOSTS`, plus the public hostname and
+//! configured host, `NINEHUB_ALLOWED_HOSTS`, plus the public hostname and
 //! quick-tunnel hosts **only while public access is enabled**.
 //!
 //! **Server mode** (ADR-010): every request is public, whatever its peer,
@@ -39,15 +39,15 @@ use crate::state::AppState;
 use crate::util::{api_error, ct_eq, now_ms};
 
 /// Extra `Host` names accepted (comma-separated), for remote binding.
-pub const ALLOWED_HOSTS_ENV: &str = "NINEAIHUB_ALLOWED_HOSTS";
+pub const ALLOWED_HOSTS_ENV: &str = "NINEHUB_ALLOWED_HOSTS";
 /// Session cookie on HTTPS (public host): `__Host-` prefix pins it to the exact origin.
-pub const SECURE_COOKIE: &str = "__Host-9aihub_session";
+pub const SECURE_COOKIE: &str = "__Host-9hub_session";
 /// Session cookie on plain-http localhost (browsers drop `Secure` cookies there).
-pub const PLAIN_COOKIE: &str = "9aihub_session";
+pub const PLAIN_COOKIE: &str = "9hub_session";
 /// Header carrying the session's CSRF token on state-changing requests.
 pub const CSRF_HEADER: &str = "x-csrf-token";
 /// Header naming the hub key a signed-in browser uses for `/v1` (Chat).
-pub const KEY_ID_HEADER: &str = "x-9aihub-key-id";
+pub const KEY_ID_HEADER: &str = "x-9hub-key-id";
 /// Idle timeout of a session.
 pub const SESSION_IDLE_MS: i64 = 12 * 3_600_000;
 /// Absolute session lifetime.
@@ -421,7 +421,7 @@ pub async fn require_key(
             || server.as_ref().is_some_and(|s| s.host == name);
         if !host_allowed(&host, &configured, state.addr.ip()) && !public_ok {
             let msg = format!(
-                "9AIHub does not serve Host '{host}'. Use http://127.0.0.1:{} \
+                "9Hub does not serve Host '{host}'. Use http://127.0.0.1:{} \
                  (or set {ALLOWED_HOSTS_ENV}; public host names work only while public access is on)",
                 state.addr.port()
             );
@@ -520,7 +520,7 @@ async fn require_api(
         return api_error(
             StatusCode::UNAUTHORIZED,
             "missing or invalid admin token (Authorization: Bearer <admin token>; \
-             see `9aihub key --show`). The proxy API key is not accepted here",
+             see `9hub key --show`). The proxy API key is not accepted here",
         );
     };
     if unsafe_method(req.method()) && !csrf_ok(req.headers(), &session) {
@@ -659,8 +659,8 @@ async fn require_proxy(
         return proxy_error(
             path,
             StatusCode::UNAUTHORIZED,
-            "invalid 9AIHub API key: send a hub key (sk-hub-u-…) or, on this computer, the \
-             local proxy key (`9aihub key --show`) as `Authorization: Bearer <key>` or `x-api-key`",
+            "invalid 9Hub API key: send a hub key (sk-hub-u-…) or, on this computer, the \
+             local proxy key (`9hub key --show`) as `Authorization: Bearer <key>` or `x-api-key`",
         );
     }
     // A signed-in browser (Chat) picks one of its keys by id.
@@ -679,7 +679,7 @@ async fn require_proxy(
             return proxy_error(
                 path,
                 StatusCode::UNAUTHORIZED,
-                "choose one of your hub keys (X-9AIHub-Key-Id) to send requests from the dashboard",
+                "choose one of your hub keys (X-9Hub-Key-Id) to send requests from the dashboard",
             );
         }
         return match crate::keys::authenticate_session_key(state, &session, &key_id) {
@@ -696,8 +696,8 @@ async fn require_proxy(
     proxy_error(
         path,
         StatusCode::UNAUTHORIZED,
-        "missing 9AIHub API key: send a hub key (sk-hub-u-…) or, on this computer, the local \
-         proxy key (`9aihub key --show`) as `Authorization: Bearer <key>` or `x-api-key`",
+        "missing 9Hub API key: send a hub key (sk-hub-u-…) or, on this computer, the local \
+         proxy key (`9hub key --show`) as `Authorization: Bearer <key>` or `x-api-key`",
     )
 }
 
@@ -731,7 +731,7 @@ async fn require_viewer(state: &AppState, mut req: Request, next: Next) -> Respo
     if token.is_none() {
         return api_error(
             StatusCode::FORBIDDEN,
-            "dashboard sharing is off (run `9aihub share` on the hub's computer)",
+            "dashboard sharing is off (run `9hub share` on the hub's computer)",
         );
     }
     api_error(
@@ -864,7 +864,7 @@ mod tests {
         let mut h = HeaderMap::new();
         h.insert(
             header::COOKIE,
-            HeaderValue::from_static("a=b; __Host-9aihub_session=tok123; c=d"),
+            HeaderValue::from_static("a=b; __Host-9hub_session=tok123; c=d"),
         );
         assert_eq!(session_cookie(&h).as_deref(), Some("tok123"));
         let s = SessionInfo {

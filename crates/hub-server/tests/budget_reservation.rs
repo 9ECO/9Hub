@@ -58,7 +58,7 @@ async fn parallel_requests_overshoot_tier_budget_by_at_most_one_request() {
     let mut routes = Vec::new();
     for r in resps {
         assert_eq!(r.status(), 200);
-        routes.push(r.headers()["x-9aihub-route"].to_str().unwrap().to_string());
+        routes.push(r.headers()["x-9hub-route"].to_str().unwrap().to_string());
     }
     let paid_n = routes
         .iter()

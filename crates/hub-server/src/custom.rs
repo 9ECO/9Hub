@@ -262,7 +262,7 @@ pub async fn create(State(st): St, Json(body): Json<NewCustomProvider>) -> Respo
         Err(e) => return api_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
     };
     let src = format!(
-        "# Custom endpoint created from the 9AIHub app. Safe to edit; restart or re-save to apply.\n{toml_body}"
+        "# Custom endpoint created from the 9Hub app. Safe to edit; restart or re-save to apply.\n{toml_body}"
     );
     let file = format!("{id}.toml");
     // Round-trip through the same parser the registry uses at startup.

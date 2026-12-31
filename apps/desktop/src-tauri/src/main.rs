@@ -2,5 +2,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    nineaihub_desktop_lib::run()
+    hub_store::adopt_legacy_env();
+    ninehub_desktop_lib::run()
 }

@@ -1,4 +1,4 @@
-//! Per-client knowledge: where each tool keeps its config, what 9AIHub writes
+//! Per-client knowledge: where each tool keeps its config, what 9Hub writes
 //! there, and the manual instructions shown in the UI.
 
 use crate::doc::{self, kp, ConfigDoc, DotenvDoc, JsonDoc, Setting, State, TomlDoc};
@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// Our provider id inside client configs (Codex, OpenCode).
-pub const PROVIDER_ID: &str = "9aihub";
+pub const PROVIDER_ID: &str = "9hub";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Format {
@@ -114,9 +114,9 @@ pub(crate) struct ClientDef {
     pub id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
-    /// Official setup docs for the values 9AIHub writes or shows.
+    /// Official setup docs for the values 9Hub writes or shows.
     pub docs: &'static str,
-    /// Wire protocol the tool uses against 9AIHub.
+    /// Wire protocol the tool uses against 9Hub.
     pub protocol: Protocol,
 }
 
@@ -140,21 +140,21 @@ pub(crate) const DEFS: &[ClientDef] = &[
     ClientDef {
         id: "claude-code",
         name: "Claude Code",
-        description: "Anthropic's terminal coding agent. Map its Opus, Sonnet and Haiku tiers to any 9AIHub model.",
+        description: "Anthropic's terminal coding agent. Map its Opus, Sonnet and Haiku tiers to any 9Hub model.",
         docs: "https://code.claude.com/docs/en/llm-gateway-connect",
         protocol: Protocol::Anthropic,
     },
     ClientDef {
         id: "codex",
         name: "Codex CLI",
-        description: "OpenAI's coding agent for the terminal, via 9AIHub's Responses API (/v1/responses).",
+        description: "OpenAI's coding agent for the terminal, via 9Hub's Responses API (/v1/responses).",
         docs: "https://developers.openai.com/codex/config-advanced",
         protocol: Protocol::OpenAi,
     },
     ClientDef {
         id: "opencode",
         name: "OpenCode",
-        description: "Open-source terminal agent. 9AIHub becomes a provider with a main and a small model.",
+        description: "Open-source terminal agent. 9Hub becomes a provider with a main and a small model.",
         docs: "https://opencode.ai/v1/docs/providers",
         protocol: Protocol::OpenAi,
     },
@@ -168,14 +168,14 @@ pub(crate) const DEFS: &[ClientDef] = &[
     ClientDef {
         id: "droid",
         name: "Factory Droid",
-        description: "Factory's agent CLI. Adds up to three 9AIHub custom models (BYOK) to its model picker.",
+        description: "Factory's agent CLI. Adds up to three 9Hub custom models (BYOK) to its model picker.",
         docs: "https://docs.factory.ai/model-independence/byok",
         protocol: Protocol::Anthropic,
     },
     ClientDef {
         id: "deepseek-harness",
         name: "DeepSeek Harness",
-        description: "DeepSeek's open-source agent harness (dsh). Its DeepSeek route talks Anthropic Messages to 9AIHub.",
+        description: "DeepSeek's open-source agent harness (dsh). Its DeepSeek route talks Anthropic Messages to 9Hub.",
         docs: "https://github.com/deepseek-ai/deepseek-harness/blob/main/packages/llm/llm-deepseek/README.md",
         protocol: Protocol::Anthropic,
     },
@@ -203,14 +203,14 @@ pub(crate) const DEFS: &[ClientDef] = &[
     ClientDef {
         id: "continue",
         name: "Continue",
-        description: "Open-source IDE assistant. Add 9AIHub as a model in config.yaml.",
+        description: "Open-source IDE assistant. Add 9Hub as a model in config.yaml.",
         docs: "https://docs.continue.dev/customize/model-providers/top-level/openai",
         protocol: Protocol::OpenAi,
     },
     ClientDef {
         id: "zed",
         name: "Zed",
-        description: "Fast collaborative editor. Its agent panel can use 9AIHub as an OpenAI-compatible provider.",
+        description: "Fast collaborative editor. Its agent panel can use 9Hub as an OpenAI-compatible provider.",
         docs: "https://zed.dev/docs/ai/use-api-access",
         protocol: Protocol::OpenAi,
     },
@@ -262,7 +262,7 @@ fn display_name(id: &str) -> Option<&'static str> {
 
 // --------------------------------------------------------- model slots ----
 
-/// A model setting the user can map to any 9AIHub target.
+/// A model setting the user can map to any 9Hub target.
 pub(crate) struct SlotDef {
     pub key: &'static str,
     pub label: &'static str,
@@ -271,7 +271,7 @@ pub(crate) struct SlotDef {
     pub setting: &'static str,
     /// Key path holding the model id.
     pub read: &'static [&'static str],
-    /// Prefix the client stores before our model id (`9aihub/` in OpenCode).
+    /// Prefix the client stores before our model id (`9hub/` in OpenCode).
     pub strip: &'static str,
     /// Falls back to the hub's default model when unset.
     pub uses_default: bool,
@@ -340,7 +340,7 @@ const OPENCODE_SLOTS: &[SlotDef] = &[
         description: "Default model for the agent.",
         setting: "model",
         read: &["model"],
-        strip: "9aihub/",
+        strip: "9hub/",
         uses_default: true,
     },
     SlotDef {
@@ -349,7 +349,7 @@ const OPENCODE_SLOTS: &[SlotDef] = &[
         description: "Lightweight tasks such as session titles.",
         setting: "small_model",
         read: &["small_model"],
-        strip: "9aihub/",
+        strip: "9hub/",
         uses_default: false,
     },
 ];
@@ -368,9 +368,9 @@ const DROID_SLOTS: &[SlotDef] = &[
     SlotDef {
         key: "primary",
         label: "Primary",
-        description: "Custom model “9AIHub · <model>” in Droid's /model picker.",
-        setting: "customModels[id=9aihub-primary]",
-        read: &["customModels", "[id=9aihub-primary]", "model"],
+        description: "Custom model “9Hub · <model>” in Droid's /model picker.",
+        setting: "customModels[id=9hub-primary]",
+        read: &["customModels", "[id=9hub-primary]", "model"],
         strip: "",
         uses_default: true,
     },
@@ -378,8 +378,8 @@ const DROID_SLOTS: &[SlotDef] = &[
         key: "fast",
         label: "Fast",
         description: "Optional second custom model, e.g. a cheap profile.",
-        setting: "customModels[id=9aihub-fast]",
-        read: &["customModels", "[id=9aihub-fast]", "model"],
+        setting: "customModels[id=9hub-fast]",
+        read: &["customModels", "[id=9hub-fast]", "model"],
         strip: "",
         uses_default: false,
     },
@@ -387,8 +387,8 @@ const DROID_SLOTS: &[SlotDef] = &[
         key: "strong",
         label: "Strong",
         description: "Optional third custom model, e.g. hub/best.",
-        setting: "customModels[id=9aihub-strong]",
-        read: &["customModels", "[id=9aihub-strong]", "model"],
+        setting: "customModels[id=9hub-strong]",
+        read: &["customModels", "[id=9hub-strong]", "model"],
         strip: "",
         uses_default: false,
     },
@@ -485,7 +485,7 @@ fn claude_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> Vec
 
 /// Codex CLI `~/.codex/config.toml`: a `[model_providers.<id>]` table plus
 /// top-level `model_provider` / `model`. `wire_api = "responses"` is the only
-/// supported value (Codex calls `<base_url>/responses`, served by 9AIHub's
+/// supported value (Codex calls `<base_url>/responses`, served by 9Hub's
 /// `/v1/responses`); `experimental_bearer_token` inlines the (local-only) key
 /// so no shell export of an `env_key` variable is needed.
 /// Sources: https://developers.openai.com/codex/config-advanced ,
@@ -506,7 +506,7 @@ fn codex_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> Vec<
         Setting {
             path: kp(&["model_providers", PROVIDER_ID]),
             value: json!({
-                "name": "9AIHub",
+                "name": "9Hub",
                 "base_url": openai_base(hub),
                 "wire_api": "responses",
                 "experimental_bearer_token": hub.api_key,
@@ -526,14 +526,14 @@ fn opencode_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> V
     let small = ov.get("small_model").cloned();
     let mut models = serde_json::Map::new();
     for m in std::iter::once(&main).chain(small.as_ref()) {
-        models.insert(m.clone(), json!({ "name": format!("9AIHub {m}") }));
+        models.insert(m.clone(), json!({ "name": format!("9Hub {m}") }));
     }
     let mut v = vec![
         Setting {
             path: kp(&["provider", PROVIDER_ID]),
             value: json!({
                 "npm": "@ai-sdk/openai-compatible",
-                "name": "9AIHub",
+                "name": "9Hub",
                 "options": { "baseURL": openai_base(hub), "apiKey": hub.api_key },
                 "models": models,
             }),
@@ -554,7 +554,7 @@ fn opencode_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> V
 
 /// Name of the env var (inside Qwen Code's own `settings.json` `env` block)
 /// that holds the hub key; `envKey` points at it.
-pub const QWEN_KEY_VAR: &str = "NINEAIHUB_PROXY_KEY";
+pub const QWEN_KEY_VAR: &str = "NINEHUB_PROXY_KEY";
 
 /// Qwen Code `~/.qwen/settings.json`: an entry in `modelProviders.openai`
 /// (`id`, `name`, `baseUrl` = API root without `/chat/completions`, `envKey`),
@@ -581,7 +581,7 @@ fn qwen_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> Vec<S
             ],
             value: json!({
                 "id": model,
-                "name": format!("9AIHub {model}"),
+                "name": format!("9Hub {model}"),
                 "baseUrl": openai_base(hub),
                 "envKey": QWEN_KEY_VAR,
             }),
@@ -606,13 +606,13 @@ fn droid_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> Vec<
                 None if s.uses_default => hub.default_model.clone(),
                 None => return None,
             };
-            let id = format!("9aihub-{}", s.key);
+            let id = format!("9hub-{}", s.key);
             Some(Setting {
                 path: vec!["customModels".into(), select("id", &id)],
                 value: json!({
                     "id": id,
                     "model": model,
-                    "displayName": format!("9AIHub · {model}"),
+                    "displayName": format!("9Hub · {model}"),
                     "provider": "anthropic",
                     "baseUrl": hub_root(&hub.base_url),
                     "apiKey": hub.api_key,
@@ -739,20 +739,20 @@ fn instructions(id: &str, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> S
     let model = &hub.default_model;
     match id {
         "claude-code" => format!(
-            "Run `9aihub connect claude-code`, or merge this into ~/.claude/settings.json:\n{}\n\
+            "Run `9hub connect claude-code`, or merge this into ~/.claude/settings.json:\n{}\n\
              Then restart `claude` and check `/status` shows the Anthropic base URL {root}. \
-             Without model mappings Claude Code keeps its own claude-* model names and 9AIHub routes \
-             them; a mapping makes that tier (opus / sonnet / haiku) request the 9AIHub model you chose. \
+             Without model mappings Claude Code keeps its own claude-* model names and 9Hub routes \
+             them; a mapping makes that tier (opus / sonnet / haiku) request the 9Hub model you chose. \
              (Docs: https://code.claude.com/docs/en/llm-gateway-connect , \
              https://code.claude.com/docs/en/model-config)",
             json_snippet(&claude_settings_list(hub, ov))
         ),
         "codex" => format!(
-            "Run `9aihub connect codex`, or add this to ~/.codex/config.toml (top-level keys above \
+            "Run `9hub connect codex`, or add this to ~/.codex/config.toml (top-level keys above \
              the first [table]):\n\
-             model_provider = \"{id}\"\nmodel = \"{codex_model}\"\n\n[model_providers.{id}]\nname = \"9AIHub\"\n\
+             model_provider = \"{id}\"\nmodel = \"{codex_model}\"\n\n[model_providers.{id}]\nname = \"9Hub\"\n\
              base_url = \"{base}\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"{key}\"\n\
-             Codex talks to 9AIHub over the OpenAI Responses API (/v1/responses) and 9AIHub routes \
+             Codex talks to 9Hub over the OpenAI Responses API (/v1/responses) and 9Hub routes \
              each request to any provider. Restart `codex` afterwards. \
              (Docs: https://developers.openai.com/codex/config-advanced , \
              https://developers.openai.com/codex/config-reference)",
@@ -760,30 +760,30 @@ fn instructions(id: &str, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> S
             codex_model = ov.get("model").unwrap_or(model),
         ),
         "opencode" => format!(
-            "Run `9aihub connect opencode`, or merge this into ~/.config/opencode/opencode.json:\n{}\n\
+            "Run `9hub connect opencode`, or merge this into ~/.config/opencode/opencode.json:\n{}\n\
              (Docs: https://opencode.ai/v1/docs/providers)",
             json_snippet(&opencode_settings_list(hub, ov))
         ),
         "qwen-code" => format!(
-            "Run `9aihub connect qwen-code`, or merge this into ~/.qwen/settings.json:\n{}\n\
-             Then restart `qwen`; `/model` lists the 9AIHub entry. \
+            "Run `9hub connect qwen-code`, or merge this into ~/.qwen/settings.json:\n{}\n\
+             Then restart `qwen`; `/model` lists the 9Hub entry. \
              (Docs: https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/)",
             json_snippet(&qwen_settings_list(hub, ov))
         ),
         "droid" => format!(
-            "Run `9aihub connect droid`, or add these entries to the customModels array in \
+            "Run `9hub connect droid`, or add these entries to the customModels array in \
              ~/.factory/settings.json:\n{}\n\
-             Then pick “9AIHub · …” with `/model` in droid. \
+             Then pick “9Hub · …” with `/model` in droid. \
              (Docs: https://docs.factory.ai/model-independence/byok)",
             json_snippet(&droid_settings_list(hub, ov))
         ),
         "deepseek-harness" => format!(
-            "Run `9aihub connect deepseek-harness` (or `9aihub connect dsh`), or add these lines to \
+            "Run `9hub connect deepseek-harness` (or `9hub connect dsh`), or add these lines to \
              ~/.dsh/.env ($DSH_HOME/.env if you set DSH_HOME):\n\
              DEEPSEEK_BASE_URL={root}\nDEEPSEEK_API_KEY={key}\n\
              Then restart `dsh web` or the desktop app. dsh's DeepSeek route sends Anthropic Messages \
              to {root}/v1/messages and keeps its own model names (deepseek-flash, deepseek-v4-pro); \
-             9AIHub routes them, or add a model_map such as \"deepseek-*\" = \"hub/best\". A key saved on \
+             9Hub routes them, or add a model_map such as \"deepseek-*\" = \"hub/best\". A key saved on \
              dsh's Settings → Models page or an exported DEEPSEEK_API_KEY wins over this file: clear it \
              (Clear API key) or unset it. DeepSeek account sign-in does not work while connected. \
              (Docs: https://github.com/deepseek-ai/deepseek-harness/blob/main/packages/llm/llm-deepseek/README.md)"
@@ -794,19 +794,19 @@ fn instructions(id: &str, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> S
              - Base URL: {base}\n\
              - API Key: {key}\n\
              - Model ID: {model}  (or any hub/* profile, or a concrete model name)\n\
-             Cline keeps these in VS Code's storage, so 9AIHub cannot set them for you. \
+             Cline keeps these in VS Code's storage, so 9Hub cannot set them for you. \
              To disconnect, switch the API Provider back. \
              (Docs: https://docs.cline.bot/provider-config/openai-compatible)"
         ),
         "kilo-code" => format!(
             "In Kilo Code, open Settings → Providers → Custom provider and set:\n\
-             - Provider ID: 9aihub\n\
-             - Display name: 9AIHub\n\
+             - Provider ID: 9hub\n\
+             - Display name: 9Hub\n\
              - Provider API: OpenAI Compatible\n\
              - Base URL: {base}\n\
              - API key: {key}\n\
              - Models: {model}  (add more: any hub/* profile or provider/model)\n\
-             Kilo Code keeps these in its own settings, so 9AIHub cannot set them for you. \
+             Kilo Code keeps these in its own settings, so 9Hub cannot set them for you. \
              (Docs: https://kilo.ai/docs/providers/openai-compatible)"
         ),
         "roo-code" => format!(
@@ -815,32 +815,32 @@ fn instructions(id: &str, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> S
              - Base URL: {base}\n\
              - API Key: {key}\n\
              - Model: {model}  (or any hub/* profile, or provider/model)\n\
-             Roo Code keeps these in VS Code's storage, so 9AIHub cannot set them for you. \
+             Roo Code keeps these in VS Code's storage, so 9Hub cannot set them for you. \
              (Docs: https://docs.roocode.com/providers/openai-compatible)"
         ),
         "continue" => format!(
             "Add this model to ~/.continue/config.yaml (if the file already exists, add only the \
              entry under `models:`):\n\
-             name: 9AIHub\nversion: 1.0.0\nschema: v1\nmodels:\n  - name: 9AIHub {model}\n    provider: openai\n    \
+             name: 9Hub\nversion: 1.0.0\nschema: v1\nmodels:\n  - name: 9Hub {model}\n    provider: openai\n    \
              model: {model}\n    apiBase: {base}\n    apiKey: {key}\n    roles:\n      - chat\n      - edit\n      - apply\n\
              Repeat the entry for other hub/* profiles. Continue reloads the file on save. \
              (Docs: https://docs.continue.dev/customize/model-providers/top-level/openai)"
         ),
         "zed" => format!(
             "Add this to Zed's settings.json (Zed: Open Settings):\n\
-             \"language_models\": {{\n  \"openai_compatible\": {{\n    \"9AIHub\": {{\n      \
+             \"language_models\": {{\n  \"openai_compatible\": {{\n    \"9Hub\": {{\n      \
              \"api_url\": \"{base}\",\n      \"available_models\": [\n        \
-             {{ \"name\": \"{model}\", \"display_name\": \"9AIHub {model}\", \"max_tokens\": 128000 }}\n      \
+             {{ \"name\": \"{model}\", \"display_name\": \"9Hub {model}\", \"max_tokens\": 128000 }}\n      \
              ]\n    }}\n  }}\n}}\n\
-             Then open the Agent Panel settings, find the 9AIHub provider and paste the API key \
+             Then open the Agent Panel settings, find the 9Hub provider and paste the API key \
              {key} (Zed keeps keys in the system keychain, not in settings.json). \
              (Docs: https://zed.dev/docs/ai/use-api-access)"
         ),
         "crush" => format!(
             "Add to ~/.config/crush/crushrc:\n\
-             provider add 9aihub --type completions --base-url \"{base}\" --api-key \"{key}\"\n\
-             model add 9aihub/{model} --name \"9AIHub {model}\" --context-window 128000 --default-max-tokens 8192\n\
-             Then press ctrl+l in crush and pick the 9AIHub model. \
+             provider add 9hub --type completions --base-url \"{base}\" --api-key \"{key}\"\n\
+             model add 9hub/{model} --name \"9Hub {model}\" --context-window 128000 --default-max-tokens 8192\n\
+             Then press ctrl+l in crush and pick the 9Hub model. \
              (Docs: https://github.com/charmbracelet/crush#custom-providers)"
         ),
         "goose" => format!(
@@ -861,15 +861,15 @@ fn instructions(id: &str, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> S
              (Docs: https://aider.chat/docs/llms/openai-compat.html , https://aider.chat/docs/config/aider_conf.html)"
         ),
         _ => format!(
-            "Cursor is not supported in 9AIHub v0.1. Cursor sends requests for custom models \
+            "Cursor is not supported in 9Hub v0.1. Cursor sends requests for custom models \
              (\"Override OpenAI Base URL\") from Cursor's own servers, not from your computer, so \
              this hub at {base} is not reachable from Cursor.\n\
-             Exposing 9AIHub to the internet (a tunnel or a public address) is not supported and not \
+             Exposing 9Hub to the internet (a tunnel or a public address) is not supported and not \
              recommended: only the /v1 proxy key would be exposed (the admin API stays local), but \
              anyone who obtains that key can spend your provider credits, and abuse or runaway costs \
              are hard to notice.\n\
-             Use Cline, OpenCode or Claude Code instead: they call 9AIHub directly from your machine \
-             (`9aihub connect cline`, `9aihub connect opencode`, `9aihub connect claude-code`)."
+             Use Cline, OpenCode or Claude Code instead: they call 9Hub directly from your machine \
+             (`9hub connect cline`, `9hub connect opencode`, `9hub connect claude-code`)."
         ),
     }
 }
@@ -877,14 +877,14 @@ fn instructions(id: &str, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> S
 fn manual_disconnect_hint(id: &str) -> &'static str {
     match id {
         "cline" | "roo-code" => "in its settings, switch the API Provider back to your previous provider",
-        "kilo-code" => "remove the 9aihub custom provider in Kilo Code's settings",
-        "continue" => "remove the 9AIHub entries from ~/.continue/config.yaml",
-        "zed" => "remove the \"9AIHub\" entry under language_models.openai_compatible in Zed's settings.json",
-        "crush" => "remove the `provider add 9aihub` and `model add 9aihub/…` lines from ~/.config/crush/crushrc",
+        "kilo-code" => "remove the 9hub custom provider in Kilo Code's settings",
+        "continue" => "remove the 9Hub entries from ~/.continue/config.yaml",
+        "zed" => "remove the \"9Hub\" entry under language_models.openai_compatible in Zed's settings.json",
+        "crush" => "remove the `provider add 9hub` and `model add 9hub/…` lines from ~/.config/crush/crushrc",
         "goose" => "run `goose configure` and choose your previous provider",
         "aider" => "remove the openai-api-base / openai-api-key lines from .aider.conf.yml",
         "cursor" => "in Cursor Settings -> Models, turn off \"Override OpenAI Base URL\" and remove the custom model",
-        _ => "remove the `model_provider = \"9aihub\"` line and the [model_providers.9aihub] table from ~/.codex/config.toml",
+        _ => "remove the `model_provider = \"9hub\"` line and the [model_providers.9hub] table from ~/.codex/config.toml",
     }
 }
 
@@ -1024,7 +1024,7 @@ fn connected(env: &Env, id: &str, hub: &HubEndpoint) -> bool {
         "droid" => check(
             droid_settings(env),
             Format::Json,
-            &["customModels", "[id=9aihub-primary]", "baseUrl"],
+            &["customModels", "[id=9hub-primary]", "baseUrl"],
         ),
         "deepseek-harness" => check(dsh_env_file(env), Format::Dotenv, &["DEEPSEEK_BASE_URL"]),
         // Cline/Kilo/Roo/Cursor keep settings in app storage we do not read.
@@ -1147,8 +1147,8 @@ pub fn connect(
     report.message = match id {
         "claude-code" => {
             let mut m = format!(
-                "Claude Code now uses 9AIHub at {} (env in {file}).{mapped} Restart running `claude` sessions; \
-                 `/status` should show the 9AIHub base URL. Revert with `9aihub disconnect claude-code`.",
+                "Claude Code now uses 9Hub at {} (env in {file}).{mapped} Restart running `claude` sessions; \
+                 `/status` should show the 9Hub base URL. Revert with `9hub disconnect claude-code`.",
                 hub_root(&hub.base_url)
             );
             let has_api_key = load_doc(Format::Json, &target.file)
@@ -1162,19 +1162,19 @@ pub fn connect(
             m
         }
         "codex" => format!(
-            "Codex CLI now uses 9AIHub provider \"{PROVIDER_ID}\" with model {} over the Responses API \
-             ({file}).{mapped} Restart running `codex` sessions. Revert with `9aihub disconnect codex`.",
+            "Codex CLI now uses 9Hub provider \"{PROVIDER_ID}\" with model {} over the Responses API \
+             ({file}).{mapped} Restart running `codex` sessions. Revert with `9hub disconnect codex`.",
             ov.get("model").unwrap_or(&hub.default_model)
         ),
         "opencode" => format!(
             "OpenCode now has provider \"{PROVIDER_ID}\" and default model {PROVIDER_ID}/{} ({file}).{mapped} \
-             Revert with `9aihub disconnect opencode`.",
+             Revert with `9hub disconnect opencode`.",
             ov.get("model").unwrap_or(&hub.default_model)
         ),
         "deepseek-harness" => {
             let mut m = format!(
-                "DeepSeek Harness now uses 9AIHub at {} (DEEPSEEK_BASE_URL and DEEPSEEK_API_KEY in {file}). \
-                 Restart `dsh web` or the desktop app. Revert with `9aihub disconnect deepseek-harness`.",
+                "DeepSeek Harness now uses 9Hub at {} (DEEPSEEK_BASE_URL and DEEPSEEK_API_KEY in {file}). \
+                 Restart `dsh web` or the desktop app. Revert with `9hub disconnect deepseek-harness`.",
                 hub_root(&hub.base_url)
             );
             if dsh_has_saved_key(env) {
@@ -1185,11 +1185,11 @@ pub fn connect(
             }
             m
         }
-        _ => format!("{name} now uses 9AIHub ({file}).{mapped} Revert with `9aihub disconnect {id}`."),
+        _ => format!("{name} now uses 9Hub ({file}).{mapped} Revert with `9hub disconnect {id}`."),
     };
     if report.changed_files.is_empty() {
         report.message = format!(
-            "{name} is already connected to 9AIHub; nothing changed. {}",
+            "{name} is already connected to 9Hub; nothing changed. {}",
             report.message
         );
     }
@@ -1206,10 +1206,10 @@ pub fn disconnect(env: &Env, id: &str) -> Result<ConnectReport> {
     };
     let mut report = revert_file(id, &file, format)?;
     report.message = if report.changed_files.is_empty() {
-        format!("{name} was not connected by 9AIHub; nothing changed.")
+        format!("{name} was not connected by 9Hub; nothing changed.")
     } else {
         format!(
-            "{name} no longer uses 9AIHub; previous settings restored in {}.",
+            "{name} no longer uses 9Hub; previous settings restored in {}.",
             file.display()
         )
     };

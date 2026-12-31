@@ -31,8 +31,8 @@ async fn anthropic_client_to_openai_upstream_non_stream() {
                           "messages": [{"role": "user", "content": "hi"}]}))
         .await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-route"], "openai/gpt-6-luna");
-    assert_eq!(r.headers()["x-9aihub-attempts"], "1");
+    assert_eq!(r.headers()["x-9hub-route"], "openai/gpt-6-luna");
+    assert_eq!(r.headers()["x-9hub-attempts"], "1");
     let v: Value = r.json().await.unwrap();
     assert_eq!(v["type"], "message");
     assert_eq!(v["content"][0]["text"], "Hello from OpenAI");
@@ -488,7 +488,7 @@ async fn stream_that_ends_before_any_event_falls_back() {
                        "messages": [{"role": "user", "content": "hi"}]}))
         .await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-attempts"], "2");
+    assert_eq!(r.headers()["x-9hub-attempts"], "2");
     let body = r.text().await.unwrap();
     assert!(body.contains("Hel") && body.contains("[DONE]"));
     hub.handle.shutdown().await;
@@ -522,13 +522,13 @@ async fn budget_cap_skips_tier() {
 
     let body = json!({"model": "hub/t", "messages": [{"role": "user", "content": "hi"}]});
     let r = hub.openai(body.clone()).await;
-    assert_eq!(r.headers()["x-9aihub-route"], "openai/gpt-6-luna");
+    assert_eq!(r.headers()["x-9hub-route"], "openai/gpt-6-luna");
     // Unknown model ids fall back to the default profile too.
     let r = hub
         .openai(json!({"model": "claude-sonnet-4-5-20250929", "messages": [{"role": "user", "content": "hi"}]}))
         .await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-route"], "anthropic/claude-haiku-5-5");
+    assert_eq!(r.headers()["x-9hub-route"], "anthropic/claude-haiku-5-5");
     let logs = hub.logs(2).await;
     assert!(
         logs[0]["route_reason"].as_str().unwrap().contains("budget"),
@@ -671,7 +671,7 @@ async fn auth_is_required() {
     let r = hub.http.get(hub.url("/health")).send().await.unwrap();
     assert_eq!(r.status(), 200);
     let v: Value = r.json().await.unwrap();
-    assert_eq!(v["service"], "9aihub");
+    assert_eq!(v["service"], "9hub");
     // CORS preflight needs no key.
     let r = hub
         .http

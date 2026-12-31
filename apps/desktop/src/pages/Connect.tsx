@@ -36,7 +36,7 @@ function ClientGrid() {
     <>
       <PageHeader
         title="Connect tools"
-        description="Point your coding tools at 9AIHub. One-click setup backs up the original config and can be undone."
+        description="Point your coding tools at 9Hub. One-click setup backs up the original config and can be undone."
       />
       <HubStrip />
 

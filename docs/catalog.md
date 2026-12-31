@@ -1,6 +1,6 @@
 # Model & price catalog (free, signed, self-updating)
 
-9AIHub knows each provider's models, prices, context windows and free tiers from the files in
+9Hub knows each provider's models, prices, context windows and free tiers from the files in
 [`providers/`](../providers/). They are compiled into the binary, so until now new models and price
 changes only reached you with a new download.
 
@@ -29,7 +29,7 @@ trade-offs: [ADR-013](../.10x/adrs/013-signed-catalog.md).
 - **No telemetry.** One `GET` a day for `catalog.json` (with `If-None-Match` / `If-Modified-Since`,
   usually answered `304 Not Modified`) and one for `catalog.json.sig` when it changed. The request
   has no query string, cookies or identifiers; the only header that names us is
-  `User-Agent: 9aihub/<version>`.
+  `User-Agent: 9hub/<version>`.
 
 ## How a download is checked
 
@@ -57,25 +57,25 @@ cache file is ignored.
 ```toml
 [catalog]
 auto_update = false   # default true: check once a day
-# url = "https://mirror.example.com/9aihub/catalog.json"   # signature is read from <url>.sig
+# url = "https://mirror.example.com/9hub/catalog.json"   # signature is read from <url>.sig
 # public_key = "…64 hex…"   # trust a different signer (your own catalog) instead of the built-in key
 ```
 
-`NINEAIHUB_CATALOG_AUTO_UPDATE=0` (or `1`) overrides `auto_update`, handy for Docker. In server mode
+`NINEHUB_CATALOG_AUTO_UPDATE=0` (or `1`) overrides `auto_update`, handy for Docker. In server mode
 the owner can switch the daily check off on the dashboard.
 
 | Where | How |
 |---|---|
 | Dashboard | **Settings → Model catalog**: version, source, last check, signature, daily switch, **Check now** |
-| CLI | `9aihub catalog status`, `9aihub catalog update` (uses the running hub, or updates the cache for the next start) |
+| CLI | `9hub catalog status`, `9hub catalog update` (uses the running hub, or updates the cache for the next start) |
 | API (owner / admin token) | `GET /api/catalog`, `POST /api/catalog/refresh`, `PUT /api/catalog {"auto_update": false}` |
 
 "Check now" works even with `auto_update = false`.
 
 ## Bundle format
 
-`catalog.json`, published on the [`catalog` branch](https://github.com/modoro-digital/9AiHub/tree/catalog)
-and read from `https://raw.githubusercontent.com/modoro-digital/9AiHub/catalog/catalog.json`:
+`catalog.json`, published on the [`catalog` branch](https://github.com/9eco/9hub/tree/catalog)
+and read from `https://raw.githubusercontent.com/9eco/9hub/catalog/catalog.json`:
 
 ```json
 {
@@ -119,7 +119,7 @@ hub makes no request at all and uses its built-in data. To turn them on:
    never commit it.
 2. **Add the secret to GitHub**: repository **Settings → Secrets and variables → Actions → New
    repository secret**, name `CATALOG_SIGNING_KEY`, value = the secret. (CLI:
-   `gh secret set CATALOG_SIGNING_KEY -R modoro-digital/9AiHub`.)
+   `gh secret set CATALOG_SIGNING_KEY -R 9eco/9hub`.)
 3. **Put the public key in code**: set `CATALOG_PUBLIC_KEY` in
    [`crates/hub-registry/src/catalog.rs`](../crates/hub-registry/src/catalog.rs) to the public key
    (`pub const CATALOG_PUBLIC_KEY: &str = "…";`), merge, and release. Builds from then on check the

@@ -291,7 +291,7 @@ export function mockAccountsRequest(method: string, url: URL, body: unknown, ctx
   if (seg[1] === "users" && seg[2]) {
     const u = users.find((x) => x.id === seg[2] || x.username === seg[2]);
     if (!u) throw new ApiError(404, "no such user");
-    if (seg[3] === "totp") return seg[4] === "setup" ? { secret: "JBSWY3DPEHPK3PXP", uri: "otpauth://totp/9AIHub:mock?secret=JBSWY3DPEHPK3PXP&issuer=9AIHub" } : { totp_enabled: true };
+    if (seg[3] === "totp") return seg[4] === "setup" ? { secret: "JBSWY3DPEHPK3PXP", uri: "otpauth://totp/9Hub:mock?secret=JBSWY3DPEHPK3PXP&issuer=9Hub" } : { totp_enabled: true };
     if (method === "PATCH") {
       const b = body as UserPatch;
       if (b.disabled !== undefined) {
@@ -497,7 +497,7 @@ export function mockAccountsRequest(method: string, url: URL, body: unknown, ctx
       if ((b.new ?? "").length < 10) throw new ApiError(400, "password must be at least 10 characters");
       return users.find((x) => x.id === u.id);
     }
-    if (p === "/api/me/totp/setup") return { secret: "JBSWY3DPEHPK3PXP", uri: `otpauth://totp/9AIHub:${u.username}?secret=JBSWY3DPEHPK3PXP&issuer=9AIHub` };
+    if (p === "/api/me/totp/setup") return { secret: "JBSWY3DPEHPK3PXP", uri: `otpauth://totp/9Hub:${u.username}?secret=JBSWY3DPEHPK3PXP&issuer=9Hub` };
     if (p === "/api/me/totp/enable") {
       const b = body as { code: string };
       if (!/^\d{6}$/.test(b.code ?? "")) throw new ApiError(400, "that code is not right");

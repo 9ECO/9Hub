@@ -1,4 +1,4 @@
-// Streams a chat completion through the real 9AIHub proxy (`POST /v1/chat/completions`)
+// Streams a chat completion through the real 9Hub proxy (`POST /v1/chat/completions`)
 // with the proxy key, parsing the OpenAI SSE framing from a ReadableStream.
 import { getProxyKey } from "@/lib/api";
 import { getChatKeyId } from "@/lib/chatKey";
@@ -68,7 +68,7 @@ export async function streamChat(req: ChatRequest, signal: AbortSignal, h: Strea
         credentials: session ? "same-origin" : undefined,
         headers: {
           ...(session
-            ? { "X-CSRF-Token": conn.csrf ?? "", "X-9AIHub-Key-Id": getChatKeyId() }
+            ? { "X-CSRF-Token": conn.csrf ?? "", "X-9Hub-Key-Id": getChatKeyId() }
             : { Authorization: `Bearer ${key}` }),
           "Content-Type": "application/json",
           Accept: "text/event-stream",
@@ -78,7 +78,7 @@ export async function streamChat(req: ChatRequest, signal: AbortSignal, h: Strea
       });
     } catch (e) {
       if (signal.aborted) throw e;
-      throw new ChatError(0, `Cannot reach 9AIHub at ${conn.base_url}`);
+      throw new ChatError(0, `Cannot reach 9Hub at ${conn.base_url}`);
     }
   }
 
@@ -97,8 +97,8 @@ export async function streamChat(req: ChatRequest, signal: AbortSignal, h: Strea
     throw new ChatError(res.status, msg);
   }
 
-  const attempts = res.headers.get("x-9aihub-attempts");
-  h.onStart?.({ route: res.headers.get("x-9aihub-route"), attempts: attempts ? Number(attempts) : null });
+  const attempts = res.headers.get("x-9hub-attempts");
+  h.onStart?.({ route: res.headers.get("x-9hub-route"), attempts: attempts ? Number(attempts) : null });
 
   if (!res.body) throw new ChatError(0, "The proxy returned an empty response.");
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();

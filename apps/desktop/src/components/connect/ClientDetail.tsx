@@ -253,8 +253,8 @@ function MappingCard({
         title="Model mapping"
         description={
           isClaude
-            ? "Send each Claude Code tier to any 9AIHub profile or model. Unmapped tiers keep Claude’s own names; 9AIHub routes those via your default profile."
-            : "Choose which 9AIHub profile or model the tool uses for each setting."
+            ? "Send each Claude Code tier to any 9Hub profile or model. Unmapped tiers keep Claude’s own names; 9Hub routes those via your default profile."
+            : "Choose which 9Hub profile or model the tool uses for each setting."
         }
         actions={
           <Button size="sm" variant="ghost" onClick={onSuggest} title="Fill empty rows with matching routing profiles">
@@ -318,7 +318,7 @@ function MappingRow({
 }) {
   const set = !!value?.trim();
   const changed = (value?.trim() || null) !== applied;
-  // A value in the tool's config that 9AIHub did not write (it is backed up and restored).
+  // A value in the tool's config that 9Hub did not write (it is backed up and restored).
   const foreign = s.value && !s.managed ? s.value : null;
   return (
     <div className={cn("grid grid-cols-[200px_minmax(0,1fr)_28px] items-center gap-4 px-5 py-3", "border-b border-line last:border-b-0")}>
@@ -346,7 +346,7 @@ function MappingRow({
         <p className="mt-1 truncate text-[11.5px] text-faint">
           {foreign ? (
             <>
-              Currently <span className="font-mono text-muted">{foreign}</span> (set outside 9AIHub)
+              Currently <span className="font-mono text-muted">{foreign}</span> (set outside 9Hub)
             </>
           ) : (
             s.description
@@ -414,7 +414,7 @@ function ConnectionCard({ d }: { d: ClientDetails }) {
       </dl>
       {d.mode === "auto" && (
         <p className="border-t border-line px-5 py-2.5 text-[11.5px] leading-relaxed text-faint">
-          The original file is backed up once to <code className="font-mono">.9aihub.bak</code>; only 9AIHub’s keys change.
+          The original file is backed up once to <code className="font-mono">.9hub.bak</code>; only 9Hub’s keys change.
         </p>
       )}
     </Card>
@@ -457,7 +457,7 @@ function SnippetCard({
           <span className="mt-0.5 block text-[12.5px] text-faint">
             {auto
               ? `The exact values${unsaved ? " for this mapping" : ""}, if you prefer to edit ${configPath ?? "the file"} yourself.`
-              : "This tool keeps its settings where 9AIHub can’t write them. Paste these values:"}
+              : "This tool keeps its settings where 9Hub can’t write them. Paste these values:"}
           </span>
         </span>
         <ChevronDown className={cn("size-4 shrink-0 text-faint transition-transform", open && "rotate-180")} aria-hidden />

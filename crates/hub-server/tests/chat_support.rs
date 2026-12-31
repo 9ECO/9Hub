@@ -57,13 +57,13 @@ async fn proxy_route_headers_are_exposed_to_the_webview() {
         .to_str()
         .unwrap()
         .to_ascii_lowercase();
-    assert!(exposed.contains("x-9aihub-route"), "{exposed}");
-    assert!(exposed.contains("x-9aihub-attempts"), "{exposed}");
-    assert!(h["x-9aihub-route"]
+    assert!(exposed.contains("x-9hub-route"), "{exposed}");
+    assert!(exposed.contains("x-9hub-attempts"), "{exposed}");
+    assert!(h["x-9hub-route"]
         .to_str()
         .unwrap()
         .starts_with("openai/gpt-6-luna"));
-    assert_eq!(h["x-9aihub-attempts"], "1");
+    assert_eq!(h["x-9hub-attempts"], "1");
     hub.handle.shutdown().await;
 }
 

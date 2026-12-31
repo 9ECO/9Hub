@@ -460,7 +460,7 @@ const bridge = (
   command,
   login,
   terms_url: BRIDGE_TERMS[vendor],
-  docs: "https://github.com/9aihub/9aihub/blob/main/docs/cli-bridge.md",
+  docs: "https://github.com/9eco/9hub/blob/main/docs/cli-bridge.md",
   models,
   enabled: false,
   max_concurrency: 2,
@@ -530,7 +530,7 @@ const mc = (
   connected: false,
   config_path: null,
   instructions: "",
-  docs_url: "https://github.com/9aihub/9aihub/blob/main/docs/clients.md",
+  docs_url: "https://github.com/9eco/9hub/blob/main/docs/clients.md",
   mappable: !!o.slots?.length,
   protocol: "openai",
   slots: [],
@@ -538,7 +538,7 @@ const mc = (
 });
 
 const clients: MockClient[] = [
-  mc("claude-code", "Claude Code", "Anthropic's terminal coding agent. Map its Opus, Sonnet and Haiku tiers to any 9AIHub model.", {
+  mc("claude-code", "Claude Code", "Anthropic's terminal coding agent. Map its Opus, Sonnet and Haiku tiers to any 9Hub model.", {
     mode: "auto",
     detected: true,
     connected: !EMPTY,
@@ -553,14 +553,14 @@ const clients: MockClient[] = [
       slot("model", "Startup model", "Model new sessions start on (otherwise Claude Code picks one).", "env.ANTHROPIC_MODEL"),
     ],
   }),
-  mc("codex", "Codex CLI", "OpenAI's coding agent for the terminal, via 9AIHub's Responses API (/v1/responses).", {
+  mc("codex", "Codex CLI", "OpenAI's coding agent for the terminal, via 9Hub's Responses API (/v1/responses).", {
     mode: "auto",
     detected: true,
     config_path: "~/.codex/config.toml",
     docs_url: "https://developers.openai.com/codex/config-advanced",
     slots: [slot("model", "Model", "Model Codex sends (top-level `model`); any hub/* profile or provider/model.", "model", "hub/balanced")],
   }),
-  mc("opencode", "OpenCode", "Open-source terminal agent. 9AIHub becomes a provider with a main and a small model.", {
+  mc("opencode", "OpenCode", "Open-source terminal agent. 9Hub becomes a provider with a main and a small model.", {
     mode: "auto",
     detected: true,
     config_path: "~/.config/opencode/opencode.json",
@@ -576,18 +576,18 @@ const clients: MockClient[] = [
     docs_url: "https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/",
     slots: [slot("model", "Model", "Default model (`model.name`), added under modelProviders.openai.", "model.name", "hub/balanced")],
   }),
-  mc("droid", "Factory Droid", "Factory's agent CLI. Adds up to three 9AIHub custom models (BYOK) to its model picker.", {
+  mc("droid", "Factory Droid", "Factory's agent CLI. Adds up to three 9Hub custom models (BYOK) to its model picker.", {
     mode: "auto",
     protocol: "anthropic",
     config_path: "~/.factory/settings.json",
     docs_url: "https://docs.factory.ai/model-independence/byok",
     slots: [
-      slot("primary", "Primary", "Custom model “9AIHub · <model>” in Droid's /model picker.", "customModels[id=9aihub-primary]", "hub/balanced"),
-      slot("fast", "Fast", "Optional second custom model, e.g. a cheap profile.", "customModels[id=9aihub-fast]"),
-      slot("strong", "Strong", "Optional third custom model, e.g. hub/best.", "customModels[id=9aihub-strong]"),
+      slot("primary", "Primary", "Custom model “9Hub · <model>” in Droid's /model picker.", "customModels[id=9hub-primary]", "hub/balanced"),
+      slot("fast", "Fast", "Optional second custom model, e.g. a cheap profile.", "customModels[id=9hub-fast]"),
+      slot("strong", "Strong", "Optional third custom model, e.g. hub/best.", "customModels[id=9hub-strong]"),
     ],
   }),
-  mc("deepseek-harness", "DeepSeek Harness", "DeepSeek's open-source agent harness (dsh). Its DeepSeek route talks Anthropic Messages to 9AIHub.", {
+  mc("deepseek-harness", "DeepSeek Harness", "DeepSeek's open-source agent harness (dsh). Its DeepSeek route talks Anthropic Messages to 9Hub.", {
     mode: "auto",
     detected: true,
     protocol: "anthropic",
@@ -607,14 +607,14 @@ const clients: MockClient[] = [
     mode: "manual",
     docs_url: "https://docs.roocode.com/providers/openai-compatible",
   }),
-  mc("continue", "Continue", "Open-source IDE assistant. Add 9AIHub as a model in config.yaml.", {
+  mc("continue", "Continue", "Open-source IDE assistant. Add 9Hub as a model in config.yaml.", {
     mode: "manual",
     detected: true,
     connected: !EMPTY,
     config_path: "~/.continue/config.yaml",
     docs_url: "https://docs.continue.dev/customize/model-providers/top-level/openai",
   }),
-  mc("zed", "Zed", "Fast collaborative editor. Its agent panel can use 9AIHub as an OpenAI-compatible provider.", {
+  mc("zed", "Zed", "Fast collaborative editor. Its agent panel can use 9Hub as an OpenAI-compatible provider.", {
     mode: "manual",
     config_path: "~/.config/zed/settings.json",
     docs_url: "https://zed.dev/docs/ai/use-api-access",
@@ -654,44 +654,44 @@ function mockInstructions(c: MockClient, ov: Record<string, string>): string {
     case "claude-code": {
       const env: Record<string, string> = { ANTHROPIC_BASE_URL: MOCK_BASE, ANTHROPIC_AUTH_TOKEN: MOCK_KEY };
       for (const s of c.slots) if (ov[s.key]) env[s.setting.replace(/^env\./, "")] = ov[s.key];
-      return `Run \`9aihub connect claude-code\`, or merge this into ~/.claude/settings.json:\n${json({ env })}\nThen restart \`claude\` and check \`/status\` shows the Anthropic base URL ${MOCK_BASE}. (Docs: ${c.docs_url})`;
+      return `Run \`9hub connect claude-code\`, or merge this into ~/.claude/settings.json:\n${json({ env })}\nThen restart \`claude\` and check \`/status\` shows the Anthropic base URL ${MOCK_BASE}. (Docs: ${c.docs_url})`;
     }
     case "opencode": {
-      const models: Record<string, { name: string }> = { [model]: { name: `9AIHub ${model}` } };
-      if (ov.small_model) models[ov.small_model] = { name: `9AIHub ${ov.small_model}` };
+      const models: Record<string, { name: string }> = { [model]: { name: `9Hub ${model}` } };
+      if (ov.small_model) models[ov.small_model] = { name: `9Hub ${ov.small_model}` };
       const doc: Record<string, unknown> = {
-        provider: { "9aihub": { npm: "@ai-sdk/openai-compatible", name: "9AIHub", options: { baseURL: base, apiKey: MOCK_KEY }, models } },
-        model: `9aihub/${model}`,
+        provider: { "9hub": { npm: "@ai-sdk/openai-compatible", name: "9Hub", options: { baseURL: base, apiKey: MOCK_KEY }, models } },
+        model: `9hub/${model}`,
       };
-      if (ov.small_model) doc.small_model = `9aihub/${ov.small_model}`;
-      return `Run \`9aihub connect opencode\`, or merge this into ~/.config/opencode/opencode.json:\n${json(doc)}\n(Docs: ${c.docs_url})`;
+      if (ov.small_model) doc.small_model = `9hub/${ov.small_model}`;
+      return `Run \`9hub connect opencode\`, or merge this into ~/.config/opencode/opencode.json:\n${json(doc)}\n(Docs: ${c.docs_url})`;
     }
     case "qwen-code":
-      return `Run \`9aihub connect qwen-code\`, or merge this into ~/.qwen/settings.json:\n${json({
+      return `Run \`9hub connect qwen-code\`, or merge this into ~/.qwen/settings.json:\n${json({
         security: { auth: { selectedType: "openai" } },
-        env: { NINEAIHUB_PROXY_KEY: MOCK_KEY },
-        modelProviders: { openai: [{ id: model, name: `9AIHub ${model}`, baseUrl: base, envKey: "NINEAIHUB_PROXY_KEY" }] },
+        env: { NINEHUB_PROXY_KEY: MOCK_KEY },
+        modelProviders: { openai: [{ id: model, name: `9Hub ${model}`, baseUrl: base, envKey: "NINEHUB_PROXY_KEY" }] },
         model: { name: model },
       })}\n(Docs: ${c.docs_url})`;
     case "droid":
-      return `Run \`9aihub connect droid\`, or add these entries to the customModels array in ~/.factory/settings.json:\n${json({
+      return `Run \`9hub connect droid\`, or add these entries to the customModels array in ~/.factory/settings.json:\n${json({
         customModels: c.slots
           .filter((s) => ov[s.key] || s.default)
           .map((s) => {
             const m = ov[s.key] ?? s.default!;
-            return { id: `9aihub-${s.key}`, model: m, displayName: `9AIHub · ${m}`, provider: "anthropic", baseUrl: MOCK_BASE, apiKey: MOCK_KEY };
+            return { id: `9hub-${s.key}`, model: m, displayName: `9Hub · ${m}`, provider: "anthropic", baseUrl: MOCK_BASE, apiKey: MOCK_KEY };
           }),
       })}\n(Docs: ${c.docs_url})`;
     case "deepseek-harness":
-      return `Run \`9aihub connect deepseek-harness\` (or \`9aihub connect dsh\`), or add these lines to ~/.dsh/.env ($DSH_HOME/.env if you set DSH_HOME):\nDEEPSEEK_BASE_URL=${MOCK_BASE}\nDEEPSEEK_API_KEY=${MOCK_KEY}\nThen restart \`dsh web\` or the desktop app. dsh keeps its own model names (deepseek-flash, deepseek-v4-pro); 9AIHub routes them, or add a model_map such as "deepseek-*" = "hub/best". A key saved on dsh's Settings → Models page wins over this file: clear it (Clear API key). (Docs: ${c.docs_url})`;
+      return `Run \`9hub connect deepseek-harness\` (or \`9hub connect dsh\`), or add these lines to ~/.dsh/.env ($DSH_HOME/.env if you set DSH_HOME):\nDEEPSEEK_BASE_URL=${MOCK_BASE}\nDEEPSEEK_API_KEY=${MOCK_KEY}\nThen restart \`dsh web\` or the desktop app. dsh keeps its own model names (deepseek-flash, deepseek-v4-pro); 9Hub routes them, or add a model_map such as "deepseek-*" = "hub/best". A key saved on dsh's Settings → Models page wins over this file: clear it (Clear API key). (Docs: ${c.docs_url})`;
     case "continue":
-      return `Add this model to ~/.continue/config.yaml (if the file already exists, add only the entry under \`models:\`):\nname: 9AIHub\nversion: 1.0.0\nschema: v1\nmodels:\n  - name: 9AIHub ${model}\n    provider: openai\n    model: ${model}\n    apiBase: ${base}\n    apiKey: ${MOCK_KEY}\n    roles:\n      - chat\n      - edit\n      - apply\n(Docs: ${c.docs_url})`;
+      return `Add this model to ~/.continue/config.yaml (if the file already exists, add only the entry under \`models:\`):\nname: 9Hub\nversion: 1.0.0\nschema: v1\nmodels:\n  - name: 9Hub ${model}\n    provider: openai\n    model: ${model}\n    apiBase: ${base}\n    apiKey: ${MOCK_KEY}\n    roles:\n      - chat\n      - edit\n      - apply\n(Docs: ${c.docs_url})`;
     case "aider":
       return `Put this in ~/.aider.conf.yml (or your repo's .aider.conf.yml):\nopenai-api-base: ${base}\nopenai-api-key: ${MOCK_KEY}\nmodel: openai/${model}\nOr: export OPENAI_API_BASE=${base} OPENAI_API_KEY=${MOCK_KEY}; aider --model openai/${model}\n(Docs: ${c.docs_url})`;
     case "cursor":
-      return `Cursor is not supported in 9AIHub v0.1. Cursor sends requests for custom models ("Override OpenAI Base URL") from Cursor's own servers, not from your computer, so this hub at ${base} is not reachable from Cursor.\nUse Cline, OpenCode or Claude Code instead: they call 9AIHub directly from your machine.`;
+      return `Cursor is not supported in 9Hub v0.1. Cursor sends requests for custom models ("Override OpenAI Base URL") from Cursor's own servers, not from your computer, so this hub at ${base} is not reachable from Cursor.\nUse Cline, OpenCode or Claude Code instead: they call 9Hub directly from your machine.`;
     case "codex":
-      return `Run \`9aihub connect codex\`, or add this to ~/.codex/config.toml (top-level keys above the first [table]):\nmodel_provider = "9aihub"\nmodel = "${model}"\n\n[model_providers.9aihub]\nname = "9AIHub"\nbase_url = "${base}"\nwire_api = "responses"\nexperimental_bearer_token = "${MOCK_KEY}"`;
+      return `Run \`9hub connect codex\`, or add this to ~/.codex/config.toml (top-level keys above the first [table]):\nmodel_provider = "9hub"\nmodel = "${model}"\n\n[model_providers.9hub]\nname = "9Hub"\nbase_url = "${base}"\nwire_api = "responses"\nexperimental_bearer_token = "${MOCK_KEY}"`;
     default:
       return `In ${c.name}, add an OpenAI Compatible provider:\n- Base URL: ${base}\n- API key: ${MOCK_KEY}\n- Model: ${model}  (or any hub/* profile, or provider/model)\n(Docs: ${c.docs_url})`;
   }
@@ -964,7 +964,7 @@ let catalog: CatalogStatus = {
   auto_update: true,
   auto_update_locked: false,
   key_configured: true,
-  url: "https://raw.githubusercontent.com/modoro-digital/9AiHub/catalog/catalog.json",
+  url: "https://raw.githubusercontent.com/9eco/9hub/catalog/catalog.json",
   source: "remote",
   version: MOCK_BUILTIN_VERSION + 86_400,
   builtin_version: MOCK_BUILTIN_VERSION,
@@ -1083,7 +1083,7 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
 
   if (method === "GET" && p === "/api/status") {
     const st: Status = {
-      version: "0.3.0",
+      version: "0.4.0",
       host: "127.0.0.1",
       port: 31391,
       base_url: "http://127.0.0.1:31391",
@@ -1149,10 +1149,10 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
     return res({
       client: c.id,
       changed_files: c.config_path ? [c.config_path] : [],
-      backups: connect && c.config_path ? [`${c.config_path}.9aihub.bak`] : [],
+      backups: connect && c.config_path ? [`${c.config_path}.9hub.bak`] : [],
       message: connect
-        ? `${c.name} now uses 9AIHub (${c.config_path}).${mapped.length ? ` Model mapping: ${mapped.map(([k, v]) => `${k} → ${v}`).join(", ")}.` : ""}`
-        : `${c.name} no longer uses 9AIHub; previous settings restored in ${c.config_path}.`,
+        ? `${c.name} now uses 9Hub (${c.config_path}).${mapped.length ? ` Model mapping: ${mapped.map(([k, v]) => `${k} → ${v}`).join(", ")}.` : ""}`
+        : `${c.name} no longer uses 9Hub; previous settings restored in ${c.config_path}.`,
     });
   }
   if (seg[1] === "custom-providers" && method === "POST" && !seg[2]) {
@@ -1427,6 +1427,6 @@ export async function mockChatCompletion(body: unknown, signal?: AbortSignal): P
   });
   return new Response(stream, {
     status: 200,
-    headers: { "content-type": "text/event-stream", "x-9aihub-route": route, "x-9aihub-attempts": String(attempts) },
+    headers: { "content-type": "text/event-stream", "x-9hub-route": route, "x-9hub-attempts": String(attempts) },
   });
 }

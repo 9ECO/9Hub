@@ -484,7 +484,7 @@ function NoProviders() {
         </div>
         <h2 className="text-[18px] font-semibold tracking-[-0.01em]">Connect a provider to start chatting</h2>
         <p className="mt-2 text-[13px] leading-relaxed text-muted">
-          Chat talks to models through your local 9AIHub router. Add an API key for Anthropic, OpenAI, OpenRouter or any
+          Chat talks to models through your local 9Hub router. Add an API key for Anthropic, OpenAI, OpenRouter or any
           compatible endpoint, and every model it unlocks shows up here.
         </p>
         <div className="mt-6 flex justify-center gap-2">

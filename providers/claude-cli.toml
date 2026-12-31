@@ -1,7 +1,7 @@
 # verified: 2026-12-21 https://code.claude.com/docs/en/cli-reference https://code.claude.com/docs/en/headless
 # CLI Bridge (ADR-009): runs your installed, unmodified Claude Code (`claude -p`) with your own
-# Claude Pro/Max login. 9AIHub never reads or proxies its credentials. Disabled until you enable
-# it (`9aihub bridge enable claude-cli`). Text only: client tools are not passed through.
+# Claude Pro/Max login. 9Hub never reads or proxies its credentials. Disabled until you enable
+# it (`9hub bridge enable claude-cli`). Text only: client tools are not passed through.
 # Model ids are passed to `--model` (aliases from https://code.claude.com/docs/en/model-config);
 # `default` uses the CLI's own configured model.
 id = "claude-cli"

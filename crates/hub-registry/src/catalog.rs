@@ -19,7 +19,7 @@ pub const CATALOG_PUBLIC_KEY: &str = "";
 
 /// Default download location (orphan branch `catalog`, written by `.github/workflows/catalog.yml`).
 pub const DEFAULT_CATALOG_URL: &str =
-    "https://raw.githubusercontent.com/modoro-digital/9AiHub/catalog/catalog.json";
+    "https://raw.githubusercontent.com/9eco/9hub/catalog/catalog.json";
 
 /// Bundle format version this build understands.
 pub const CATALOG_SCHEMA: u32 = 1;
@@ -31,7 +31,7 @@ pub const MAX_SIGNATURE_BYTES: usize = 1024;
 /// Sequence of the provider data compiled into this binary: committer time of the last
 /// commit touching `providers/` at build time (0 when unknown). See `build.rs`.
 pub fn builtin_sequence() -> u64 {
-    env!("NINEAIHUB_BUILTIN_CATALOG_SEQ").parse().unwrap_or(0)
+    env!("NINEHUB_BUILTIN_CATALOG_SEQ").parse().unwrap_or(0)
 }
 
 #[derive(Debug, thiserror::Error, PartialEq)]
@@ -48,7 +48,7 @@ pub enum CatalogError {
     BadSignature,
     #[error("invalid catalog JSON: {0}")]
     Json(String),
-    #[error("catalog schema {got} is not supported by this version (expects {CATALOG_SCHEMA}); update 9AIHub")]
+    #[error("catalog schema {got} is not supported by this version (expects {CATALOG_SCHEMA}); update 9Hub")]
     Schema { got: u32 },
     #[error("invalid catalog: {0}")]
     Invalid(String),

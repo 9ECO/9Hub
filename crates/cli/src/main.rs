@@ -1,4 +1,4 @@
-//! `9aihub` — one local endpoint for every AI coding tool.
+//! `9hub` — one local endpoint for every AI coding tool.
 #![forbid(unsafe_code)]
 
 mod bridge;
@@ -21,9 +21,9 @@ use serde_json::{json, Value};
 
 #[derive(Parser)]
 #[command(
-    name = "9aihub",
+    name = "9hub",
     version,
-    about = "9AIHub — one local endpoint for every AI coding tool",
+    about = "9Hub — one local endpoint for every AI coding tool",
     long_about = "Routes Claude Code, Codex, Cursor, Cline and OpenCode through one local \
                   endpoint with tiered fallback, multi-account rotation, cost tracking and \
                   Squeeze token savings.\n\nRun without a subcommand to start the server."
@@ -38,20 +38,20 @@ enum Cmd {
     /// Start the router (default when no subcommand is given)
     Serve {
         /// Host to bind (default from config: 127.0.0.1)
-        #[arg(long, env = "NINEAIHUB_HOST")]
+        #[arg(long, env = "NINEHUB_HOST")]
         host: Option<String>,
         /// Port to bind (default from config: 31391)
-        #[arg(long, env = "NINEAIHUB_PORT")]
+        #[arg(long, env = "NINEHUB_PORT")]
         port: Option<u16>,
         #[command(flatten)]
         server: ServerArgs,
     },
     /// Exit 0 when the hub on this machine answers `/health` (container healthcheck)
     Healthcheck,
-    /// Point a client tool at 9AIHub (`9aihub clients` lists them)
+    /// Point a client tool at 9Hub (`9hub clients` lists them)
     Connect {
         client: String,
-        /// Map a model setting to a 9AIHub model, e.g. `--map opus=hub/best`
+        /// Map a model setting to a 9Hub model, e.g. `--map opus=hub/best`
         /// (repeatable; settings per tool: docs/clients.md)
         #[arg(long = "map", value_name = "SETTING=MODEL")]
         map: Vec<String>,
@@ -81,9 +81,9 @@ enum Cmd {
         #[command(subcommand)]
         cmd: remote::PublicCmd,
     },
-    /// Add a provider API key. Reads the key from stdin: `echo $KEY | 9aihub add-key anthropic`
+    /// Add a provider API key. Reads the key from stdin: `echo $KEY | 9hub add-key anthropic`
     AddKey {
-        /// Provider id (see `9aihub providers`)
+        /// Provider id (see `9hub providers`)
         provider: String,
         /// Display label for this account
         #[arg(long)]
@@ -149,7 +149,7 @@ enum Cmd {
 }
 
 /// Server mode flags (ADR-010). Each overrides `[server]` in config.toml and
-/// the `NINEAIHUB_SERVER*` environment variables for this run.
+/// the `NINEHUB_SERVER*` environment variables for this run.
 #[derive(clap::Args, Default)]
 struct ServerArgs {
     /// Run as a company hub on a server behind a reverse proxy: every request
@@ -200,6 +200,7 @@ fn init_tracing(default: &str) {
 }
 
 fn main() {
+    hub_store::adopt_legacy_env();
     let cli = Cli::parse();
     let serve = matches!(cli.cmd, None | Some(Cmd::Serve { .. }));
     init_tracing(if serve { "info" } else { "warn" });
@@ -224,8 +225,8 @@ async fn run(cli: Cli) -> Result<()> {
     let paths = Paths::resolve();
     let cmd = match cli.cmd {
         Some(c) => c,
-        // `9aihub` alone: same as `9aihub serve`, including its environment variables.
-        None => match Cli::parse_from(["9aihub", "serve"]).cmd {
+        // `9hub` alone: same as `9hub serve`, including its environment variables.
+        None => match Cli::parse_from(["9hub", "serve"]).cmd {
             Some(c) => c,
             None => Cmd::Serve {
                 host: None,
@@ -306,7 +307,7 @@ fn local_http() -> reqwest::Client {
         .unwrap_or_default()
 }
 
-/// Is a 9AIHub server answering at the configured address?
+/// Is a 9Hub server answering at the configured address?
 async fn server_running(cfg: &Config) -> bool {
     let url = format!("{}/health", local_base_url(cfg));
     match local_http()
@@ -333,7 +334,7 @@ async fn admin(
     if server_mode(cfg) {
         bail!(
             "this hub runs in server mode: the admin token is not accepted over HTTP. \
-             Sign in to the dashboard as the owner, or use `9aihub user …` and `9aihub key …`, \
+             Sign in to the dashboard as the owner, or use `9hub user …` and `9hub key …`, \
              which change the database directly"
         );
     }
@@ -381,7 +382,7 @@ fn mask(key: &str) -> String {
 
 async fn healthcheck(paths: &Paths) -> Result<()> {
     let cfg = Config::parse(&std::fs::read_to_string(&paths.config_file).unwrap_or_default())?;
-    let port = std::env::var("NINEAIHUB_PORT")
+    let port = std::env::var("NINEHUB_PORT")
         .ok()
         .and_then(|p| p.trim().parse::<u16>().ok())
         .unwrap_or(cfg.port);
@@ -394,7 +395,7 @@ async fn healthcheck(paths: &Paths) -> Result<()> {
         .map(|r| r.status().is_success())
         .unwrap_or(false);
     if !ok {
-        bail!("no healthy 9AIHub at {url}");
+        bail!("no healthy 9Hub at {url}");
     }
     Ok(())
 }
@@ -440,13 +441,13 @@ async fn serve(
         || std::env::var_os(hub_server::UI_DIR_ENV).is_some_and(|v| !v.is_empty());
     let version = env!("CARGO_PKG_VERSION");
     println!();
-    println!("  9AIHub v{version} — one local endpoint for every AI coding tool");
+    println!("  9Hub v{version} — one local endpoint for every AI coding tool");
     println!();
     println!("  Endpoint   {base}");
     println!("             Anthropic  POST {base}/v1/messages");
     println!("             OpenAI     POST {base}/v1/chat/completions");
     println!(
-        "  API key    {}   (proxy key for AI tools; full key: 9aihub key --show)",
+        "  API key    {}   (proxy key for AI tools; full key: 9hub key --show)",
         mask(&handle.api_key)
     );
     if enabled.is_empty() {
@@ -459,11 +460,11 @@ async fn serve(
         );
     }
     if ui {
-        println!("  Dashboard  {base}/   (sign in with the admin token: 9aihub key --show)");
-        println!("             read-only link for a phone or another machine: 9aihub share");
+        println!("  Dashboard  {base}/   (sign in with the admin token: 9hub key --show)");
+        println!("             read-only link for a phone or another machine: 9hub share");
     } else {
         println!(
-            "  Dashboard  open the 9AIHub desktop app (or set {}=<dist dir>)",
+            "  Dashboard  open the 9Hub desktop app (or set {}=<dist dir>)",
             hub_server::UI_DIR_ENV
         );
     }
@@ -472,12 +473,12 @@ async fn serve(
     println!("  Next steps");
     let mut step = 1;
     if enabled.is_empty() {
-        println!("    {step}. echo $ANTHROPIC_API_KEY | 9aihub add-key anthropic   (or openai, gemini, openrouter, deepseek)");
+        println!("    {step}. echo $ANTHROPIC_API_KEY | 9hub add-key anthropic   (or openai, gemini, openrouter, deepseek)");
         step += 1;
     }
-    println!("    {step}. 9aihub connect claude-code   (or codex, opencode, cline, cursor)");
+    println!("    {step}. 9hub connect claude-code   (or codex, opencode, cline, cursor)");
     step += 1;
-    println!("    {step}. use your tool as usual — `9aihub status` shows usage and savings");
+    println!("    {step}. use your tool as usual — `9hub status` shows usage and savings");
     println!();
     println!("  Press Ctrl-C to stop.");
     println!();
@@ -495,7 +496,7 @@ async fn serve_server_banner(paths: &Paths, handle: hub_server::ServerHandle) ->
         .unwrap_or_default();
     let owner = st.store.owner().ok().flatten();
     println!();
-    println!("  9AIHub v{version} — server mode (company API hub)");
+    println!("  9Hub v{version} — server mode (company API hub)");
     println!();
     println!(
         "  Listening  {}   (put a TLS reverse proxy in front)",
@@ -513,14 +514,14 @@ async fn serve_server_banner(paths: &Paths, handle: hub_server::ServerHandle) ->
         Some(o) => println!("  Owner      {}", o.username),
         None => {
             println!("  Owner      none yet. Create it on this server:");
-            println!("               9aihub user add <name> --owner");
+            println!("               9hub user add <name> --owner");
             println!(
-                "             (Docker: docker compose exec 9aihub 9aihub user add <name> --owner)"
+                "             (Docker: docker compose exec 9hub 9hub user add <name> --owner)"
             );
         }
     }
     println!("  Dashboard  {public}/   (owner: providers, users, keys; everyone else: own usage)");
-    println!("  Keys       9aihub key create --user <name> --daily-tokens 500000");
+    println!("  Keys       9hub key create --user <name> --daily-tokens 500000");
     println!();
     let _ = std::io::stdout().flush();
     handle.run_until_signal().await;
@@ -593,7 +594,7 @@ fn list_clients(paths: &Paths) -> Result<()> {
             c.config_path.unwrap_or_else(|| "-".into())
         );
     }
-    println!("\nConnect one with `9aihub connect <client>`.");
+    println!("\nConnect one with `9hub connect <client>`.");
     Ok(())
 }
 
@@ -604,13 +605,13 @@ async fn status(paths: &Paths) -> Result<()> {
     if server_mode(&cfg) {
         println!(
             "This hub runs in server mode: see usage on the dashboard (signed in as the owner), \
-             `9aihub key list` for per-key usage, and `9aihub healthcheck` for liveness."
+             `9hub key list` for per-key usage, and `9hub healthcheck` for liveness."
         );
         return Ok(());
     }
     if !server_running(&cfg).await {
         println!(
-            "9AIHub is not running at {}. Start it with `9aihub serve`.",
+            "9Hub is not running at {}. Start it with `9hub serve`.",
             local_base_url(&cfg)
         );
         return Ok(());
@@ -621,7 +622,7 @@ async fn status(paths: &Paths) -> Result<()> {
     let f = |v: &Value| v.as_f64().unwrap_or(0.0);
     let u = |v: &Value| v.as_u64().unwrap_or(0);
     println!(
-        "9AIHub v{} running at {}",
+        "9Hub v{} running at {}",
         s["version"].as_str().unwrap_or("?"),
         s["base_url"].as_str().unwrap_or("?")
     );
@@ -702,7 +703,7 @@ fn read_secret(provider_name: &str) -> Result<String> {
     if stdin.is_terminal() {
         eprintln!(
             "Paste your {provider_name} API key and press Enter.\n\
-             (Input is visible; to avoid that, pipe it: echo $KEY | 9aihub add-key <provider>)"
+             (Input is visible; to avoid that, pipe it: echo $KEY | 9hub add-key <provider>)"
         );
         eprint!("> ");
         let _ = std::io::stderr().flush();
@@ -733,7 +734,7 @@ async fn add_key(
     };
     if provider.is_bridge() {
         bail!(
-            "{} is a CLI bridge and takes no key: run `9aihub bridge enable {provider_id}`",
+            "{} is a CLI bridge and takes no key: run `9hub bridge enable {provider_id}`",
             provider.name
         );
     }
@@ -841,7 +842,7 @@ async fn add_key(
     }
     store.insert_account(&acc)?;
     println!(
-        "Added {} account '{}' ({id}); key stored in the {} backend. It is used the next time 9AIHub starts (or add keys in the dashboard to use them at once).",
+        "Added {} account '{}' ({id}); key stored in the {} backend. It is used the next time 9Hub starts (or add keys in the dashboard to use them at once).",
         provider.name,
         acc.label,
         secrets.backend()
@@ -894,8 +895,8 @@ async fn providers(paths: &Paths) -> Result<()> {
             );
         }
     }
-    println!("\nAdd a key: echo $KEY | 9aihub add-key <provider>");
-    println!("Subscriptions via official CLIs: 9aihub bridge list");
+    println!("\nAdd a key: echo $KEY | 9hub add-key <provider>");
+    println!("Subscriptions via official CLIs: 9hub bridge list");
     Ok(())
 }
 
@@ -920,7 +921,7 @@ impl Report {
 
 async fn doctor(paths: &Paths, network: bool) -> Result<()> {
     let mut r = Report { problems: 0 };
-    println!("9AIHub doctor (v{})", env!("CARGO_PKG_VERSION"));
+    println!("9Hub doctor (v{})", env!("CARGO_PKG_VERSION"));
 
     println!("Config");
     let cfg = match load_config(paths) {
@@ -967,7 +968,7 @@ async fn doctor(paths: &Paths, network: bool) -> Result<()> {
     println!("Server");
     let running = server_running(&cfg).await;
     if running {
-        r.ok(format!("9AIHub is running at {}", local_base_url(&cfg)));
+        r.ok(format!("9Hub is running at {}", local_base_url(&cfg)));
     } else {
         let host = if cfg.host == "localhost" {
             "127.0.0.1"
@@ -977,7 +978,7 @@ async fn doctor(paths: &Paths, network: bool) -> Result<()> {
         match std::net::TcpListener::bind((host, cfg.port)) {
             Ok(_) => r.ok(format!("port {} is free (server not running)", cfg.port)),
             Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => r.fail(format!(
-                "port {} is used by another program; run `9aihub serve --port <n>` or change `port` in the config",
+                "port {} is used by another program; run `9hub serve --port <n>` or change `port` in the config",
                 cfg.port
             )),
             Err(e) => r.fail(format!("cannot bind {host}:{}: {e}", cfg.port)),
@@ -1004,7 +1005,7 @@ async fn doctor(paths: &Paths, network: bool) -> Result<()> {
                 .with_file_name(hub_store::BACKEND_MARKER_FILE)
                 .display()
         ),
-        "forced" => "NINEAIHUB_SECRETS=file".to_string(),
+        "forced" => "NINEHUB_SECRETS=file".to_string(),
         _ => "temporary: the recorded OS keychain is unavailable right now".to_string(),
     };
     match (secrets.backend(), secrets.backend_source()) {
@@ -1026,7 +1027,7 @@ async fn doctor(paths: &Paths, network: bool) -> Result<()> {
         .unwrap_or_default();
     let reg = registry(paths);
     if accounts.is_empty() {
-        r.warn("no provider accounts yet: echo $KEY | 9aihub add-key <provider>");
+        r.warn("no provider accounts yet: echo $KEY | 9hub add-key <provider>");
     }
     for a in &accounts {
         let keyless = reg
@@ -1075,8 +1076,8 @@ async fn doctor(paths: &Paths, network: bool) -> Result<()> {
     for c in hub_connect::clients(&Env::from_system(), &hub_endpoint(&cfg)) {
         let state = match (c.detected, c.connected, c.mode.as_str()) {
             (_, true, _) => "connected".to_string(),
-            (true, false, "manual") => "detected (manual setup: see `9aihub connect`)".into(),
-            (true, false, _) => format!("detected, not connected → 9aihub connect {}", c.id),
+            (true, false, "manual") => "detected (manual setup: see `9hub connect`)".into(),
+            (true, false, _) => format!("detected, not connected → 9hub connect {}", c.id),
             (false, _, _) => "not detected".into(),
         };
         r.ok(format!("{:<12} {state}", c.id));
@@ -1099,11 +1100,11 @@ mod tests {
     fn cli_parses() {
         use clap::CommandFactory;
         Cli::command().debug_assert();
-        let c = Cli::try_parse_from(["9aihub", "serve", "--port", "0"]).expect("parse");
+        let c = Cli::try_parse_from(["9hub", "serve", "--port", "0"]).expect("parse");
         assert!(matches!(c.cmd, Some(Cmd::Serve { port: Some(0), .. })));
-        let c = Cli::try_parse_from(["9aihub"]).expect("parse");
+        let c = Cli::try_parse_from(["9hub"]).expect("parse");
         assert!(c.cmd.is_none());
-        let c = Cli::try_parse_from(["9aihub", "share", "--tunnel", "cloudflare"]).expect("parse");
+        let c = Cli::try_parse_from(["9hub", "share", "--tunnel", "cloudflare"]).expect("parse");
         assert!(matches!(
             c.cmd,
             Some(Cmd::Share {
@@ -1112,21 +1113,21 @@ mod tests {
                 ..
             })
         ));
-        let c = Cli::try_parse_from(["9aihub", "share", "--revoke"]).expect("parse");
+        let c = Cli::try_parse_from(["9hub", "share", "--revoke"]).expect("parse");
         assert!(matches!(c.cmd, Some(Cmd::Share { revoke: true, .. })));
-        assert!(Cli::try_parse_from(["9aihub", "share", "--tunnel", "ngrok"]).is_err());
+        assert!(Cli::try_parse_from(["9hub", "share", "--tunnel", "ngrok"]).is_err());
         // ADR-015.
-        let c = Cli::try_parse_from(["9aihub", "guard", "resume", "3f2a9c1e8b7d"]).expect("parse");
+        let c = Cli::try_parse_from(["9hub", "guard", "resume", "3f2a9c1e8b7d"]).expect("parse");
         assert!(matches!(
             c.cmd,
             Some(Cmd::Guard {
                 cmd: guard::GuardCmd::Resume { .. }
             })
         ));
-        assert!(Cli::try_parse_from(["9aihub", "guard", "list"]).is_ok());
+        assert!(Cli::try_parse_from(["9hub", "guard", "list"]).is_ok());
         // ADR-016.
         let c = Cli::try_parse_from([
-            "9aihub",
+            "9hub",
             "prove",
             "run",
             "--models",
@@ -1155,13 +1156,11 @@ mod tests {
             }
             _ => panic!("prove run"),
         }
-        assert!(
-            Cli::try_parse_from(["9aihub", "prove", "scan", "--limit", "30", "--json"]).is_ok()
-        );
-        assert!(Cli::try_parse_from(["9aihub", "prove", "report", "--json"]).is_ok());
-        assert!(Cli::try_parse_from(["9aihub", "prove", "run"]).is_err());
+        assert!(Cli::try_parse_from(["9hub", "prove", "scan", "--limit", "30", "--json"]).is_ok());
+        assert!(Cli::try_parse_from(["9hub", "prove", "report", "--json"]).is_ok());
+        assert!(Cli::try_parse_from(["9hub", "prove", "run"]).is_err());
         let c = Cli::try_parse_from([
-            "9aihub",
+            "9hub",
             "key",
             "create",
             "--session-tokens",
@@ -1172,10 +1171,10 @@ mod tests {
         .expect("parse");
         assert!(matches!(c.cmd, Some(Cmd::Key { cmd: Some(_), .. })));
         let c =
-            Cli::try_parse_from(["9aihub", "add-key", "openai", "--label", "work"]).expect("parse");
+            Cli::try_parse_from(["9hub", "add-key", "openai", "--label", "work"]).expect("parse");
         assert!(matches!(c.cmd, Some(Cmd::AddKey { .. })));
         // ADR-008 commands; `key --show` keeps working.
-        let c = Cli::try_parse_from(["9aihub", "key", "--show"]).expect("parse");
+        let c = Cli::try_parse_from(["9hub", "key", "--show"]).expect("parse");
         assert!(matches!(
             c.cmd,
             Some(Cmd::Key {
@@ -1184,7 +1183,7 @@ mod tests {
             })
         ));
         let c = Cli::try_parse_from([
-            "9aihub",
+            "9hub",
             "key",
             "create",
             "--user",
@@ -1212,16 +1211,16 @@ mod tests {
             _ => panic!("key create"),
         }
         for args in [
-            vec!["9aihub", "key", "list"],
-            vec!["9aihub", "key", "revoke", "key_1"],
-            vec!["9aihub", "user", "add", "bob"],
-            vec!["9aihub", "user", "add", "boss", "--owner"],
-            vec!["9aihub", "user", "list"],
-            vec!["9aihub", "user", "disable", "bob"],
-            vec!["9aihub", "user", "delete", "bob"],
-            vec!["9aihub", "user", "reset-password", "owner", "--reset-totp"],
+            vec!["9hub", "key", "list"],
+            vec!["9hub", "key", "revoke", "key_1"],
+            vec!["9hub", "user", "add", "bob"],
+            vec!["9hub", "user", "add", "boss", "--owner"],
+            vec!["9hub", "user", "list"],
+            vec!["9hub", "user", "disable", "bob"],
+            vec!["9hub", "user", "delete", "bob"],
+            vec!["9hub", "user", "reset-password", "owner", "--reset-totp"],
             vec![
-                "9aihub",
+                "9hub",
                 "public",
                 "setup",
                 "--zone",
@@ -1229,9 +1228,9 @@ mod tests {
                 "--subdomain",
                 "hub",
             ],
-            vec!["9aihub", "public", "setup", "--quick"],
-            vec!["9aihub", "public", "status"],
-            vec!["9aihub", "public", "stop", "--teardown"],
+            vec!["9hub", "public", "setup", "--quick"],
+            vec!["9hub", "public", "status"],
+            vec!["9hub", "public", "stop", "--teardown"],
         ] {
             Cli::try_parse_from(&args).unwrap_or_else(|e| panic!("{args:?}: {e}"));
         }

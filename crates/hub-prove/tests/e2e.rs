@@ -65,8 +65,8 @@ impl wiremock::Respond for Script {
 
 #[tokio::test]
 async fn e2e_mock_run_grades_attempts() {
-    std::env::set_var("NINEAIHUB_SECRETS", "file");
-    std::env::set_var("NINEAIHUB_CATALOG_AUTO_UPDATE", "0");
+    std::env::set_var("NINEHUB_SECRETS", "file");
+    std::env::set_var("NINEHUB_CATALOG_AUTO_UPDATE", "0");
     let home = tempfile::tempdir().unwrap();
     let paths = Paths::under(home.path());
     let hub = start(ServerOptions {
@@ -197,8 +197,8 @@ async fn e2e_mock_run_grades_attempts() {
 /// excluded from the pass rate.
 #[tokio::test]
 async fn e2e_upstream_errors_are_infra_errors() {
-    std::env::set_var("NINEAIHUB_SECRETS", "file");
-    std::env::set_var("NINEAIHUB_CATALOG_AUTO_UPDATE", "0");
+    std::env::set_var("NINEHUB_SECRETS", "file");
+    std::env::set_var("NINEHUB_CATALOG_AUTO_UPDATE", "0");
     let home = tempfile::tempdir().unwrap();
     let paths = Paths::under(home.path());
     let hub = start(ServerOptions {

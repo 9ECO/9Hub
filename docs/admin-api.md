@@ -4,13 +4,13 @@ Base: `http://127.0.0.1:31391`. JSON in/out. Errors: `{"error": "message"}` with
 
 ## Authentication
 
-9AIHub has two separate secrets in `config.toml`:
+9Hub has two separate secrets in `config.toml`:
 
 | Secret | Prefix | Accepted on | Where it lives |
 |---|---|---|---|
 | `api_key` (proxy key) | `sk-hub-` | `/v1/*` only (`Authorization: Bearer` or `x-api-key`) | written into client configs by `connect` |
 | `admin_token` | `sk-hub-admin-` | `/api/*` only (`Authorization: Bearer`) | `config.toml` (0600), desktop IPC, CLI. Never written into client configs |
-| `viewer_token` (optional) | `sk-hub-view-` | `/view/api/*` only (`Authorization: Bearer`) | absent until `9aihub share` / `POST /api/share`; shared as a link fragment. See [Viewer API](#viewer-api-read-only) |
+| `viewer_token` (optional) | `sk-hub-view-` | `/view/api/*` only (`Authorization: Bearer`) | absent until `9hub share` / `POST /api/share`; shared as a link fragment. See [Viewer API](#viewer-api-read-only) |
 
 Every `/api/*` request must also:
 
@@ -24,7 +24,7 @@ admin token is never accepted through a tunnel. Wrong or missing token → `401`
 **Account sessions (ADR-008).** `/api/*` also accepts a signed-in account. This is the only way to
 reach it on the public host name ([remote-access.md](remote-access.md)):
 
-- The session rides on the `__Host-9aihub_session` cookie (`9aihub_session` on plain-HTTP localhost).
+- The session rides on the `__Host-9hub_session` cookie (`9hub_session` on plain-HTTP localhost).
 - Unsafe methods (`POST`, `PUT`, `PATCH`, `DELETE`) must send `X-CSRF-Token: <csrf>`. If an `Origin`
   header is present, it must match `Host`. Otherwise the request gets `403`.
 - The **owner** may call everything.
@@ -35,9 +35,9 @@ Unsafe `/api/*` calls that succeed or fail are written to the [audit log](#audit
 
 All routes (including `/health`, `/v1/*` and the static UI) check the `Host` header: only
 `127.0.0.1`, `localhost`, `[::1]` (any port), the configured `host`, the bound address and names in
-`NINEAIHUB_ALLOWED_HOSTS` (comma-separated) are served; anything else gets `421` (DNS-rebinding
+`NINEHUB_ALLOWED_HOSTS` (comma-separated) are served; anything else gets `421` (DNS-rebinding
 defence).
-View hosts (`view_hosts` in the config, `NINEAIHUB_VIEW_HOSTS`) are accepted only for `/view/*` and
+View hosts (`view_hosts` in the config, `NINEHUB_VIEW_HOSTS`) are accepted only for `/view/*` and
 the static UI, never for `/api/*`, `/v1/*` or `/health`.
 
 Types mirror Rust structs in `hub-store` (RequestLog, Stats, DailyPoint, Account), `hub-router`
@@ -172,8 +172,8 @@ in under 50 ms in release builds (`cargo test --release -p hub-store -- --ignore
 - `name` (display name; the description for a profile) and `max_output` are omitted when unknown.
   Profiles report `context = 0` and zero prices: the served model decides.
 
-The proxy marks each response with `x-9aihub-route: <provider>/<model>` (the target that served
-it) and `x-9aihub-attempts: <n>` (`> 1` means it fell back). Both are listed in CORS
+The proxy marks each response with `x-9hub-route: <provider>/<model>` (the target that served
+it) and `x-9hub-attempts: <n>` (`> 1` means it fell back). Both are listed in CORS
 `Access-Control-Expose-Headers`, so the desktop webview can read them.
 
 ## Custom endpoints
@@ -204,8 +204,8 @@ Proxy endpoints (clients): `POST /v1/chat/completions` (OpenAI), `POST /v1/messa
 [clients.md](clients.md#codex-cli-auto)), `GET /v1/models`. Clients authenticate with the proxy key as `Authorization: Bearer` or `x-api-key`;
 the admin token is rejected there.
 
-`GET /health` needs no auth and returns `{"status": "ok", "service": "9aihub", "version": "…"}`.
-The desktop app uses the `service` signature to attach to a hub that `9aihub serve` already runs.
+`GET /health` needs no auth and returns `{"status": "ok", "service": "9hub", "version": "…"}`.
+The desktop app uses the `service` signature to attach to a hub that `9hub serve` already runs.
 
 ## CLI bridges (experimental)
 
@@ -240,7 +240,7 @@ Request logs gain an optional `billing` field: `"subscription"` for rows served 
 - A client that disconnects before the response starts is logged with status `499`.
 - `/v1/responses` requests are logged with `client_format = "openai-responses"`; errors use the
   OpenAI error body, and a mid-stream upstream error ends the stream with `response.failed`.
-  Hosted tools that were dropped are named in the `x-9aihub-warning` response header.
+  Hosted tools that were dropped are named in the `x-9hub-warning` response header.
 - Upstream error text stored in `requests.error`/`route_reason` and account health is capped at
   300 characters per upstream message and redacted (`sk-…`, `AIza…`, long token-like strings).
 
@@ -331,7 +331,7 @@ The proxy accepts:
 - a hub key (`sk-hub-u-…`) as `Authorization: Bearer` or `x-api-key`, anywhere;
 - the owner's proxy key on this computer. On the public host it is accepted only with
   `allow_owner_key`, and otherwise gets `401`;
-- a session cookie plus `X-9AIHub-Key-Id: <key id>` (and `X-CSRF-Token` for `POST`), which the
+- a session cookie plus `X-9Hub-Key-Id: <key id>` (and `X-CSRF-Token` for `POST`), which the
   dashboard's Chat uses. A basic account may name only its own keys.
 
 Limit errors are `429` (tokens, spend, rate; with `Retry-After`) or `403` (model not allowed,

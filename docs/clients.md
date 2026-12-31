@@ -1,19 +1,19 @@
 # Client setup
 
 `crates/hub-connect` knows where each supported tool keeps its settings. For **auto** clients,
-`9aihub connect <client>` edits the config file for you; for **manual** clients it prints the exact
+`9hub connect <client>` edits the config file for you; for **manual** clients it prints the exact
 values to paste. The desktop app's **Connect tools** page does the same with one click, and lets
-you map each tool's model settings to any 9AIHub target.
+you map each tool's model settings to any 9Hub target.
 
 ```bash
-9aihub clients                                  # detected / connected / auto or manual, per client
-9aihub connect <client>                         # see the table below for ids
-9aihub connect claude-code --map opus=hub/best --map haiku=hub/cheap
-9aihub disconnect <client>
+9hub clients                                  # detected / connected / auto or manual, per client
+9hub connect <client>                         # see the table below for ids
+9hub connect claude-code --map opus=hub/best --map haiku=hub/cheap
+9hub disconnect <client>
 ```
 
 Throughout this page, `<base>` is `http://127.0.0.1:31391`, `<key>` is your local `sk-hub-…` proxy
-key (`9aihub key --show`; never use the `sk-hub-admin-…` admin token in a tool), and `<model>` is the default model handed to clients, `hub/balanced` unless
+key (`9hub key --show`; never use the `sk-hub-admin-…` admin token in a tool), and `<model>` is the default model handed to clients, `hub/balanced` unless
 you changed `default_profile`.
 
 | Client | id | Setup | Model mapping (`--map` keys) | Detected by |
@@ -38,10 +38,10 @@ Extensions are looked up in `~/.vscode/extensions` and `~/.cursor/extensions`.
 
 ## How `connect` keeps your config safe
 
-- The first time 9AIHub modifies a file, it copies the original to `<file>.9aihub.bak`.
+- The first time 9Hub modifies a file, it copies the original to `<file>.9hub.bak`.
 - Every write is atomic (temp file + rename) and keeps the file's permissions.
 - What was changed, including any values that were overwritten, is recorded in
-  `<file>.9aihub.json`. `disconnect` removes **only** 9AIHub's keys and restores the overwritten
+  `<file>.9hub.json`. `disconnect` removes **only** 9Hub's keys and restores the overwritten
   values, without clobbering edits you made in the meantime.
 - A file that doesn't parse is **never** overwritten; you get an error instead.
 - Running `connect` twice is a no-op.
@@ -52,7 +52,7 @@ Extensions are looked up in `~/.vscode/extensions` and `~/.cursor/extensions`.
 ## Model mapping
 
 Without mappings, tools send their own model names and the router resolves them (`model_map`, the
-registry, or the default profile). A mapping writes the tool's own model setting so it asks 9AIHub
+registry, or the default profile). A mapping writes the tool's own model setting so it asks 9Hub
 for the target you picked: a routing profile (`hub/best`, `hub/cheap`, …) or a concrete
 `provider/model` (`zai/glm-4.6`, `openai/gpt-5`, …). In the desktop app, open a tool on the
 Connect page; each row is one setting, the **Test** panel sends a tiny request per mapped model
@@ -73,9 +73,9 @@ through the proxy, and **Manual config** shows the exact file content for the cu
 
 - `ANTHROPIC_BASE_URL` is the gateway root; Claude Code appends `/v1/messages`.
 - `ANTHROPIC_AUTH_TOKEN` is sent as `Authorization: Bearer`. It takes precedence over a saved
-  claude.ai login for requests, so traffic goes through 9AIHub using **your provider API keys**,
+  claude.ai login for requests, so traffic goes through 9Hub using **your provider API keys**,
   never your subscription.
-- Without mappings, 9AIHub does **not** set any model variable. Claude Code keeps sending its own
+- Without mappings, 9Hub does **not** set any model variable. Claude Code keeps sending its own
   `claude-*` model names; the router resolves them (via `model_map`, the registry, or the default
   profile).
 - Model mapping sets these documented variables in the same `env` block
@@ -91,7 +91,7 @@ through the proxy, and **Manual config** shows the exact file content for the cu
 
   Claude Code may say it doesn't recognize a non-Claude model id and assume a context window; see
   [Correct the window for a gateway or custom model ID](https://code.claude.com/docs/en/model-config#correct-the-window-for-a-gateway-or-custom-model-id).
-- After connecting, restart running `claude` sessions; `/status` should show the 9AIHub base URL.
+- After connecting, restart running `claude` sessions; `/status` should show the 9Hub base URL.
 - If `env.ANTHROPIC_API_KEY` is also set in that file, Claude Code may warn about two credentials.
   Remove it if requests fail with 401.
 
@@ -104,18 +104,18 @@ Source: [Claude Code LLM gateway docs](https://code.claude.com/docs/en/llm-gatew
 ```json
 {
   "provider": {
-    "9aihub": {
+    "9hub": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "9AIHub",
+      "name": "9Hub",
       "options": { "baseURL": "http://127.0.0.1:31391/v1", "apiKey": "sk-hub-…" },
-      "models": { "hub/balanced": { "name": "9AIHub hub/balanced" } }
+      "models": { "hub/balanced": { "name": "9Hub hub/balanced" } }
     }
   },
-  "model": "9aihub/hub/balanced"
+  "model": "9hub/hub/balanced"
 }
 ```
 
-9AIHub writes OpenCode's V1 provider shape, which V2 still reads. Add more entries under `models`
+9Hub writes OpenCode's V1 provider shape, which V2 still reads. Add more entries under `models`
 (any `hub/*` profile or `provider/model`) to pick them in OpenCode's model list.
 
 Model mapping: `model` replaces the default model and `small_model` sets OpenCode's model for
@@ -128,16 +128,16 @@ Sources: [OpenCode providers](https://opencode.ai/v1/docs/providers),
 ## Codex CLI (auto)
 
 Codex CLI only talks to custom providers over the **OpenAI Responses API**
-(`wire_api = "responses"`; Chat Completions support was removed). 9AIHub serves it at
+(`wire_api = "responses"`; Chat Completions support was removed). 9Hub serves it at
 `POST /v1/responses` and routes every request to any provider (Anthropic, Gemini, OpenAI-compatible,
-local), with fallback and Squeeze. `9aihub connect codex` adds to `~/.codex/config.toml`:
+local), with fallback and Squeeze. `9hub connect codex` adds to `~/.codex/config.toml`:
 
 ```toml
-model_provider = "9aihub"
+model_provider = "9hub"
 model = "hub/balanced"
 
-[model_providers.9aihub]
-name = "9AIHub"
+[model_providers.9hub]
+name = "9Hub"
 base_url = "http://127.0.0.1:31391/v1"
 wire_api = "responses"
 experimental_bearer_token = "sk-hub-…"
@@ -148,12 +148,12 @@ with `experimental_bearer_token` (a documented `ModelProviderInfo` field, sent a
 `Authorization: Bearer`), so you don't have to export an `env_key` variable before starting Codex.
 Restart `codex` after connecting.
 
-Model mapping: `model` sets Codex's top-level `model`, the model every request asks 9AIHub for
-(`9aihub connect codex --map model=hub/best`). Without it, the hub's default model is used.
-`disconnect` removes `model_provider`, the `[model_providers.9aihub]` table and restores your
+Model mapping: `model` sets Codex's top-level `model`, the model every request asks 9Hub for
+(`9hub connect codex --map model=hub/best`). Without it, the hub's default model is used.
+`disconnect` removes `model_provider`, the `[model_providers.9hub]` table and restores your
 previous `model`.
 
-What 9AIHub's `/v1/responses` supports (stateless, the subset Codex and common SDKs use):
+What 9Hub's `/v1/responses` supports (stateless, the subset Codex and common SDKs use):
 
 - `input` as a string or items: messages (`input_text`, `output_text`, `input_image`), `function_call`
   / `function_call_output`, Codex's freeform `custom_tool_call` / `custom_tool_call_output`
@@ -170,7 +170,7 @@ What 9AIHub's `/v1/responses` supports (stateless, the subset Codex and common S
 - Not supported: `previous_response_id`, `conversation`, `background` and `item_reference`
   (400: send the full conversation, as Codex does with `store = false`); `GET`/`DELETE
   /v1/responses/{id}`. Hosted tools (`web_search`, `file_search`, `computer_use`,
-  `code_interpreter`, ...) are dropped and named in the `x-9aihub-warning` response header.
+  `code_interpreter`, ...) are dropped and named in the `x-9hub-warning` response header.
   `store`, `include`, `prompt_cache_key`, `parallel_tool_calls` and `text` are accepted and ignored.
 
 Sources: [Codex advanced config](https://developers.openai.com/codex/config-advanced),
@@ -181,7 +181,7 @@ Sources: [Codex advanced config](https://developers.openai.com/codex/config-adva
 
 ## Cline (manual)
 
-Cline stores provider settings in VS Code's extension storage, which 9AIHub doesn't write.
+Cline stores provider settings in VS Code's extension storage, which 9Hub doesn't write.
 In Cline, open **Settings** (gear icon) and set:
 
 | Setting | Value |
@@ -200,13 +200,13 @@ Source: [Cline: OpenAI-compatible providers](https://docs.cline.bot/provider-con
 Cursor sends requests for custom models ("Override OpenAI Base URL") **from Cursor's own servers**,
 not from your computer, so a hub on `http://127.0.0.1:31391` is not reachable from Cursor.
 
-Exposing 9AIHub to the internet (a tunnel such as ngrok/cloudflared, or a public address) is **not
+Exposing 9Hub to the internet (a tunnel such as ngrok/cloudflared, or a public address) is **not
 supported in v0.1 and not recommended**. Only the `/v1` proxy key would be exposed (the admin API
 refuses non-loopback and tunnelled requests), but anyone who obtains that key can spend your
 provider credits, and abuse or runaway costs are hard to notice.
 
-Use **Cline**, **OpenCode** or **Claude Code** instead: they call 9AIHub directly from your machine.
-`9aihub connect cursor` prints this explanation.
+Use **Cline**, **OpenCode** or **Claude Code** instead: they call 9Hub directly from your machine.
+`9hub connect cursor` prints this explanation.
 
 Source: [Cursor forum: custom OpenAI-compatible API](https://forum.cursor.com/t/how-to-use-a-custom-openai-compatible-api-in-cursor-setup-limits-and-tips/171497)
 
@@ -217,14 +217,14 @@ Source: [Cursor forum: custom OpenAI-compatible API](https://forum.cursor.com/t/
 ```json
 {
   "security": { "auth": { "selectedType": "openai" } },
-  "env": { "NINEAIHUB_PROXY_KEY": "sk-hub-…" },
+  "env": { "NINEHUB_PROXY_KEY": "sk-hub-…" },
   "modelProviders": {
     "openai": [
       {
         "id": "hub/balanced",
-        "name": "9AIHub hub/balanced",
+        "name": "9Hub hub/balanced",
         "baseUrl": "http://127.0.0.1:31391/v1",
-        "envKey": "NINEAIHUB_PROXY_KEY"
+        "envKey": "NINEHUB_PROXY_KEY"
       }
     ]
   },
@@ -232,7 +232,7 @@ Source: [Cursor forum: custom OpenAI-compatible API](https://forum.cursor.com/t/
 }
 ```
 
-Your other `modelProviders` entries are kept; 9AIHub adds or replaces only its own entry (matched by
+Your other `modelProviders` entries are kept; 9Hub adds or replaces only its own entry (matched by
 `id`) and restores `selectedType` and `model.name` on disconnect. The key lives in the settings
 `env` block, Qwen Code's lowest-priority key source. Map `model` to choose the default.
 
@@ -247,9 +247,9 @@ Sources: [Model providers](https://qwenlm.github.io/qwen-code-docs/en/users/conf
 {
   "customModels": [
     {
-      "id": "9aihub-primary",
+      "id": "9hub-primary",
       "model": "hub/balanced",
-      "displayName": "9AIHub · hub/balanced",
+      "displayName": "9Hub · hub/balanced",
       "provider": "anthropic",
       "baseUrl": "http://127.0.0.1:31391",
       "apiKey": "sk-hub-…"
@@ -266,7 +266,7 @@ Source: [Custom models (BYOK)](https://docs.factory.ai/model-independence/byok)
 ## DeepSeek Harness (auto)
 
 **File:** `~/.dsh/.env` (`$DSH_HOME/.env`; a custom `DSH_HOME` is not followed, add the lines there
-by hand). `9aihub connect dsh` is the same as `9aihub connect deepseek-harness`.
+by hand). `9hub connect dsh` is the same as `9hub connect deepseek-harness`.
 
 ```dotenv
 DEEPSEEK_BASE_URL=http://127.0.0.1:31391
@@ -287,7 +287,7 @@ key in `x-api-key`. Other lines in the file are kept as they are.
 - **Account sign-in** uses the same base URL, so DeepSeek account chat does not work while
   connected; use the API-key route.
 - Custom providers in `profiles/<profile>/cordis.patch.yml` (OpenAI Chat, Responses, Anthropic
-  Messages) also work with `http://127.0.0.1:31391/v1`, but 9AIHub does not edit that file.
+  Messages) also work with `http://127.0.0.1:31391/v1`, but 9Hub does not edit that file.
 
 Sources: [`dsh-llm-deepseek` (`baseURL`, `$DEEPSEEK_BASE_URL`)](https://github.com/deepseek-ai/deepseek-harness/blob/main/packages/llm/llm-deepseek/README.md),
 [app boot (`$DSH_HOME/.env`)](https://github.com/deepseek-ai/deepseek-harness/blob/main/packages/boot/app-boot/README.md),
@@ -296,7 +296,7 @@ Sources: [`dsh-llm-deepseek` (`baseURL`, `$DEEPSEEK_BASE_URL`)](https://github.c
 
 ## Kilo Code (manual)
 
-Settings → Providers → Custom provider: Provider ID `9aihub`, Provider API **OpenAI Compatible**,
+Settings → Providers → Custom provider: Provider ID `9hub`, Provider API **OpenAI Compatible**,
 Base URL `<base>/v1`, API key `<key>`, model `<model>` (add any `hub/*` profile or
 `provider/model`). Source: [Kilo Code: OpenAI compatible](https://kilo.ai/docs/providers/openai-compatible)
 
@@ -310,11 +310,11 @@ Settings (gear) → API Provider **OpenAI Compatible**, Base URL `<base>/v1`, AP
 `~/.continue/config.yaml` (add only the `models` entry if the file exists):
 
 ```yaml
-name: 9AIHub
+name: 9Hub
 version: 1.0.0
 schema: v1
 models:
-  - name: 9AIHub hub/balanced
+  - name: 9Hub hub/balanced
     provider: openai
     model: hub/balanced
     apiBase: http://127.0.0.1:31391/v1
@@ -325,7 +325,7 @@ models:
       - apply
 ```
 
-9AIHub reads (never writes) this file to report Continue as connected.
+9Hub reads (never writes) this file to report Continue as connected.
 Source: [Continue: OpenAI provider](https://docs.continue.dev/customize/model-providers/top-level/openai)
 
 ## Zed (manual)
@@ -335,18 +335,18 @@ In Zed's `settings.json`:
 ```json
 "language_models": {
   "openai_compatible": {
-    "9AIHub": {
+    "9Hub": {
       "api_url": "http://127.0.0.1:31391/v1",
       "available_models": [
-        { "name": "hub/balanced", "display_name": "9AIHub hub/balanced", "max_tokens": 128000 }
+        { "name": "hub/balanced", "display_name": "9Hub hub/balanced", "max_tokens": 128000 }
       ]
     }
   }
 }
 ```
 
-Then paste `<key>` for the 9AIHub provider in the Agent Panel settings (Zed keeps keys in the system
-keychain). Zed's settings file allows comments, so 9AIHub doesn't edit it.
+Then paste `<key>` for the 9Hub provider in the Agent Panel settings (Zed keeps keys in the system
+keychain). Zed's settings file allows comments, so 9Hub doesn't edit it.
 Source: [Zed: use API access](https://zed.dev/docs/ai/use-api-access)
 
 ## Crush (manual)
@@ -354,8 +354,8 @@ Source: [Zed: use API access](https://zed.dev/docs/ai/use-api-access)
 `~/.config/crush/crushrc`:
 
 ```bash
-provider add 9aihub --type completions --base-url "http://127.0.0.1:31391/v1" --api-key "sk-hub-…"
-model add 9aihub/hub/balanced --name "9AIHub hub/balanced" --context-window 128000 --default-max-tokens 8192
+provider add 9hub --type completions --base-url "http://127.0.0.1:31391/v1" --api-key "sk-hub-…"
+model add 9hub/hub/balanced --name "9Hub hub/balanced" --context-window 128000 --default-max-tokens 8192
 ```
 
 Then pick the model with ctrl+l. Source: [Crush README: custom providers](https://github.com/charmbracelet/crush#custom-providers)
@@ -383,7 +383,7 @@ Sources: [OpenAI compatible APIs](https://aider.chat/docs/llms/openai-compat.htm
 
 ## Not supported
 
-- **Gemini CLI** only speaks Google's Gemini API; 9AIHub serves OpenAI Chat Completions and
+- **Gemini CLI** only speaks Google's Gemini API; 9Hub serves OpenAI Chat Completions and
   Anthropic Messages, so there is nothing to point it at.
 - **Amp** documents no setting for a custom model endpoint.
 
@@ -403,4 +403,4 @@ If it speaks OpenAI Chat Completions or Anthropic Messages, it works:
 A tool is *detected* when one of the paths or binaries in the table above exists. *Connected* means
 the auto client's config points at this hub, or, for Continue, Zed, Crush, Goose and Aider, that
 their config file mentions this hub's address (read-only check). Cline, Kilo Code, Roo Code and
-Cursor keep settings in app storage that 9AIHub doesn't read, so they never show as connected.
+Cursor keep settings in app storage that 9Hub doesn't read, so they never show as connected.

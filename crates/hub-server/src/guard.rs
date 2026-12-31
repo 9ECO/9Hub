@@ -27,7 +27,7 @@ use crate::state::{AppState, HubEvent};
 use crate::util::{api_error, now_ms};
 
 /// Response header carrying `warn` / `block`.
-pub const GUARD_HEADER: &str = "x-9aihub-guard";
+pub const GUARD_HEADER: &str = "x-9hub-guard";
 /// Length of the session id shown in the dashboard and CLI.
 pub const SHORT_ID: usize = 12;
 /// Most trailing turns hashed per request.
@@ -263,7 +263,7 @@ pub struct GuardTotals {
     pub resumed: u64,
 }
 
-/// One session in `GET /api/guard` / `9aihub guard list`.
+/// One session in `GET /api/guard` / `9hub guard list`.
 #[derive(Debug, Clone, Serialize)]
 pub struct SessionView {
     pub id: String,
@@ -617,7 +617,7 @@ pub(crate) fn block_status(cfg: BlockStatus, fmt: WireFormat) -> u16 {
 /// Text of a block answer.
 pub(crate) fn block_message(reason: &str, remaining: Duration) -> String {
     format!(
-        "9AIHub Runaway Guard stopped this session: {reason}. Resume in the dashboard or wait {}.",
+        "9Hub Runaway Guard stopped this session: {reason}. Resume in the dashboard or wait {}.",
         fmt_wait(remaining)
     )
 }
@@ -645,7 +645,7 @@ pub(crate) fn block_body(fmt: WireFormat, status: u16, msg: &str) -> Value {
                 "details": [{
                     "@type": "type.googleapis.com/google.rpc.ErrorInfo",
                     "reason": "RUNAWAY_GUARD",
-                    "domain": "9aihub",
+                    "domain": "9hub",
                 }],
             }
         }),
@@ -1011,7 +1011,7 @@ mod tests {
         let msg = block_message("loop", Duration::from_secs(600));
         assert_eq!(
             msg,
-            "9AIHub Runaway Guard stopped this session: loop. Resume in the dashboard or wait 10 min."
+            "9Hub Runaway Guard stopped this session: loop. Resume in the dashboard or wait 10 min."
         );
         assert_eq!(
             block_status(BlockStatus::Auto, WireFormat::AnthropicMessages),

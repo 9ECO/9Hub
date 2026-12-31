@@ -113,7 +113,7 @@ async fn shield_masks_upstream_and_restores_non_streaming() {
     });
     let r = hub.openai(body).await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-shield"], "masked=2");
+    assert_eq!(r.headers()["x-9hub-shield"], "masked=2");
     let v: Value = r.json().await.unwrap();
     let sent = upstream_bodies(&up).await.join("\n");
     assert!(!sent.contains(&tok), "secret left the machine");
@@ -196,13 +196,13 @@ async fn shield_opt_out_off_mode_and_mask_only() {
         .http
         .post(hub.url("/v1/chat/completions"))
         .bearer_auth(&hub.key)
-        .header("x-9aihub-shield", "off")
+        .header("x-9hub-shield", "off")
         .json(&body)
         .send()
         .await
         .unwrap();
     assert_eq!(r.status(), 200);
-    assert!(r.headers().get("x-9aihub-shield").is_none());
+    assert!(r.headers().get("x-9hub-shield").is_none());
     assert!(upstream_bodies(&up).await[0].contains(&tok));
 
     // mode = "mask": masked, never restored.
@@ -220,7 +220,7 @@ async fn shield_opt_out_off_mode_and_mask_only() {
     cfg.shield.mode = hub_store::ShieldMode::Off;
     st.save_config(cfg).unwrap();
     let r = hub.openai(body).await;
-    assert!(r.headers().get("x-9aihub-shield").is_none());
+    assert!(r.headers().get("x-9hub-shield").is_none());
     assert!(upstream_bodies(&up).await[2].contains(&tok));
     hub.handle.shutdown().await;
 }
@@ -267,14 +267,14 @@ async fn guard_warns_then_blocks_a_loop_and_resume_clears_it() {
     hub.add_account("openai", "a", &up).await;
     let r = hub.openai(looping_chat(5)).await;
     assert_eq!(r.status(), 200);
-    assert!(r.headers().get("x-9aihub-guard").is_none());
+    assert!(r.headers().get("x-9hub-guard").is_none());
     let r = hub.openai(looping_chat(6)).await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-guard"], "warn");
+    assert_eq!(r.headers()["x-9hub-guard"], "warn");
     assert_eq!(hub.openai(looping_chat(7)).await.status(), 200);
     let r = hub.openai(looping_chat(8)).await;
     assert_eq!(r.status(), 429);
-    assert_eq!(r.headers()["x-9aihub-guard"], "block");
+    assert_eq!(r.headers()["x-9hub-guard"], "block");
     assert_eq!(r.headers()["x-should-retry"], "false");
     assert_eq!(r.headers()["retry-after"], "600");
     let v: Value = r.json().await.unwrap();
@@ -282,7 +282,7 @@ async fn guard_warns_then_blocks_a_loop_and_resume_clears_it() {
     assert_eq!(v["error"]["code"], "runaway_guard_blocked");
     let msg = v["error"]["message"].as_str().unwrap();
     assert!(
-        msg.starts_with("9AIHub Runaway Guard stopped this session: the same tool call")
+        msg.starts_with("9Hub Runaway Guard stopped this session: the same tool call")
             && msg.ends_with("Resume in the dashboard or wait 10 min."),
         "{msg}"
     );
@@ -397,12 +397,12 @@ async fn guard_per_key_session_cap_overrides_the_default() {
             .unwrap()
     };
     // Each answer uses 17 tokens: 17 ≤ 20, then 34 > 20.
-    assert!(send().await.headers().get("x-9aihub-guard").is_none());
+    assert!(send().await.headers().get("x-9hub-guard").is_none());
     let _ = hub.logs(1).await;
-    assert!(send().await.headers().get("x-9aihub-guard").is_none());
+    assert!(send().await.headers().get("x-9hub-guard").is_none());
     let _ = hub.logs(2).await;
     let r = send().await;
-    assert_eq!(r.headers()["x-9aihub-guard"], "warn");
+    assert_eq!(r.headers()["x-9hub-guard"], "warn");
     let g: Value = hub.get("/api/guard").await.json().await.unwrap();
     let s = &g["sessions"][0];
     assert_eq!(s["key_name"], "intern");

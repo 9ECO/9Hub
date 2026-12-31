@@ -1,4 +1,4 @@
-//! Canonical intermediate representation (IR) shared by every 9AIHub crate.
+//! Canonical intermediate representation (IR) shared by every 9Hub crate.
 //!
 //! Every client request is decoded into [`ChatRequest`], routed, and encoded
 //! into the upstream provider's wire format. Responses and stream events flow
@@ -57,7 +57,7 @@ pub enum ImageSource {
 /// `cache_control` carries an Anthropic prompt-caching breakpoint (e.g.
 /// `{"type":"ephemeral"}` or `{"type":"ephemeral","ttl":"1h"}`) verbatim. It is
 /// forwarded only to Anthropic upstreams; other encoders drop it (OpenAI and
-/// Gemini cache automatically). The value is opaque to 9AIHub so new options
+/// Gemini cache automatically). The value is opaque to 9Hub so new options
 /// pass through untouched.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]

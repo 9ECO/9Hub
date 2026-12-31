@@ -5,7 +5,7 @@
 //! it can read usage metadata (stats, breakdowns, topology, a redacted request
 //! log, provider health and the live flow) and nothing else. It is accepted
 //! through reverse proxies and tunnels, rate-limited, compared in constant
-//! time, and absent (sharing off) until `9aihub share` or the desktop toggle
+//! time, and absent (sharing off) until `9hub share` or the desktop toggle
 //! creates it. Viewer responses never contain the proxy key, the admin token,
 //! provider keys, base URLs, upstream error text or prompt/response content.
 
@@ -33,7 +33,7 @@ type St = State<Arc<AppState>>;
 /// Extra `Host` names (comma-separated) accepted for `/view/*` and the static
 /// web UI only, e.g. a Cloudflare Tunnel or Tailscale hostname. Adds to
 /// `view_hosts` in the config file.
-pub const VIEW_HOSTS_ENV: &str = "NINEAIHUB_VIEW_HOSTS";
+pub const VIEW_HOSTS_ENV: &str = "NINEHUB_VIEW_HOSTS";
 
 /// Error text shown in place of upstream error details.
 pub const HIDDEN_ERROR: &str = "request failed (details are hidden in view-only mode)";

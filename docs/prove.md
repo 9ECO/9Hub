@@ -8,12 +8,12 @@ attempt with the tests that shipped with the commit, and reports pass rate, cost
 model. Design record: [ADR-016](../.10x/adrs/016-prove.md).
 
 ```bash
-9aihub prove scan                                   # find usable commits, verify them ($0, sends nothing)
-9aihub prove tasks                                  # the saved task set and its prompts
-9aihub prove drop 3f2a9c1                           # exclude a task whose commit message is a poor prompt
-9aihub prove run --models openai/gpt-6.2-sol,deepseek/deepseek-flash --tasks 5 --dry-run
-9aihub prove run --models … --tasks 5 --budget-usd 5 --yes   # real run (see "Paid runs")
-9aihub prove report [--run ID] [--json]
+9hub prove scan                                   # find usable commits, verify them ($0, sends nothing)
+9hub prove tasks                                  # the saved task set and its prompts
+9hub prove drop 3f2a9c1                           # exclude a task whose commit message is a poor prompt
+9hub prove run --models openai/gpt-6.2-sol,deepseek/deepseek-flash --tasks 5 --dry-run
+9hub prove run --models … --tasks 5 --budget-usd 5 --yes   # real run (see "Paid runs")
+9hub prove report [--run ID] [--json]
 ```
 
 ## 1. `prove scan` — free
@@ -39,7 +39,7 @@ Anything flaky, broken or already passing is dropped with the reason. Scan stops
 5 usable tasks it says so: Prove will not fall back to a weaker grade.
 
 The **prompt** of a task is the commit message, nothing else (never the diff or test names). Read
-them in the scan output or `9aihub prove tasks`, and `drop` the poor ones.
+them in the scan output or `9hub prove tasks`, and `drop` the poor ones.
 
 ### Test command
 
@@ -88,9 +88,9 @@ model-written commands and refuses `local` unless you pass `--unsafe-local`.
 
 ## 3. How an attempt works
 
-The built-in harness **`9aihub-mini/1`** gives every model the same system prompt, the commit
+The built-in harness **`9hub-mini/1`** gives every model the same system prompt, the commit
 message as the task, and five tools: `list_files`, `read_file`, `write_file`, `run_command` and
-`finish`. The loop runs inside the `9aihub` process and calls your hub at
+`finish`. The loop runs inside the `9hub` process and calls your hub at
 `http://127.0.0.1:<port>/v1/chat/completions`, like any local client. Only the tools touch the
 throwaway copy, and `run_command` executes in the sandbox **with no network**. So the sandbox never
 needs to reach the hub, and the hub stays bound to `127.0.0.1` (see ADR-016 §5 for the options that
@@ -133,7 +133,7 @@ A real run starts only when **all** of these hold, and lists every one that does
 3. `--yes`;
 4. a `docker` or `bwrap` sandbox, or `--unsafe-local`;
 5. at least 5 saved, not dropped tasks (`--tasks` ≥ 5);
-6. the hub is running (`9aihub serve`).
+6. the hub is running (`9hub serve`).
 
 The estimate is per attempt `input = 12 × (4 000 + 3 × touched_tokens)` and
 `output = 4 500 + 2 × diff_tokens` (touched tokens ≈ bytes of the files the commit touched ÷ 4,
@@ -145,8 +145,8 @@ training; the plan marks free-tier models, and you must name them explicitly.
 ## 5. Report
 
 ```
-9aihub prove report            # latest run
-9aihub prove report --run 0193… --json
+9hub prove report            # latest run
+9hub prove report --run 0193… --json
 ```
 
 Per model: passes / valid attempts with a 95 % Wilson interval, cost per attempt, cost per pass,

@@ -142,8 +142,8 @@ pub async fn test(State(st): St, Path(name): Path<String>) -> Response {
         let h = resp.headers();
         let get = |n: &str| h.get(n).and_then(|v| v.to_str().ok()).map(str::to_string);
         (
-            get("x-9aihub-route"),
-            get("x-9aihub-attempts").and_then(|a| a.parse::<u32>().ok()),
+            get("x-9hub-route"),
+            get("x-9hub-attempts").and_then(|a| a.parse::<u32>().ok()),
         )
     };
     let bytes = axum::body::to_bytes(resp.into_body(), 1 << 20)

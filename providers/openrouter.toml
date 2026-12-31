@@ -26,8 +26,8 @@ models = ["z-ai/glm-5.3:free"]
 requests_per_day = 50
 
 [headers]
-HTTP-Referer = "https://github.com/modoro-digital/9AiHub"
-X-Title = "9AIHub"
+HTTP-Referer = "https://github.com/9eco/9hub"
+X-Title = "9Hub"
 
 [[models]]
 id = "anthropic/claude-fable-5.2"

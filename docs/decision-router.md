@@ -13,7 +13,7 @@ because of the decider.
    a target without a class counts as `hard`). You need at least one of each.
 
    ```sh
-   9aihub combo add auto anthropic/claude-sonnet-5-5@hard deepseek/deepseek-flash@easy \
+   9hub combo add auto anthropic/claude-sonnet-5-5@hard deepseek/deepseek-flash@easy \
      gemini/gemini-3.8-flash@easy --strategy decision
    ```
 
@@ -34,7 +34,7 @@ because of the decider.
 | **Jev via OpenRouter** | System One | `https://openrouter.ai/api` / `typesafe/jev-1.14` | decision key, else your OpenRouter account key | yes (masked excerpt) |
 
 - **System One** is TypeSafe's decision API: `POST /v1/systemone` with
-  `{model, state, questions}`. 9AIHub asks one `choice` question (`difficulty`, labels `easy` and
+  `{model, state, questions}`. 9Hub asks one `choice` question (`difficulty`, labels `easy` and
   `hard`) and reads the chosen label and its `confidence`
   ([TypeSafe API reference](https://docs.typesafe.ai/api)).
 - **Jev** pricing per TypeSafe and OpenRouter: $0.042 per 1M input tokens, output free
@@ -63,7 +63,7 @@ Context: 14 earlier messages, 23 tools available, images: no.
 
 No system prompt, earlier turns, tool results or images. For a hosted decider the summary is
 masked by the [Secret Shield](secret-shield.md) detector, even when `[shield] mode = "off"`, and a
-request with `x-9aihub-shield: off` is **never** sent to a hosted decider (it is routed
+request with `x-9hub-shield: off` is **never** sent to a hosted decider (it is routed
 hard-first). Nothing of the prompt is stored: route reasons and ledger rows hold the class,
 confidence, model and latency only. In server mode only the admin can change or test these
 settings.
@@ -83,7 +83,7 @@ The request's route reason starts with the decision, for example:
 decision: easy (confidence 0.92, jev-1.14.0, 84 ms); combo 'auto' (decision); auto/easy #1: deepseek/deepseek-flash via 'Personal'
 decision: easy at confidence 0.55 < 0.70, hard targets first (laya:en, 40 ms)
 decision: failed (timeout after 600 ms); hard targets first
-decision: skipped (x-9aihub-shield: off; not sent to a hosted decider); hard targets first
+decision: skipped (x-9hub-shield: off; not sent to a hosted decider); hard targets first
 decision: easy (this session's first-turn decision)
 ```
 

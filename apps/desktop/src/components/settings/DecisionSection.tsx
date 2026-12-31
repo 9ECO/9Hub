@@ -99,7 +99,7 @@ export function DecisionSection() {
                   {preset.hosted ? (
                     <>
                       Hosted: only an excerpt of the latest user message is sent, masked by Secret Shield; requests with{" "}
-                      <span className="font-mono">x-9aihub-shield: off</span> are never sent.{" "}
+                      <span className="font-mono">x-9hub-shield: off</span> are never sent.{" "}
                       {preset.input_per_mtok > 0 && <>About {fmtUsd(preset.input_per_mtok)} per 1M input tokens. </>}
                     </>
                   ) : (

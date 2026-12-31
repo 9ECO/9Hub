@@ -1,4 +1,4 @@
-//! `9aihub guard list|resume <id>` (Runaway Guard, ADR-015). Guard state lives
+//! `9hub guard list|resume <id>` (Runaway Guard, ADR-015). Guard state lives
 //! in the running hub's memory, so these use its admin API. In server mode
 //! the admin token is refused over HTTP: use the dashboard's Guard panel.
 
@@ -12,7 +12,7 @@ use crate::{admin, load_config, server_mode, server_running};
 pub enum GuardCmd {
     /// Warned and blocked agent sessions, and what the guard saved
     List,
-    /// Unblock a session (id from `9aihub guard list`)
+    /// Unblock a session (id from `9hub guard list`)
     Resume { id: String },
 }
 
@@ -87,7 +87,7 @@ pub async fn run(paths: &Paths, cmd: GuardCmd) -> Result<()> {
         );
     }
     if !server_running(&cfg).await {
-        bail!("9AIHub is not running; guard state exists only while it runs (`9aihub serve`)");
+        bail!("9Hub is not running; guard state exists only while it runs (`9hub serve`)");
     }
     match cmd {
         GuardCmd::List => {

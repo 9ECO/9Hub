@@ -55,7 +55,7 @@ export function UsagePage() {
       { header: "saved_usd", value: (r) => r.saved_usd },
       { header: "p50_ms", value: (r) => r.p50_ms },
     ]);
-    downloadCsv(`9aihub-usage-${by}-${range}-${stamp()}.csv`, csv);
+    downloadCsv(`9hub-usage-${by}-${range}-${stamp()}.csv`, csv);
   };
   const exportTimeline = () => {
     const csv = toCsv(timeline, [
@@ -69,7 +69,7 @@ export function UsagePage() {
       { header: "saved_tokens", value: (p) => p.saved_tokens },
       { header: "saved_usd", value: (p) => p.saved_usd },
     ]);
-    downloadCsv(`9aihub-usage-timeline-${range}-${stamp()}.csv`, csv);
+    downloadCsv(`9hub-usage-timeline-${range}-${stamp()}.csv`, csv);
   };
 
   const cached = s?.cached_tokens ?? 0;

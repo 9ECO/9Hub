@@ -239,7 +239,7 @@ async fn combos_crud_routing_models_and_test() {
     // Every wire format resolves the combo; the first target answers.
     let r = hub.openai(chat("my-coder")).await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-route"], "openai/gpt-6.2-sol");
+    assert_eq!(r.headers()["x-9hub-route"], "openai/gpt-6.2-sol");
     assert_eq!(last_model(&up).await, "gpt-6.2-sol");
     let r = hub.anthropic(chat("hub/my-coder")).await;
     assert_eq!(r.status(), 200);
@@ -412,7 +412,7 @@ async fn login(hub: &Hub, name: &str, pw: &str) -> (String, String) {
         .get_all("set-cookie")
         .iter()
         .filter_map(|v| v.to_str().ok())
-        .find(|c| c.contains("9aihub_session="))
+        .find(|c| c.contains("9hub_session="))
         .map(|c| c.split(';').next().unwrap().to_string())
         .unwrap();
     let v: Value = r.json().await.unwrap();

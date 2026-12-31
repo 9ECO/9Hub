@@ -8,7 +8,7 @@ use hub_store::{Paths, ServerConfig};
 async fn server_mode_requires_a_secrets_key() {
     std::env::remove_var(hub_store::SECRETS_KEY_ENV);
     std::env::remove_var(hub_store::SECRETS_KEY_FILE_ENV);
-    std::env::set_var("NINEAIHUB_SECRETS", "file");
+    std::env::set_var("NINEHUB_SECRETS", "file");
     let dir = tempfile::tempdir().unwrap();
     let opts = || ServerOptions {
         paths: Paths::under(dir.path()),
@@ -38,7 +38,7 @@ async fn server_mode_requires_a_secrets_key() {
     assert!(format!("{err:#}").contains("secrets key"), "{err:#}");
 
     // With a valid key it starts, and binding a non-loopback address needs no
-    // NINEAIHUB_ALLOW_REMOTE (every request is public anyway).
+    // NINEHUB_ALLOW_REMOTE (every request is public anyway).
     std::env::set_var(
         hub_store::SECRETS_KEY_ENV,
         "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",

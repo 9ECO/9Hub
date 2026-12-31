@@ -1,6 +1,6 @@
 # CLI Bridge (experimental)
 
-The CLI Bridge lets 9AIHub use the subscription you already pay for (Claude Pro/Max, ChatGPT
+The CLI Bridge lets 9Hub use the subscription you already pay for (Claude Pro/Max, ChatGPT
 Plus/Pro, a Google account for Gemini) by running **your own installed, unmodified official CLI**
 as a subprocess:
 
@@ -17,7 +17,7 @@ Design and alternatives: [ADR-009](../.10x/adrs/009-cli-bridge.md).
 > you would otherwise type yourself. Do not use it to resell, share or automate bulk traffic on a
 > consumer plan.
 
-## What 9AIHub does and does not do
+## What 9Hub does and does not do
 
 - It **never reads, copies, stores, refreshes or proxies** any vendor OAuth token or credential
   file (`~/.claude/.credentials.json`, `~/.codex/auth.json`, `~/.gemini/oauth_creds.json`,
@@ -39,16 +39,16 @@ Design and alternatives: [ADR-009](../.10x/adrs/009-cli-bridge.md).
 
 ```sh
 claude login                     # once, in a terminal, the vendor's own sign-in
-9aihub bridge list               # detection status, version, enabled, limits
-9aihub bridge test claude-cli    # one tiny prompt through the CLI (works while disabled)
-9aihub bridge enable claude-cli
+9hub bridge list               # detection status, version, enabled, limits
+9hub bridge test claude-cli    # one tiny prompt through the CLI (works while disabled)
+9hub bridge enable claude-cli
 ```
 
 Then send requests to `hub/subscription`, or add `claude-cli/default` (or `claude-cli/sonnet`,
 `codex-cli/default`, `gemini-cli/flash`, …) to any profile tier. In the desktop app the same
 controls are under **Providers → Subscriptions (experimental)**.
 
-`9aihub bridge enable|disable` uses the admin API when the hub is running and edits `config.toml`
+`9hub bridge enable|disable` uses the admin API when the hub is running and edits `config.toml`
 otherwise.
 
 ### The `hub/subscription` profile
@@ -71,7 +71,7 @@ command = "/opt/claude/bin/claude"   # optional: explicit path, config file only
 ```
 
 `command` can only be set in `config.toml`, never over the admin API. Without it the CLI is found
-on `PATH`; set `NINEAIHUB_BRIDGE_PATH` (same format as `PATH`) to search a different list of
+on `PATH`; set `NINEHUB_BRIDGE_PATH` (same format as `PATH`) to search a different list of
 directories.
 
 ## How a request is translated
@@ -152,4 +152,4 @@ As with HTTP providers, fallback only happens **before the first byte** reaches 
 - **Windows:** the CLI is killed on timeout/disconnect, but grandchild processes it started are not
   (no Job Object yet). Unix kills the whole process group.
 - Stream formats change between CLI versions. The parsers ignore unknown events, but a format
-  change can still break a bridge; `9aihub bridge test <id>` shows the error.
+  change can still break a bridge; `9hub bridge test <id>` shows the error.

@@ -1,11 +1,11 @@
-9AIHub
-Copyright (c) 2026 9AIHub contributors
+9Hub
+Copyright (c) 2026 9Hub contributors
 
 This product is licensed under the MIT License (see LICENSE).
 
 ORIGINAL WORK
 -------------
-9AIHub is an original implementation. No source code from other projects has been
+9Hub is an original implementation. No source code from other projects has been
 copied into this repository. Ideas were informed by public documentation and by studying
 how existing LLM routers and gateways behave, but no code was copied. If code is ever adapted from
 another project, it will be listed below with its license and attribution.
@@ -14,7 +14,7 @@ Adapted code: none.
 
 THIRD-PARTY DEPENDENCIES
 ------------------------
-9AIHub binaries and the desktop app link or bundle third-party open-source packages,
+9Hub binaries and the desktop app link or bundle third-party open-source packages,
 each under its own license. The license policy is enforced in CI by cargo-deny
 (see deny.toml). Major dependencies:
 
@@ -49,5 +49,5 @@ dependencies.
 TRADEMARKS
 ----------
 Claude, Anthropic, OpenAI, Codex, Gemini, Cursor, Cline, OpenCode, OpenRouter, DeepSeek
-and Ollama are trademarks of their respective owners. 9AIHub is not affiliated with or
+and Ollama are trademarks of their respective owners. 9Hub is not affiliated with or
 endorsed by any of them; the names are used only to describe compatibility.

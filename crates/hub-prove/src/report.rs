@@ -1,4 +1,4 @@
-//! `9aihub prove report` (spec §4): per model pass rate with a 95 % Wilson
+//! `9hub prove report` (spec §4): per model pass rate with a 95 % Wilson
 //! interval, cost per attempt and per pass, median time, excluded attempts.
 
 use std::collections::BTreeSet;

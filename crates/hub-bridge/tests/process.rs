@@ -126,7 +126,7 @@ async fn success_prompt_on_stdin_in_empty_temp_dir() {
         "0"
     );
     let cwd = std::fs::read_to_string(rec.join("cwd")).unwrap();
-    assert!(cwd.contains("9aihub-bridge-"), "{cwd}");
+    assert!(cwd.contains("9hub-bridge-"), "{cwd}");
     // The temp working directory is removed after the run.
     let cwd = PathBuf::from(cwd.trim());
     for _ in 0..50 {

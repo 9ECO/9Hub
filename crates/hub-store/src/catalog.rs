@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Environment override for [`CatalogConfig::auto_update`] (`0`/`false` or `1`/`true`).
-pub const CATALOG_AUTO_UPDATE_ENV: &str = "NINEAIHUB_CATALOG_AUTO_UPDATE";
+pub const CATALOG_AUTO_UPDATE_ENV: &str = "NINEHUB_CATALOG_AUTO_UPDATE";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]

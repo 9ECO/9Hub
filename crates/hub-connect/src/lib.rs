@@ -1,4 +1,4 @@
-//! One-command client setup: point AI coding tools at 9AIHub and revert.
+//! One-command client setup: point AI coding tools at 9Hub and revert.
 //!
 //! CONTRACT: [`Env`], [`HubEndpoint`], [`ClientInfo`], [`ConnectReport`],
 //! [`clients`], [`connect`], [`disconnect`], [`SUPPORTED`].
@@ -7,10 +7,10 @@
 //! [`preview_instructions`].
 //!
 //! Safety model (see `.10x/decisions/senior-engineer/9aihub-mvp.md`):
-//! * the first time we modify a file it is copied to `<file>.9aihub.bak`;
+//! * the first time we modify a file it is copied to `<file>.9hub.bak`;
 //! * every write is atomic (temp file + rename) and keeps permissions;
 //! * what we changed (and the values we overwrote) is recorded in a sidecar
-//!   `<file>.9aihub.json`, so `disconnect` removes only our keys and restores
+//!   `<file>.9hub.json`, so `disconnect` removes only our keys and restores
 //!   overwritten values, without clobbering later user edits;
 //! * a user file that does not parse is never overwritten.
 #![forbid(unsafe_code)]
@@ -125,17 +125,17 @@ pub struct ClientInfo {
     /// One-line description of the tool.
     #[serde(default)]
     pub description: String,
-    /// Official docs for the settings 9AIHub writes or shows.
+    /// Official docs for the settings 9Hub writes or shows.
     #[serde(default)]
     pub docs_url: String,
-    /// The tool has model settings that can be mapped to 9AIHub targets
+    /// The tool has model settings that can be mapped to 9Hub targets
     /// (see [`ClientDetails::slots`]).
     #[serde(default)]
     pub mappable: bool,
 }
 
 /// A model setting of a client (e.g. Claude Code's Opus tier) that can be
-/// pointed at any 9AIHub target (`hub/best`, `zai/glm-5.4`, ...).
+/// pointed at any 9Hub target (`hub/best`, `zai/glm-5.4`, ...).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ModelSlot {
     /// Key for [`ConnectOptions::model_overrides`], e.g. `opus`.
@@ -148,7 +148,7 @@ pub struct ModelSlot {
     pub default: Option<String>,
     /// Value currently in the client's config, if any.
     pub value: Option<String>,
-    /// 9AIHub set this value (it is recorded in the sidecar and restored on
+    /// 9Hub set this value (it is recorded in the sidecar and restored on
     /// disconnect).
     pub managed: bool,
 }
@@ -163,14 +163,14 @@ pub struct ClientDetails {
     /// The URL the tool is pointed at.
     pub endpoint: String,
     pub slots: Vec<ModelSlot>,
-    /// Overrides 9AIHub currently applies (slot key -> model).
+    /// Overrides 9Hub currently applies (slot key -> model).
     pub model_overrides: BTreeMap<String, String>,
 }
 
 /// Options for [`connect_with`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct ConnectOptions {
-    /// Slot key ([`ModelSlot::key`]) -> 9AIHub model id. Empty values are
+    /// Slot key ([`ModelSlot::key`]) -> 9Hub model id. Empty values are
     /// ignored. A re-connect applies exactly this set: overrides set by an
     /// earlier connect and missing now are undone (previous value restored).
     #[serde(default)]

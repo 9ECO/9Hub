@@ -327,7 +327,7 @@ fn migrate(conn: &mut Connection) -> Result<()> {
     let target = MIGRATIONS.len() as i64;
     if current > target {
         return Err(StoreError::Config(format!(
-            "database schema v{current} is newer than this build (v{target}); upgrade 9AIHub"
+            "database schema v{current} is newer than this build (v{target}); upgrade 9Hub"
         )));
     }
     // Pre-release CLI-bridge builds (ADR-009) used v3 for the `billing` column alone,
