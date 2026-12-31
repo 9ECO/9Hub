@@ -7,7 +7,7 @@ configuration.
 
 ## [Unreleased]
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-31
 
 ### Changed
 
@@ -455,7 +455,8 @@ First public release.
 - **Desktop app** (Tauri 2): tray, overview, live requests, providers, profiles, connect, settings,
   command palette.
 
-[Unreleased]: https://github.com/modoro-digital/9AiHub/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/modoro-digital/9AiHub/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/modoro-digital/9AiHub/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/modoro-digital/9AiHub/releases/tag/v0.1.0
+[Unreleased]: https://github.com/9eco/9hub/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/9eco/9hub/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/9eco/9hub/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/9eco/9hub/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/9eco/9hub/releases/tag/v0.1.0
