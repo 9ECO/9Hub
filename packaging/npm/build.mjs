@@ -50,6 +50,7 @@ async function asset(name) {
 const common = {
   version,
   license: "MIT",
+  author: "9ECO team (https://github.com/9eco)",
   homepage: `https://github.com/${REPO}`,
   bugs: `https://github.com/${REPO}/issues`,
   // Must name the publishing repository exactly, or trusted publishing is refused.

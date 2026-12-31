@@ -103,4 +103,5 @@ On Windows, run `9hub stop` before you update.
 [Report a bug](https://github.com/9eco/9hub/issues) ·
 [MIT license](https://github.com/9eco/9hub/blob/main/LICENSE)
 
-9Hub is early software: expect rough edges and possible config changes before 1.0.
+9Hub is developed by the [9ECO](https://github.com/9eco) team, with contributions from the open-source
+community. It is early software: expect rough edges and possible config changes before 1.0.
