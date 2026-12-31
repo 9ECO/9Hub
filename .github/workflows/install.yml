@@ -1,0 +1,42 @@
+name: Install
+
+# Runs the installers and the npm packages end to end on each OS, against a fake release made
+# from this commit (scripts/test-install.sh).
+
+on:
+  pull_request:
+    paths:
+      - install.sh
+      - install.ps1
+      - packaging/npm/**
+      - scripts/test-install.sh
+      - crates/cli/**
+      - .github/workflows/install.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux dependencies (keyring / D-Bus)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - run: cargo build -p ninehub
+      - name: Install and run
+        shell: bash
+        run: scripts/test-install.sh "target/debug/9hub${{ runner.os == 'Windows' && '.exe' || '' }}"

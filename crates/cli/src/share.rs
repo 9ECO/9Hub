@@ -185,7 +185,7 @@ async fn cloudflare(paths: &Paths, cfg: &Config) -> Result<()> {
     }
     if !server_running(cfg).await {
         bail!(
-            "9Hub is not running at {}. Start it first (`9hub serve`), then run \
+            "9Hub is not running at {}. Start it first (`9hub`), then run \
              `9hub share --tunnel cloudflare` again",
             local_base_url(cfg)
         );

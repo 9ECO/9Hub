@@ -251,6 +251,20 @@ jobs:
           fail_on_unmatched_files: true
           files: dist/*
 
+  # npm (packaging/npm). npm.yml must be the workflow that publishes, because npm's trusted
+  # publishing checks the file name, so start it instead of calling it. For a draft release it
+  # only leaves a notice, and runs again when the release is published.
+  npm:
+    name: Start npm publish
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run npm.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}" -f tag="$TAG"
+
   # Homebrew tap (packaging/homebrew). Releases are usually created as drafts, whose files are
   # not public yet; then this job only leaves a notice and homebrew.yml updates the tap when the
   # release is published. Skipped with a notice when the HOMEBREW_TAP_TOKEN secret is missing.

@@ -43,12 +43,11 @@ class Ninehub < Formula
 
   def caveats
     <<~EOS
-      Start the router (keep the terminal open):
-        9hub serve
+      Start the hub and open the web app:
+        9hub
       or run it in the background and at login:
         brew services start ninehub
 
-      Dashboard: http://127.0.0.1:31391/
       Connect a tool, e.g.: 9hub connect claude-code   (see `9hub clients`)
       Check the setup:      9hub doctor
     EOS

@@ -8,6 +8,7 @@ mod guard;
 mod prove;
 mod remote;
 mod share;
+mod web;
 
 use std::io::{BufRead, IsTerminal, Write};
 use std::time::Duration;
@@ -26,7 +27,8 @@ use serde_json::{json, Value};
     about = "9Hub — one local endpoint for every AI coding tool",
     long_about = "Routes Claude Code, Codex, Cursor, Cline and OpenCode through one local \
                   endpoint with tiered fallback, multi-account rotation, cost tracking and \
-                  Squeeze token savings.\n\nRun without a subcommand to start the server."
+                  Squeeze token savings.\n\nRun `9hub` to open the web app in your browser (it starts \
+                  the hub in the background). Without a terminal, `9hub` alone runs `9hub serve`."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -35,7 +37,16 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Start the router (default when no subcommand is given)
+    /// Open the web app in your browser, signed in; starts the hub in the
+    /// background if needed (default when no subcommand is given)
+    Open {
+        /// Only print the sign-in link
+        #[arg(long)]
+        no_browser: bool,
+    },
+    /// Stop the hub running on this computer
+    Stop,
+    /// Run the router in this terminal (for services, containers and debugging)
     Serve {
         /// Host to bind (default from config: 127.0.0.1)
         #[arg(long, env = "NINEHUB_HOST")]
@@ -202,7 +213,11 @@ fn init_tracing(default: &str) {
 fn main() {
     hub_store::adopt_legacy_env();
     let cli = Cli::parse();
-    let serve = matches!(cli.cmd, None | Some(Cmd::Serve { .. }));
+    let serve = match cli.cmd {
+        None => !web::default_is_open(&Paths::resolve()),
+        Some(Cmd::Serve { .. }) => true,
+        Some(_) => false,
+    };
     init_tracing(if serve { "info" } else { "warn" });
     let rt = match tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -225,7 +240,8 @@ async fn run(cli: Cli) -> Result<()> {
     let paths = Paths::resolve();
     let cmd = match cli.cmd {
         Some(c) => c,
-        // `9hub` alone: same as `9hub serve`, including its environment variables.
+        None if web::default_is_open(&paths) => Cmd::Open { no_browser: false },
+        // `9hub` without a terminal: same as `9hub serve`, including its environment variables.
         None => match Cli::parse_from(["9hub", "serve"]).cmd {
             Some(c) => c,
             None => Cmd::Serve {
@@ -236,6 +252,8 @@ async fn run(cli: Cli) -> Result<()> {
         },
     };
     match cmd {
+        Cmd::Open { no_browser } => web::open(&paths, no_browser).await,
+        Cmd::Stop => web::stop(&paths).await,
         Cmd::Serve { host, port, server } => serve(paths, host, port, server).await,
         Cmd::Healthcheck => healthcheck(&paths).await,
         Cmd::Connect { client, map } => connect(&paths, &client, &map),
@@ -460,7 +478,7 @@ async fn serve(
         );
     }
     if ui {
-        println!("  Dashboard  {base}/   (sign in with the admin token: 9hub key --show)");
+        println!("  Web app    {base}/   (open it signed in: 9hub open)");
         println!("             read-only link for a phone or another machine: 9hub share");
     } else {
         println!(
@@ -611,7 +629,7 @@ async fn status(paths: &Paths) -> Result<()> {
     }
     if !server_running(&cfg).await {
         println!(
-            "9Hub is not running at {}. Start it with `9hub serve`.",
+            "9Hub is not running at {}. Start it with `9hub`.",
             local_base_url(&cfg)
         );
         return Ok(());

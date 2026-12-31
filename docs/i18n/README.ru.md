@@ -101,8 +101,20 @@
 ### 1. Установка
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+Нет Node.js? Используйте установщик:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - **Готовые бинарники** для Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) и Windows (x86_64)
@@ -137,7 +149,7 @@ cargo install --locked --git https://github.com/9eco/9hub ninehub
 ### 2. Запустите, добавьте ключ, подключите инструмент
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -154,7 +166,9 @@ echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, s
 
 | Команда | Что делает |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | Запускает роутер (команда по умолчанию) |
+| `9hub` / `9hub open [--no-browser]` | Открывает веб-приложение с выполненным входом; при необходимости запускает хаб в фоне |
+| `9hub stop` | Останавливает хаб |
+| `9hub serve [--host H] [--port P]` | Запускает роутер в этом терминале (сервисы, контейнеры, отладка) |
 | `9hub connect <client>` | Настраивает клиент на работу через 9Hub (автоматические клиенты) или печатает точные ручные шаги |
 | `9hub disconnect <client>` | Удаляет только то, что записал 9Hub, и восстанавливает перезаписанные значения |
 | `9hub clients` | Список поддерживаемых клиентов: обнаружен, подключён, автоматический или ручной |

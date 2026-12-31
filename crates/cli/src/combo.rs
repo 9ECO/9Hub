@@ -193,7 +193,7 @@ pub async fn run(paths: &Paths, cmd: ComboCmd) -> Result<()> {
         }
         ComboCmd::Test { name } => {
             if !live {
-                bail!("the hub is not running; start it with `9hub serve`");
+                bail!("the hub is not running; start it with `9hub`");
             }
             let key = name.trim().to_ascii_lowercase();
             let v: Value = admin(

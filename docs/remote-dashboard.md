@@ -14,7 +14,7 @@ Sharing is **off by default**. It stays off until you turn it on.
 ## Quick start
 
 ```sh
-9hub serve                       # in one terminal
+9hub                             # start the hub (opens the web app)
 9hub share                       # creates the viewer token and prints the link
 ```
 
@@ -98,7 +98,8 @@ There are three secrets, and each works only on its own routes:
   `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`. Viewer API responses also
   carry `Cache-Control: no-store`.
 - **Admin access in the browser** works only on the hub's own computer. Open
-  `http://127.0.0.1:31391/` and paste the admin token (`9hub key --show`).
+  `http://127.0.0.1:31391/` by typing `9hub` (a one-time sign-in link), or paste the admin token
+  (`9hub key --show`).
 
 ## Where the web UI comes from
 

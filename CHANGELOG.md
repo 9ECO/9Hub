@@ -17,11 +17,20 @@ configuration.
   history, chats, `NINEAIHUB_*` variables and `x-9aihub-*` request headers keep working. See
   [Upgrading from 9AIHub](docs/getting-started.md#upgrading-from-9aihub) and
   [ADR-021](.10x/adrs/021-rename-to-9hub.md).
+- **Plain `9hub` in a terminal opens the web app** instead of running the router in the foreground; use
+  `9hub serve` for that. Outside a terminal (services, containers, scripts) and in server mode it still
+  runs the router.
 - **Breaking:** response headers are now `x-9hub-*` (were `x-9aihub-*`), and web dashboard users have
   to sign in again.
 
 ### Added
 
+- **The web app is one command away.** Type `9hub` in a terminal: it starts the hub in the background
+  and opens the web app in your browser, already signed in through a one-time local link. `9hub stop`
+  ends it, `9hub open --no-browser` only prints the link. See
+  [ADR-022](.10x/adrs/022-web-app-first.md).
+- **Install with npm** (`npx 9hub`, `npm install -g 9hub`) or, without Node, with `install.sh` (macOS,
+  Linux) and `install.ps1` (Windows). No install scripts, no administrator rights, checksums verified.
 - **Model radar**: a daily GitHub Actions job (`.github/workflows/model-radar.yml`, 02:00 UTC and on
   demand) compares `providers/*.toml` with the public [models.dev](https://models.dev) catalog (MIT)
   and opens or updates one pull request from `bot/model-radar` with proposed price, context-window

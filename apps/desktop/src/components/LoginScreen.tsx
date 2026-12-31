@@ -109,6 +109,12 @@ export function LoginScreen({ reason, onSignedIn }: { reason: string | null; onS
                 ? "Paste the view-only link or token you were given."
                 : "Use the account the hub owner gave you."}
           </p>
+          {local && step === "account" && (
+            <p className="mt-2 text-[12.5px] text-muted">
+              Is this your computer? Run <code className="font-mono text-fg">9hub</code> in a terminal to open the app
+              signed in.
+            </p>
+          )}
         </div>
 
         <div className="rounded-2xl border border-line bg-surface/90 p-5 shadow-pop backdrop-blur">

@@ -101,8 +101,20 @@ Velocidade de proxy não é o argumento aqui. Sua latência vem do modelo, não 
 ### 1. Instalação
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+Sem Node.js? Use o instalador:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - **Binários pré-compilados** para Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) e Windows (x86_64)
@@ -137,7 +149,7 @@ no navegador em `http://127.0.0.1:31391/`.
 ### 2. Rode, adicione uma chave, conecte sua ferramenta
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -154,7 +166,9 @@ Passo a passo completo: [docs/getting-started.md](../../docs/getting-started.md)
 
 | Comando | O que faz |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | Roda o roteador (comando padrão) |
+| `9hub` / `9hub open [--no-browser]` | Abre o app web já conectado; inicia o hub em segundo plano se necessário |
+| `9hub stop` | Para o hub |
+| `9hub serve [--host H] [--port P]` | Executa o roteador neste terminal (serviços, contêineres, depuração) |
 | `9hub connect <client>` | Configura um cliente para usar o 9Hub (clientes automáticos) ou imprime os passos manuais exatos |
 | `9hub disconnect <client>` | Remove apenas o que o 9Hub escreveu e restaura os valores sobrescritos |
 | `9hub clients` | Lista os clientes suportados: detectados, conectados, automáticos ou manuais |

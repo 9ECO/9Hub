@@ -66,6 +66,8 @@ pub struct AppState {
     pub(crate) shield: crate::shield::Shield,
     /// Decision router memo and counters (ADR-017).
     pub(crate) decision: crate::decision::DecisionRuntime,
+    /// One-time browser sign-in and `9hub stop` (ADR-022).
+    pub(crate) local_web: crate::local_web::LocalWeb,
 }
 
 impl AppState {
@@ -126,6 +128,7 @@ impl AppState {
             guard: crate::guard::Guard::default(),
             shield: crate::shield::Shield::default(),
             decision: crate::decision::DecisionRuntime::default(),
+            local_web: crate::local_web::LocalWeb::default(),
         })
     }
 

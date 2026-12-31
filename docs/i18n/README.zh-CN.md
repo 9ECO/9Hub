@@ -99,8 +99,20 @@
 ### 1. 安装
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+没有 Node.js?使用安装脚本:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - **预编译二进制文件**覆盖 Linux（x86_64、aarch64）、macOS（Intel、Apple Silicon）和 Windows（x86_64），
@@ -133,7 +145,7 @@ cargo install --locked --git https://github.com/9eco/9hub ninehub
 ### 2. 运行、添加密钥、连接工具
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -150,7 +162,9 @@ echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, s
 
 | 命令 | 作用 |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | 运行路由器（默认命令） |
+| `9hub` / `9hub open [--no-browser]` | 打开已登录的 Web 应用;需要时在后台启动 hub |
+| `9hub stop` | 停止 hub |
+| `9hub serve [--host H] [--port P]` | 在当前终端运行路由器(服务、容器、调试) |
 | `9hub connect <client>` | 把客户端配置为使用 9Hub（自动客户端），或打印精确的手动步骤 |
 | `9hub disconnect <client>` | 只移除 9Hub 写入的内容，并恢复被覆盖的值 |
 | `9hub clients` | 列出支持的客户端：已检测、已连接、自动或手动 |

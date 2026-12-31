@@ -101,8 +101,20 @@ cài đặt bằng một lệnh, định tuyến giải thích được và chi 
 ### 1. Cài đặt
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+Chưa có Node.js? Dùng trình cài đặt:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - **File nhị phân dựng sẵn** cho Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) và Windows (x86_64)
@@ -137,7 +149,7 @@ trong trình duyệt tại `http://127.0.0.1:31391/`.
 ### 2. Chạy, thêm key, kết nối công cụ
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -154,7 +166,9 @@ Hướng dẫn đầy đủ: [docs/getting-started.md](../../docs/getting-starte
 
 | Lệnh | Tác dụng |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | Chạy router (lệnh mặc định) |
+| `9hub` / `9hub open [--no-browser]` | Mở web app đã đăng nhập sẵn; tự chạy hub ở chế độ nền nếu cần |
+| `9hub stop` | Dừng hub |
+| `9hub serve [--host H] [--port P]` | Chạy router ngay trong terminal này (service, container, gỡ lỗi) |
 | `9hub connect <client>` | Cấu hình một client để dùng 9Hub (client tự động), hoặc in ra từng bước thủ công |
 | `9hub disconnect <client>` | Chỉ gỡ những gì 9Hub đã ghi và khôi phục giá trị bị ghi đè |
 | `9hub clients` | Liệt kê các client được hỗ trợ: đã phát hiện, đã kết nối, tự động hay thủ công |

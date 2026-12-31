@@ -252,6 +252,7 @@ These routes are open on every host name, the public one included. Their respons
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | /auth/login | `{username, password}` | `200 {user: {id, username, role, totp_enabled}, csrf, expires_at_ms, public}` and the session cookie, **or** `200 {totp_required: true, challenge}` when 2FA is on. `401` for a wrong username or password (the same message either way). `403` for a disabled account. `429` + `Retry-After` when the per-IP limit or the account lockout applies |
+| POST | /auth/local | `{code}` from `POST /api/signin-code` | `200 {admin_token}`. Direct loopback requests only (`403` otherwise); each code works once, for 5 minutes (`401` after that) |
 | POST | /auth/login/totp | `{challenge, code}` | Same as a successful login. A challenge lasts 5 minutes and allows 5 codes; a used code is refused |
 | GET | /auth/session | – | `{user, csrf, expires_at_ms, public}`, or `401` |
 | POST | /auth/logout | – (needs `X-CSRF-Token`) | `204` and the cookie cleared |
