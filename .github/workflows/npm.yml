@@ -47,7 +47,7 @@ jobs:
             || skip "Release $TAG has no files yet. The Release workflow starts this again."
           echo "go=true" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.gate.outputs.go == 'true'
 
       - uses: actions/setup-node@v4
