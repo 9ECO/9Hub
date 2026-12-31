@@ -727,4 +727,6 @@ Documentação (em inglês): [Getting started](../../docs/getting-started.md) ·
 
 ## Licença
 
+O 9Hub é desenvolvido pela equipe [9ECO](https://github.com/9eco), com contribuições da comunidade de código aberto.
+
 [MIT](../../LICENSE). Veja [NOTICE](../../NOTICE) para as licenças de terceiros.

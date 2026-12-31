@@ -721,4 +721,6 @@ Dokumentasi (bahasa Inggris): [Getting started](../../docs/getting-started.md) Â
 
 ## Lisensi
 
+9Hub dikembangkan oleh tim [9ECO](https://github.com/9eco), bersama para kontributor dari komunitas open source.
+
 [MIT](../../LICENSE). Lihat [NOTICE](../../NOTICE) untuk lisensi pihak ketiga.

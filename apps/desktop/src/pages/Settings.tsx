@@ -110,7 +110,7 @@ export function SettingsPage() {
 
         <AppearanceSection />
 
-        <Section title="About">
+        <Section title="About" description="Developed by the 9ECO team.">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 px-5 py-4 text-[12.5px] md:grid-cols-4">
             <Info k="Version" v={status.data ? `v${status.data.version}` : "–"} />
             <Info k="Endpoint" v={status.data?.base_url ?? "–"} mono />

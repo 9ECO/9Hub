@@ -71,4 +71,5 @@ CMD ["serve"]
 LABEL org.opencontainers.image.title="9Hub" \
       org.opencontainers.image.description="Company API hub for AI coding tools: one endpoint, per-user keys and limits" \
       org.opencontainers.image.source="https://github.com/9eco/9hub" \
+      org.opencontainers.image.vendor="9ECO" \
       org.opencontainers.image.licenses="MIT"

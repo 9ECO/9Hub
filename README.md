@@ -832,4 +832,6 @@ Docs: [Getting started](docs/getting-started.md) · [Configuration](docs/configu
 
 ## License
 
+9Hub is developed by the [9ECO](https://github.com/9eco) team, with contributions from the open-source community.
+
 [MIT](LICENSE). See [NOTICE](NOTICE) for third-party licenses.

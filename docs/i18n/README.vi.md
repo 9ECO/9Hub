@@ -722,4 +722,6 @@ Tài liệu (tiếng Anh): [Getting started](../../docs/getting-started.md) · [
 
 ## Giấy phép
 
+9Hub được phát triển bởi team [9ECO](https://github.com/9eco), cùng các cộng tác viên từ cộng đồng mã nguồn mở.
+
 [MIT](../../LICENSE). Xem [NOTICE](../../NOTICE) để biết giấy phép của bên thứ ba.

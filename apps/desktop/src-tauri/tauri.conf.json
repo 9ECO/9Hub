@@ -29,6 +29,8 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "9ECO",
+    "copyright": "Copyright (c) 2026 9ECO team and 9Hub contributors",
     "category": "DeveloperTool",
     "shortDescription": "Local LLM router for AI coding tools",
     "icon": [
