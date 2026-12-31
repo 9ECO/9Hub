@@ -1,6 +1,6 @@
-# Server mode: run 9AIHub for your team on a VPS
+# Server mode: run 9Hub for your team on a VPS
 
-In **server mode**, 9AIHub runs on a Linux server as the company's AI API hub:
+In **server mode**, 9Hub runs on a Linux server as the company's AI API hub:
 
 - the **owner** (admin) adds the provider API keys the company pays for (Anthropic, OpenAI,
   OpenRouter, …) in the dashboard;
@@ -32,16 +32,16 @@ adds `X-Forwarded-For`; a request is public either way.
 You need a VPS with Docker, and a DNS `A`/`AAAA` record such as `hub.example.com` pointing at it.
 
 ```sh
-git clone https://github.com/modoro-digital/9AiHub.git && cd 9AiHub/deploy
+git clone https://github.com/9eco/9hub.git && cd 9hub/deploy
 cp .env.example .env && nano .env                 # HUB_DOMAIN=hub.example.com, ACME_EMAIL=…
 
 # The key that encrypts provider API keys at rest. Keep a copy somewhere safe (password manager):
 # without it, stored provider keys cannot be read.
-mkdir -p secrets && openssl rand -hex 32 > secrets/9aihub_secrets_key
-sudo chown 10001:10001 secrets/9aihub_secrets_key && sudo chmod 400 secrets/9aihub_secrets_key
+mkdir -p secrets && openssl rand -hex 32 > secrets/9hub_secrets_key
+sudo chown 10001:10001 secrets/9hub_secrets_key && sudo chmod 400 secrets/9hub_secrets_key
 
 docker compose up -d
-docker compose exec 9aihub 9aihub user add admin --owner      # asks for the owner password
+docker compose exec 9hub 9hub user add admin --owner      # asks for the owner password
 ```
 
 Open `https://hub.example.com`, sign in as the owner, then:
@@ -52,7 +52,7 @@ Open `https://hub.example.com`, sign in as the owner, then:
 
 [Caddy](https://caddyserver.com/) gets and renews the TLS certificate automatically. Only Caddy
 publishes ports (80 and 443); the hub listens inside a private Docker network and accepts the
-client IP from Caddy's address only (`NINEAIHUB_TRUSTED_PROXIES=172.30.0.10`).
+client IP from Caddy's address only (`NINEHUB_TRUSTED_PROXIES=172.30.0.10`).
 
 There is **no web setup page**: until the owner exists, the dashboard shows only the sign-in
 screen, so nobody can claim the hub by reaching it first.
@@ -62,7 +62,7 @@ screen, so nobody can claim the hub by reaching it first.
 Users and keys are stored in the database, so these commands work while the hub runs:
 
 ```sh
-alias hub='docker compose exec 9aihub 9aihub'
+alias hub='docker compose exec 9hub 9hub'
 hub user add alice                         # basic account (asks for a password)
 hub key create --user alice --daily-tokens 500000 --monthly-usd 50 --rpm 30 --models 'hub/*' --expires 90d
 hub key list
@@ -72,23 +72,23 @@ hub user reset-password admin --reset-totp # owner locked out
 ```
 
 Provider keys are best added in the dashboard (they apply at once). `hub add-key <provider>` also
-works but needs a restart (`docker compose restart 9aihub`).
+works but needs a restart (`docker compose restart 9hub`).
 
 ## Install without Docker (systemd)
 
-Download the Linux binary from the [releases page](https://github.com/modoro-digital/9AiHub/releases)
-(or build it: `pnpm -C apps/desktop build && cargo build --release -p nineaihub --features embed-ui`),
+Download the Linux binary from the [releases page](https://github.com/9eco/9hub/releases)
+(or build it: `pnpm -C apps/desktop build && cargo build --release -p ninehub --features embed-ui`),
 then:
 
 ```sh
-sudo install -m 0755 9aihub /usr/local/bin/9aihub
-sudo useradd --system --home-dir /var/lib/9aihub --shell /usr/sbin/nologin 9aihub
-sudo install -d -m 0750 -o root -g 9aihub /etc/9aihub
-openssl rand -hex 32 | sudo install -m 0440 -o root -g 9aihub /dev/stdin /etc/9aihub/secrets.key
-echo 'NINEAIHUB_PUBLIC_URL=https://hub.example.com' | sudo tee /etc/9aihub/9aihub.env
-sudo cp deploy/9aihub.service /etc/systemd/system/ && sudo systemctl daemon-reload
-sudo systemctl enable --now 9aihub
-sudo -u 9aihub NINEAIHUB_HOME=/var/lib/9aihub 9aihub user add admin --owner
+sudo install -m 0755 9hub /usr/local/bin/9hub
+sudo useradd --system --home-dir /var/lib/9hub --shell /usr/sbin/nologin 9hub
+sudo install -d -m 0750 -o root -g 9hub /etc/9hub
+openssl rand -hex 32 | sudo install -m 0440 -o root -g 9hub /dev/stdin /etc/9hub/secrets.key
+echo 'NINEHUB_PUBLIC_URL=https://hub.example.com' | sudo tee /etc/9hub/9hub.env
+sudo cp deploy/9hub.service /etc/systemd/system/ && sudo systemctl daemon-reload
+sudo systemctl enable --now 9hub
+sudo -u 9hub NINEHUB_HOME=/var/lib/9hub 9hub user add admin --owner
 ```
 
 The unit binds `127.0.0.1:31391` and runs with systemd sandboxing (read-only system, private `/tmp`,
@@ -113,24 +113,24 @@ Flags override environment variables, which override `[server]` in `config.toml`
 
 | Flag | Environment | `config.toml` | |
 |---|---|---|---|
-| `--server` | `NINEAIHUB_SERVER=1` | `[server] enabled = true` | turn server mode on |
-| `--public-url URL` | `NINEAIHUB_PUBLIC_URL` | `public_url = "https://…"` | **required**; `https://`, host name only (no path) |
-| `--trusted-proxy IP/CIDR` (repeat) | `NINEAIHUB_TRUSTED_PROXIES=a,b` | `trusted_proxies = [...]` | proxies allowed to report the client IP (loopback is always trusted) |
-| `--host` / `--port` | `NINEAIHUB_HOST` / `NINEAIHUB_PORT` | `host` / `port` | bind address (default `127.0.0.1:31391`) |
-| | `NINEAIHUB_FREE_INCLUDE_TRIAL=1` | `free_include_trial_providers = true` | keep NVIDIA NIM and Cohere trial keys in `hub/free` (off by default; see below) |
-| | `NINEAIHUB_SECRETS_KEY` or `NINEAIHUB_SECRETS_KEY_FILE` | | **required**: 32-byte key, 64 hex chars or base64 |
-| | `NINEAIHUB_HOME` | | data directory (`/data` in the image) |
+| `--server` | `NINEHUB_SERVER=1` | `[server] enabled = true` | turn server mode on |
+| `--public-url URL` | `NINEHUB_PUBLIC_URL` | `public_url = "https://…"` | **required**; `https://`, host name only (no path) |
+| `--trusted-proxy IP/CIDR` (repeat) | `NINEHUB_TRUSTED_PROXIES=a,b` | `trusted_proxies = [...]` | proxies allowed to report the client IP (loopback is always trusted) |
+| `--host` / `--port` | `NINEHUB_HOST` / `NINEHUB_PORT` | `host` / `port` | bind address (default `127.0.0.1:31391`) |
+| | `NINEHUB_FREE_INCLUDE_TRIAL=1` | `free_include_trial_providers = true` | keep NVIDIA NIM and Cohere trial keys in `hub/free` (off by default; see below) |
+| | `NINEHUB_SECRETS_KEY` or `NINEHUB_SECRETS_KEY_FILE` | | **required**: 32-byte key, 64 hex chars or base64 |
+| | `NINEHUB_HOME` | | data directory (`/data` in the image) |
 
 Example without Docker or systemd:
 
 ```sh
-NINEAIHUB_SECRETS_KEY_FILE=/etc/9aihub/secrets.key \
-  9aihub serve --server --public-url https://hub.example.com
+NINEHUB_SECRETS_KEY_FILE=/etc/9hub/secrets.key \
+  9hub serve --server --public-url https://hub.example.com
 ```
 
 The hub refuses to start in server mode without `--public-url`, with a plain `http://` URL (except
 `localhost`), or without a secrets key. Binding a non-loopback address does not need
-`NINEAIHUB_ALLOW_REMOTE` in server mode, because no request gets local privileges.
+`NINEHUB_ALLOW_REMOTE` in server mode, because no request gets local privileges.
 
 **Client IP.** When the TCP peer is a trusted proxy, the client is the right-most address in
 `X-Forwarded-For` that is not itself a trusted proxy. From anybody else, `X-Forwarded-For`,
@@ -170,19 +170,19 @@ limits and usage, and chat in the browser through their own key.
 
 ## Backups
 
-Everything is in the data directory (Docker volume `9aihub_9aihub-data` mounted at `/data`, or
-`/var/lib/9aihub`): `config.toml`, `9aihub.db` (users, keys, usage, audit log) and `secrets.json`
+Everything is in the data directory (Docker volume `9hub_9hub-data` mounted at `/data`, or
+`/var/lib/9hub`): `config.toml`, `9hub.db` (users, keys, usage, audit log) and `secrets.json`
 (provider keys and TOTP seeds, encrypted).
 
 ```sh
 # Docker: consistent copy while running (SQLite online backup), then archive the volume
-docker compose exec 9aihub sh -c 'cd /data && tar czf - config.toml secrets.json providers' > 9aihub-config-$(date +%F).tgz
-docker run --rm -v 9aihub_9aihub-data:/data -v "$PWD":/backup debian:bookworm-slim \
-  sh -c 'cp /data/9aihub.db /backup/9aihub-$(date +%F).db'
+docker compose exec 9hub sh -c 'cd /data && tar czf - config.toml secrets.json providers' > 9hub-config-$(date +%F).tgz
+docker run --rm -v 9hub_9hub-data:/data -v "$PWD":/backup debian:bookworm-slim \
+  sh -c 'cp /data/9hub.db /backup/9hub-$(date +%F).db'
 ```
 
-For a fully consistent database copy, stop the hub briefly (`docker compose stop 9aihub`) or use
-`sqlite3 9aihub.db ".backup out.db"` on the host. Back up the **secrets key separately** from the
+For a fully consistent database copy, stop the hub briefly (`docker compose stop 9hub`) or use
+`sqlite3 9hub.db ".backup out.db"` on the host. Back up the **secrets key separately** from the
 data: a backup without the key does not reveal provider keys, and the key without the backup is
 useless. If the key is lost, the hub cannot read `secrets.json`; re-enter the provider keys (and
 re-enrol TOTP) after moving the old file away.
@@ -192,12 +192,26 @@ Restore: put the files back in an empty data directory with the same secrets key
 ## Upgrades
 
 ```sh
-cd 9AiHub/deploy
-docker compose pull && docker compose up -d       # or set NINEAIHUB_VERSION in .env to pin a release
+cd 9hub/deploy
+docker compose pull && docker compose up -d       # or set NINEHUB_VERSION in .env to pin a release
 ```
 
 Back up first. The database schema migrates forward on start; downgrades are not supported.
-systemd installs: replace `/usr/local/bin/9aihub` and `sudo systemctl restart 9aihub`.
+systemd installs: replace `/usr/local/bin/9hub` and `sudo systemctl restart 9hub`.
+
+### Upgrading from 9AIHub
+
+The project was called 9AIHub up to v0.3.0. **Keep your existing compose file or systemd unit**, and
+change only what is listed here. The new `docker-compose.yml` uses a new project and volume name, so
+starting it in place of the old one gives you an empty hub (your old data stays in the old volume).
+
+- **Docker**: change the image to `ghcr.io/9eco/9hub:0.4.0`, then `docker compose pull` and
+  `docker compose up -d`. The old service, volume, secret and `NINEAIHUB_*` names keep working, and
+  the image still has a `9aihub` command.
+- **systemd**: install the new binary over the path your unit starts
+  (`sudo install -m 0755 9hub /usr/local/bin/9aihub`) and `sudo systemctl restart 9aihub`.
+
+Everyone signs in again once. Hub keys do not change.
 
 ## Rotating keys and credentials
 
@@ -206,7 +220,7 @@ systemd installs: replace `/usr/local/bin/9aihub` and `sudo systemctl restart 9a
 - **The owner password / 2FA**: *My account*, or `hub user reset-password admin [--reset-totp]`
   (also ends every session).
 - **Everyone's sessions**: disabling and re-enabling an account, or a password reset, ends its sessions.
-- **The secrets key** (`NINEAIHUB_SECRETS_KEY_FILE`): there is no in-place re-key yet. Export the
+- **The secrets key** (`NINEHUB_SECRETS_KEY_FILE`): there is no in-place re-key yet. Export the
   provider keys from your own records, stop the hub, move `secrets.json` away, start with the new key,
   re-add the provider keys and ask users to re-enrol TOTP. Plan this as maintenance.
 - **The admin token / owner proxy key** in `config.toml` are not usable over HTTP in server mode;
@@ -226,7 +240,7 @@ sudo ufw enable
 ```
 
 Docker publishes ports with its own iptables rules, past `ufw`. The compose file publishes only
-Caddy's 80/443, so the hub port stays private; don't add a `ports:` entry for the `9aihub` service.
+Caddy's 80/443, so the hub port stays private; don't add a `ports:` entry for the `9hub` service.
 
 ## Hardening checklist
 
@@ -242,10 +256,10 @@ Caddy's 80/443, so the hub port stays private; don't add a `ports:` entry for th
 
 | Symptom | Fix |
 |---|---|
-| `server mode needs the public URL` | set `NINEAIHUB_PUBLIC_URL=https://hub.example.com` |
-| `server mode stores provider keys encrypted at rest` | set `NINEAIHUB_SECRETS_KEY_FILE` (or `NINEAIHUB_SECRETS_KEY`); in Docker check that `secrets/9aihub_secrets_key` exists and is readable by uid 10001 |
+| `server mode needs the public URL` | set `NINEHUB_PUBLIC_URL=https://hub.example.com` |
+| `server mode stores provider keys encrypted at rest` | set `NINEHUB_SECRETS_KEY_FILE` (or `NINEHUB_SECRETS_KEY`); in Docker check that `secrets/9hub_secrets_key` exists and is readable by uid 10001 |
 | `the secrets key does not match this file` | you started with a different key than the one that wrote `secrets.json`; nothing was changed |
 | `421 Misdirected Request` | the proxy sends a different `Host` than `public_url`; keep the `Host` header |
 | Sign-in works but every action says CSRF | the proxy changes `Origin` or `Host`; pass both through unchanged |
-| Everyone shares one IP in the audit log | add the proxy's address to `NINEAIHUB_TRUSTED_PROXIES` |
-| `9aihub status` says server mode | expected: use the dashboard or `9aihub key list` |
+| Everyone shares one IP in the audit log | add the proxy's address to `NINEHUB_TRUSTED_PROXIES` |
+| `9hub status` says server mode | expected: use the dashboard or `9hub key list` |

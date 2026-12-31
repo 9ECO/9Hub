@@ -76,7 +76,7 @@ jobs:
           # Older tags (v0.1.0) predate the embed-ui feature; build them without it.
           FEATURES=""
           if grep -q '^embed-ui' crates/hub-server/Cargo.toml; then FEATURES="--features embed-ui"; fi
-          cargo build --release --locked -p nineaihub $FEATURES --target ${{ matrix.target }}
+          cargo build --release --locked -p ninehub $FEATURES --target ${{ matrix.target }}
 
       # Fail the release if the dashboard did not make it into the binary
       # (cross-compiled macOS arm64 binaries cannot run on the Intel runner).
@@ -84,7 +84,7 @@ jobs:
         if: matrix.target != 'aarch64-apple-darwin'
         shell: bash
         run: |
-          bin="target/${{ matrix.target }}/release/9aihub"
+          bin="target/${{ matrix.target }}/release/9hub"
           [ -f "$bin.exe" ] && bin="$bin.exe"
           "$bin" serve --port 31499 &
           pid=$!
@@ -96,16 +96,16 @@ jobs:
           kill $pid || true
           exit $ok
         env:
-          NINEAIHUB_HOME: ${{ runner.temp }}/9aihub-check
-          NINEAIHUB_SECRETS: file
+          NINEHUB_HOME: ${{ runner.temp }}/9hub-check
+          NINEHUB_SECRETS: file
 
       - name: Package (tar.gz)
         if: matrix.archive == 'tar.gz'
         shell: bash
         run: |
-          name="9aihub-${TAG}-${{ matrix.target }}"
+          name="9hub-${TAG}-${{ matrix.target }}"
           mkdir -p "dist/$name"
-          cp "target/${{ matrix.target }}/release/9aihub" "dist/$name/"
+          cp "target/${{ matrix.target }}/release/9hub" "dist/$name/"
           cp LICENSE README.md "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           rm -rf "dist/$name"
@@ -114,9 +114,9 @@ jobs:
         if: matrix.archive == 'zip'
         shell: pwsh
         run: |
-          $name = "9aihub-$env:TAG-${{ matrix.target }}"
+          $name = "9hub-$env:TAG-${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path "dist/$name" | Out-Null
-          Copy-Item "target/${{ matrix.target }}/release/9aihub.exe" "dist/$name/"
+          Copy-Item "target/${{ matrix.target }}/release/9hub.exe" "dist/$name/"
           Copy-Item LICENSE, README.md "dist/$name/"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
           Remove-Item -Recurse -Force "dist/$name"
@@ -244,7 +244,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
-          name: 9AIHub ${{ env.TAG }}
+          name: 9Hub ${{ env.TAG }}
           draft: ${{ steps.existing.outputs.draft }}
           prerelease: ${{ contains(env.TAG, '-') }}
           generate_release_notes: true
@@ -265,7 +265,7 @@ jobs:
     secrets:
       HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
 
-  # Server image (ADR-010): ghcr.io/<owner>/9aihub, linux/amd64 + linux/arm64.
+  # Server image (ADR-010): ghcr.io/<owner>/9hub, linux/amd64 + linux/arm64.
   # Each architecture builds natively (no QEMU), pushes by digest, and
   # `docker-manifest` joins them under the version tags.
   docker:
@@ -288,7 +288,7 @@ jobs:
       - name: Image name
         id: img
         run: |
-          echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/9aihub" >> "$GITHUB_OUTPUT"
+          echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/9hub" >> "$GITHUB_OUTPUT"
           # Tags older than server mode have no Dockerfile.
           if [ -f Dockerfile ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
           # Provider data version for the signed catalog (ADR-013); the image has no .git.
@@ -312,7 +312,7 @@ jobs:
           context: .
           platforms: ${{ matrix.platform }}
           build-args: |
-            NINEAIHUB_BUILTIN_CATALOG_SEQ=${{ steps.img.outputs.catalog_seq }}
+            NINEHUB_BUILTIN_CATALOG_SEQ=${{ steps.img.outputs.catalog_seq }}
           labels: |
             org.opencontainers.image.version=${{ env.TAG }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -352,7 +352,7 @@ jobs:
       - name: Image name and tags
         id: img
         run: |
-          name="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/9aihub"
+          name="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/9hub"
           version="${TAG#v}"
           tags="-t $name:$version"
           # `latest` and `X.Y` only for stable releases (no `-rc`, `-beta`, ...).

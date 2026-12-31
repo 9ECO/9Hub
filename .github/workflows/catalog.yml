@@ -104,7 +104,7 @@ jobs:
           fi
           cp out/catalog.json out/catalog.json.sig pub/
           cat > pub/README.md <<EOF
-          # 9AIHub signed model & price catalog
+          # 9Hub signed model & price catalog
 
           Generated from \`providers/*.toml\` on \`main\` by \`.github/workflows/catalog.yml\`.
           Do not edit by hand: hubs verify \`catalog.json.sig\` (Ed25519) and reject anything else.

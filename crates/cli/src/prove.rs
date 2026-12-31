@@ -1,4 +1,4 @@
-//! `9aihub prove scan|tasks|drop|run|report` (ADR-016): replay your own commits on
+//! `9hub prove scan|tasks|drop|run|report` (ADR-016): replay your own commits on
 //! several models through the hub and grade them with the commit's tests.
 
 use std::path::PathBuf;
@@ -215,7 +215,7 @@ pub async fn run(paths: &Paths, cmd: ProveCmd) -> Result<()> {
             }
             if tasks.is_empty() {
                 println!(
-                    "No saved tasks for {}. Run `9aihub prove scan` first.",
+                    "No saved tasks for {}. Run `9hub prove scan` first.",
                     repo.display()
                 );
                 return Ok(());
@@ -354,7 +354,7 @@ pub async fn run(paths: &Paths, cmd: ProveCmd) -> Result<()> {
                 None => match store.list_prove_runs(1)?.into_iter().next() {
                     Some(r) => r,
                     None => {
-                        println!("No Prove runs yet. Start with `9aihub prove scan`, then `9aihub prove run --dry-run`.");
+                        println!("No Prove runs yet. Start with `9hub prove scan`, then `9hub prove run --dry-run`.");
                         return Ok(());
                     }
                 },
@@ -398,9 +398,7 @@ fn print_scan(r: &ScanReport) {
         r.tasks.len()
     );
     if !r.tasks.is_empty() {
-        println!(
-            "\nPrompts (the commit message; drop poor ones with `9aihub prove drop <commit>`):"
-        );
+        println!("\nPrompts (the commit message; drop poor ones with `9hub prove drop <commit>`):");
         for t in &r.tasks {
             println!("  {}  {}", short(&t.task.commit_sha), first_line(&t.prompt));
         }

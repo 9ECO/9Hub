@@ -289,7 +289,7 @@ export interface ClientInfo {
   description?: string;
   /** Official setup docs. */
   docs_url?: string;
-  /** Has model settings that can be mapped to 9AIHub targets. */
+  /** Has model settings that can be mapped to 9Hub targets. */
   mappable?: boolean;
 }
 
@@ -305,7 +305,7 @@ export interface ModelSlot {
   default: string | null;
   /** Value currently in the tool's config. */
   value: string | null;
-  /** Set by 9AIHub (restored on disconnect). */
+  /** Set by 9Hub (restored on disconnect). */
   managed: boolean;
 }
 
@@ -316,7 +316,7 @@ export interface ClientDetails extends ClientInfo {
   /** URL the tool is pointed at. */
   endpoint: string;
   slots: ModelSlot[];
-  /** Overrides 9AIHub currently applies (slot key → model). */
+  /** Overrides 9Hub currently applies (slot key → model). */
   model_overrides: Record<string, string>;
 }
 
@@ -849,7 +849,7 @@ export interface ComboTest {
 /** `GET /api/catalog`: the free, signed model & price catalog (ADR-013). */
 export interface CatalogStatus {
   auto_update: boolean;
-  /** `NINEAIHUB_CATALOG_AUTO_UPDATE` pins `auto_update`. */
+  /** `NINEHUB_CATALOG_AUTO_UPDATE` pins `auto_update`. */
   auto_update_locked: boolean;
   /** A signing public key is configured: remote updates are possible. */
   key_configured: boolean;

@@ -51,7 +51,7 @@ export function useCatalog() {
       const item: PickerModel = {
         id: `hub/${pid}`,
         provider: "hub",
-        providerName: "9AIHub",
+        providerName: "9Hub",
         label: titleCase(pid),
         sub: desc || "Routing profile",
         context: 0,

@@ -1,5 +1,5 @@
 //! Format-preserving config documents (JSON, TOML) and the generic
-//! apply/revert engine that records exactly what 9AIHub changed.
+//! apply/revert engine that records exactly what 9Hub changed.
 
 use crate::fsutil;
 use crate::ojson::J;
@@ -15,7 +15,7 @@ pub fn kp(parts: &[&str]) -> KeyPath {
     parts.iter().map(|s| s.to_string()).collect()
 }
 
-/// A value 9AIHub wants at `path`.
+/// A value 9Hub wants at `path`.
 #[derive(Debug, Clone)]
 pub struct Setting {
     pub path: KeyPath,
@@ -34,17 +34,17 @@ pub struct Snapshot {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Prev {
     pub path: KeyPath,
-    /// `None`: the key did not exist before 9AIHub set it.
+    /// `None`: the key did not exist before 9Hub set it.
     pub previous: Option<Snapshot>,
 }
 
-/// Sidecar `<file>.9aihub.json`: what to undo on disconnect.
+/// Sidecar `<file>.9hub.json`: what to undo on disconnect.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct State {
     pub version: u32,
     pub client: String,
     pub entries: Vec<Prev>,
-    /// Containers (objects/tables) 9AIHub created; removed on disconnect if
+    /// Containers (objects/tables) 9Hub created; removed on disconnect if
     /// they end up empty.
     pub created: Vec<KeyPath>,
 }
@@ -263,7 +263,7 @@ impl ConfigDoc for JsonDoc {
     }
     fn restore(&mut self, path: &[String], snap: &Snapshot) -> Result<()> {
         let v: J = serde_json::from_str(&snap.text).map_err(|e| ConnectError::Parse {
-            path: "<9aihub state>".into(),
+            path: "<9hub state>".into(),
             message: e.to_string(),
         })?;
         self.put(path, v)
@@ -443,7 +443,7 @@ impl ConfigDoc for TomlDoc {
         let parsed = format!("v = {}", snap.text)
             .parse::<DocumentMut>()
             .map_err(|e| ConnectError::Parse {
-                path: "<9aihub state>".into(),
+                path: "<9hub state>".into(),
                 message: e.to_string(),
             })?;
         let item = parsed.get("v").cloned().unwrap_or(Item::None);

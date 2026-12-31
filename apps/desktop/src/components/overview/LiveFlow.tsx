@@ -1,4 +1,4 @@
-// Live topology: tools (left) → 9AIHub (centre) → providers (right).
+// Live topology: tools (left) → 9Hub (centre) → providers (right).
 // Edge thickness follows traffic in the window; every `flow` event sends a
 // comet along client → hub → provider (violet ok, amber fallback, red error).
 // Pure SVG + DOM, animated with requestAnimationFrame outside React renders.
@@ -377,7 +377,7 @@ export function LiveFlow({ className }: { className?: string }) {
         <Logo large className="size-full rounded-[18px] shadow-[0_8px_28px_-8px_rgb(109_85_240/0.75)]" />
       </div>
       <div className="pointer-events-none absolute text-center" style={{ left: hx - 80, top: hy + HUB + 8, width: 160 }}>
-        <p className="text-[12px] font-semibold tracking-[-0.01em] text-fg">9AIHub</p>
+        <p className="text-[12px] font-semibold tracking-[-0.01em] text-fg">9Hub</p>
         <p className="text-[11px] text-faint tabular">
           {fmtCompact(graph.total)} req · {perMin}/min
         </p>

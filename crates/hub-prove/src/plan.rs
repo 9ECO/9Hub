@@ -51,7 +51,7 @@ pub fn resolve_models(registry: &Registry, names: &[String]) -> Result<Vec<Pinne
         }
         let Some(m) = p.model(model) else {
             return Err(format!(
-                "'{name}' is not in the catalog (see `9aihub providers`)"
+                "'{name}' is not in the catalog (see `9hub providers`)"
             ));
         };
         let id = format!("{}/{}", p.id, m.id);
@@ -208,13 +208,13 @@ pub fn gate(g: GateInput) -> Vec<String> {
     }
     if g.tasks_available < crate::MIN_TASKS {
         p.push(format!(
-            "only {} usable task(s); Prove needs at least {} (run `9aihub prove scan`)",
+            "only {} usable task(s); Prove needs at least {} (run `9hub prove scan`)",
             g.tasks_available,
             crate::MIN_TASKS
         ));
     }
     if !g.hub_up {
-        p.push("the hub is not running (start `9aihub serve`)".into());
+        p.push("the hub is not running (start `9hub serve`)".into());
     }
     p
 }

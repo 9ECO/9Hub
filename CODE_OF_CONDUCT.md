@@ -1,6 +1,6 @@
 # Code of Conduct
 
-9AIHub adopts the **[Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)**.
+9Hub adopts the **[Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)**.
 The full text at that link is our Code of Conduct. This page summarizes it.
 
 ## Our pledge
@@ -30,7 +30,7 @@ represent the project in public.
 
 Report unacceptable behavior to the maintainers **privately**: use GitHub's
 **Report content** option on the issue or comment, or open a private security advisory
-(<https://github.com/modoro-digital/9AiHub/security/advisories/new>) marked "Code of Conduct" if you
+(<https://github.com/9eco/9hub/security/advisories/new>) marked "Code of Conduct" if you
 need a private channel. All reports will be reviewed promptly and fairly, and the reporter's privacy
 will be respected.
 

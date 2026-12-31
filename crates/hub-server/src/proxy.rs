@@ -147,7 +147,7 @@ pub async fn v1_not_found(uri: axum::http::Uri) -> Response {
         fmt,
         404,
         &format!(
-            "9AIHub does not implement {} (supported: /v1/messages, /v1/chat/completions, \
+            "9Hub does not implement {} (supported: /v1/messages, /v1/chat/completions, \
              /v1/responses, /v1/models)",
             uri.path()
         ),
@@ -165,7 +165,7 @@ fn body_rejection_message(rej: &BytesRejection) -> (u16, String) {
         (
             413,
             format!(
-                "request body too large: 9AIHub accepts at most {} MiB per request \
+                "request body too large: 9Hub accepts at most {} MiB per request \
                  (remove large images or attachments, or start a new conversation)",
                 crate::BODY_LIMIT >> 20
             ),
@@ -273,7 +273,7 @@ impl Ctx {
         }
     }
 
-    /// Note on responses whose request had tools 9AIHub cannot provide.
+    /// Note on responses whose request had tools 9Hub cannot provide.
     fn warning(&self) -> Option<String> {
         let rc = self.responses.as_ref()?;
         (!rc.dropped_tools.is_empty()).then(|| {
@@ -468,13 +468,13 @@ fn route_headers(resp: &mut Response, a: &Attempt, n: usize) {
 fn route_headers_with(resp: &mut Response, a: &Attempt, n: usize, warning: Option<&str>) {
     let h = resp.headers_mut();
     if let Some(v) = warning.and_then(|w| HeaderValue::from_str(w).ok()) {
-        h.insert("x-9aihub-warning", v);
+        h.insert("x-9hub-warning", v);
     }
     if let Ok(v) = HeaderValue::from_str(&format!("{}/{}", a.provider, a.model)) {
-        h.insert("x-9aihub-route", v);
+        h.insert("x-9hub-route", v);
     }
     if let Ok(v) = HeaderValue::from_str(&n.to_string()) {
-        h.insert("x-9aihub-attempts", v);
+        h.insert("x-9hub-attempts", v);
     }
 }
 
@@ -646,7 +646,7 @@ pub(crate) async fn handle(
         }
     } else if opt_out && shield_cfg.mode != ShieldMode::Off {
         ctx.notes
-            .push("shield: skipped (client sent x-9aihub-shield: off)".into());
+            .push("shield: skipped (client sent x-9hub-shield: off)".into());
     }
 
     // Session key (ADR-014): stickiness and the Runaway Guard (ADR-015).
@@ -768,7 +768,7 @@ pub(crate) async fn handle(
                 };
                 let msg = match &e {
                     RouteError::NoAccounts(_) => format!(
-                        "{e}. Add a provider API key in the 9AIHub app or with `9aihub add-key <provider>`"
+                        "{e}. Add a provider API key in the 9Hub app or with `9hub add-key <provider>`"
                     ),
                     _ => e.to_string(),
                 };
@@ -1761,7 +1761,7 @@ pub async fn list_models(
                 "id": format!("{}{}", hub_router::PROFILE_PREFIX, p.id),
                 "object": "model",
                 "created": 0,
-                "owned_by": "9aihub",
+                "owned_by": "9hub",
             })
         })
         .collect();
@@ -1771,7 +1771,7 @@ pub async fn list_models(
             "id": c.name,
             "object": "model",
             "created": 0,
-            "owned_by": "9aihub-combo",
+            "owned_by": "9hub-combo",
         }));
     }
     let accounts = st.accounts();

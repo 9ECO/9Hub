@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/logo-b-lockup-dark-bg.png">
-  <img alt="9AIHub" src="../../docs/images/brand/logo-b-lockup-light-bg.png" width="360">
+  <img alt="9Hub" src="../../docs/images/brand/logo-b-lockup-light-bg.png" width="360">
 </picture>
 
 **Router AI yang benar-benar bisa Anda jalankan di kantor.**
@@ -12,29 +12,31 @@
 Satu binary native ~15 MB, aman memori, sekitar 26 MB RAM saat idle. Tanpa Node, tanpa Docker.<br>
 Fallback cerdas, banyak key per penyedia, routing yang bisa dijelaskan, dan lebih sedikit token terbuang untuk output tool yang berisik.
 
-[![CI](https://github.com/modoro-digital/9AiHub/actions/workflows/ci.yml/badge.svg)](https://github.com/modoro-digital/9AiHub/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/modoro-digital/9AiHub?include_prereleases&sort=semver)](https://github.com/modoro-digital/9AiHub/releases)
-[![Downloads](https://img.shields.io/github/downloads/modoro-digital/9AiHub/total)](https://github.com/modoro-digital/9AiHub/releases)
+[![CI](https://github.com/9eco/9hub/actions/workflows/ci.yml/badge.svg)](https://github.com/9eco/9hub/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/9eco/9hub?include_prereleases&sort=semver)](https://github.com/9eco/9hub/releases)
+[![Downloads](https://img.shields.io/github/downloads/9eco/9hub/total)](https://github.com/9eco/9hub/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Platforms](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)](https://github.com/modoro-digital/9AiHub/releases)
-[![GitHub stars](https://img.shields.io/github/stars/modoro-digital/9AiHub?style=social)](https://github.com/modoro-digital/9AiHub/stargazers)
+[![Platforms](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)](https://github.com/9eco/9hub/releases)
+[![GitHub stars](https://img.shields.io/github/stars/9eco/9hub?style=social)](https://github.com/9eco/9hub/stargazers)
 
 [Mulai cepat](#quick-start) · [Fitur](#features) · [Tim / VPS](#run-it-for-your-team-vps--docker) · [Tool yang didukung](#supported-tools) · [Penyedia](#providers) · [FAQ](#faq) · [Changelog](../../CHANGELOG.md)
 
 [🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · 🇮🇩 **Bahasa Indonesia**
 
-![Aplikasi desktop 9AIHub: ringkasan](../../docs/images/overview.png)
+![Aplikasi desktop 9Hub: ringkasan](../../docs/images/overview.png)
 
 </div>
 
 > [!NOTE]
 > Terjemahan ini mungkin tertinggal dari README berbahasa Inggris, yang menjadi sumber acuan utama. Perbaikan melalui pull request sangat kami sambut.
 
-> **Status: v0.3.** Router, CLI, aplikasi desktop, dan mode server berjalan dari ujung ke ujung dengan API key dari
+> 9Hub bernama **9AIHub** hingga v0.3. Pengaturan, kunci, dan riwayat Anda tetap terpakai: lihat [cara upgrade](../getting-started.md#upgrading-from-9aihub).
+>
+> **Status: v0.4.** Router, CLI, aplikasi desktop, dan mode server berjalan dari ujung ke ujung dengan API key dari
 > 118 penyedia (plus server lokal) dan 13 tool coding. Ini masih perangkat lunak tahap awal: wajar jika ada bagian
 > yang belum mulus dan konfigurasi bisa berubah sebelum 1.0.
-> Laporan bug dan ide silakan kirim ke [Issues](https://github.com/modoro-digital/9AiHub/issues).
+> Laporan bug dan ide silakan kirim ke [Issues](https://github.com/9eco/9hub/issues).
 
 **Baru di v0.3.0:** [118 penyedia dan `hub/free`](#code-for-free) ·
 [akun, hub key, dan domain sendiri](#remote-access-accounts-and-hub-keys) ·
@@ -46,17 +48,17 @@ Fallback cerdas, banyak key per penyedia, routing yang bisa dijelaskan, dan lebi
 
 ---
 
-<a id="why-9aihub"></a>
+<a id="why-9hub"></a>
 
-## Mengapa 9AIHub
+## Mengapa 9Hub
 
 Anda memakai Claude Code di satu terminal, OpenCode di terminal lain, dan Cline di editor. Masing-masing minta key sendiri,
 base URL sendiri, file konfigurasi sendiri. Begitu satu key kena rate limit, agent Anda macet.
 Kalau ingin tahu total biayanya, Anda harus membuka lima dashboard.
 
-| Masalahnya | Yang dilakukan 9AIHub |
+| Masalahnya | Yang dilakukan 9Hub |
 |---|---|
-| Setiap tool perlu disetel terpisah | `9aihub connect claude-code` menuliskan konfigurasinya untuk Anda, lengkap dengan cadangan. `9aihub disconnect` mengembalikannya. |
+| Setiap tool perlu disetel terpisah | `9hub connect claude-code` menuliskan konfigurasinya untuk Anda, lengkap dengan cadangan. `9hub disconnect` mengembalikannya. |
 | Satu 429 dan agent berhenti | **Profil** melakukan fallback lintas tier dan penyedia sebelum byte pertama sampai ke tool Anda. |
 | "Kenapa pakai model *itu*?" | Setiap request mencatat **alasan** request itu di-routing ke sana: kandidat mana yang dilewati dan kenapa. |
 | Beberapa key untuk satu penyedia | Round-robin **multi-akun** dengan cooldown per key. Key yang kena rate limit beristirahat; yang lain tetap bekerja. |
@@ -72,7 +74,7 @@ penyiapan dengan satu perintah, routing yang bisa dijelaskan, dan biaya yang ter
 ## Cara kerjanya
 
 ```
-  Claude Code ─┐                    ┌───────────────── 9aihub (127.0.0.1:31391) ─────────────────┐
+  Claude Code ─┐                    ┌───────────────── 9hub (127.0.0.1:31391) ─────────────────┐
   OpenCode    ─┤  OpenAI Chat or    │                                                             │
   Cline       ─┼─ Anthropic ───────▶│  decode ─▶ Squeeze ─▶ Router ─▶ translate ─▶ upstream call   │
   Qwen Code   ─┤  Messages          │   (IR)    (tool output)  │       (wire format)              │
@@ -87,7 +89,7 @@ penyiapan dengan satu perintah, routing yang bisa dijelaskan, dan biaya yang ter
 ```
 
 1. Tool Anda mengirim request OpenAI Chat Completions, OpenAI Responses, atau Anthropic Messages biasa.
-2. 9AIHub men-decode-nya ke satu format internal, menjalankan Squeeze pada hasil tool, lalu memilih daftar kandidat
+2. 9Hub men-decode-nya ke satu format internal, menjalankan Squeeze pada hasil tool, lalu memilih daftar kandidat
    berurutan dari profil Anda.
 3. Request diterjemahkan ke wire format penyedia (OpenAI, Anthropic, atau Gemini), jawabannya di-stream balik dalam
    format *tool Anda*, dan metadatanya dicatat ke buku besar SQLite lokal.
@@ -100,19 +102,19 @@ penyiapan dengan satu perintah, routing yang bisa dijelaskan, dan biaya yang ter
 
 ```bash
 # From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
+cargo install --locked --git https://github.com/9eco/9hub ninehub
 ```
 
 - **Binary siap pakai** untuk Linux (x86_64, aarch64), macOS (Intel, Apple Silicon), dan Windows (x86_64)
-  dilampirkan di setiap [GitHub Release](https://github.com/modoro-digital/9AiHub/releases), beserta checksum SHA-256.
+  dilampirkan di setiap [GitHub Release](https://github.com/9eco/9hub/releases), beserta checksum SHA-256.
 - Installer **aplikasi desktop** (`.dmg`, `.msi`/`.exe`, `.AppImage`/`.deb`) ada di halaman rilis yang sama.
   Untuk saat ini belum ditandatangani.
 - **Homebrew** (macOS dan Linux, CLI dengan dasbor bawaan):
-  `brew install modoro-digital/tap/9aihub`, lalu `9aihub serve` atau `brew services start nineaihub`.
+  `brew install 9eco/tap/9hub`, lalu `9hub serve` atau `brew services start ninehub`.
   Jika brew bilang tap tidak ada, berarti tap belum dipublikasikan: sementara itu pakai binary siap pakai.
   Aplikasi desktop belum punya cask karena belum ditandatangani dan dinotarisasi
   ([detail](../../docs/getting-started.md#homebrew)).
-- **Docker** (mode server, untuk hub bersama tim): `docker pull ghcr.io/modoro-digital/9aihub:0.3.0`, atau file
+- **Docker** (mode server, untuk hub bersama tim): `docker pull ghcr.io/9eco/9hub:0.4.0`, atau file
   compose dengan HTTPS otomatis di [Jalankan untuk tim Anda](#run-it-for-your-team-vps--docker).
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -122,12 +124,12 @@ cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
 Build desktop belum memiliki code signing, jadi OS Anda akan memberi peringatan saat pertama kali dibuka.
 Jika ingin memastikan file itu memang dari kami, cocokkan dulu checksum SHA-256 dari halaman rilis.
 
-- **macOS:** buka `.dmg`, seret 9AIHub ke Applications, lalu buka sekali; macOS akan memblokirnya.
+- **macOS:** buka `.dmg`, seret 9Hub ke Applications, lalu buka sekali; macOS akan memblokirnya.
   Buka **System Settings → Privacy & Security**, gulir ke bawah, klik **Open Anyway**, lalu konfirmasi.
   (Sejak macOS 15 Sequoia, klik kanan → Open tidak lagi berlaku untuk aplikasi yang belum ditandatangani.)
-  Jika macOS bilang aplikasi "rusak" (damaged), jalankan `xattr -dr com.apple.quarantine /Applications/9AIHub.app` sekali.
+  Jika macOS bilang aplikasi "rusak" (damaged), jalankan `xattr -dr com.apple.quarantine /Applications/9Hub.app` sekali.
 - **Windows:** SmartScreen menampilkan "Windows protected your PC". Klik **More info**, lalu **Run anyway**.
-- **Linux:** `chmod +x 9AIHub_*.AppImage` lalu jalankan, atau instal `.deb`.
+- **Linux:** `chmod +x 9Hub_*.AppImage` lalu jalankan, atau instal `.deb`.
 
 Tidak mau menjalankan aplikasi yang belum ditandatangani? Pakai CLI (`cargo install` di atas) dan buka dashboard
 di browser pada `http://127.0.0.1:31391/`.
@@ -135,12 +137,12 @@ di browser pada `http://127.0.0.1:31391/`.
 ### 2. Jalankan, tambahkan key, hubungkan tool Anda
 
 ```bash
-9aihub                                          # start the router on http://127.0.0.1:31391
-echo "$ANTHROPIC_API_KEY" | 9aihub add-key anthropic   # key is read from stdin, stored in your OS keychain
-9aihub connect claude-code                      # point Claude Code at 9AIHub (backup + reversible)
+9hub                                          # start the router on http://127.0.0.1:31391
+echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
+9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
 
-Restart `claude`, jalankan `/status`, dan Anda seharusnya melihat base URL 9AIHub. Selesai.
+Restart `claude`, jalankan `/status`, dan Anda seharusnya melihat base URL 9Hub. Selesai.
 Tambahkan key lain (`openai`, `gemini`, `openrouter`, `deepseek`) dan profil default `hub/balanced`
 akan mulai memakainya sebagai fallback.
 
@@ -152,19 +154,19 @@ Panduan lengkap: [docs/getting-started.md](../../docs/getting-started.md).
 
 | Perintah | Fungsinya |
 |---|---|
-| `9aihub` / `9aihub serve [--host H] [--port P]` | Menjalankan router (perintah default) |
-| `9aihub connect <client>` | Mengonfigurasi client agar memakai 9AIHub (client otomatis), atau mencetak langkah manual yang persis |
-| `9aihub disconnect <client>` | Hanya menghapus yang ditulis 9AIHub dan memulihkan nilai yang tertimpa |
-| `9aihub clients` | Menampilkan client yang didukung: terdeteksi, terhubung, otomatis atau manual |
-| `9aihub status` | Menunjukkan apakah router berjalan, alamatnya, dan angka hari ini |
-| `9aihub key [--show]` | Mencetak client key lokal `sk-hub-…` Anda (disamarkan kecuali dengan `--show`) |
-| `9aihub key create\|list\|revoke` | Key terbitan hub (`sk-hub-u-…`) dengan batas token, biaya, laju, dan model |
-| `9aihub user add\|list\|disable\|enable\|delete\|reset-password` | Akun untuk dasbor web (owner + akun biasa) |
-| `9aihub public setup\|status\|stop` | Akses publik di domain Anda sendiri lewat Cloudflare Tunnel (default mati) |
-| `9aihub add-key <provider> [--label L] [--base-url URL]` | Menambah akun penyedia; key dibaca dari stdin (atau ditanyakan) |
-| `9aihub providers` | Menampilkan penyedia dan akun yang sudah Anda konfigurasi |
-| `9aihub prove scan\|tasks\|run\|report` | Prove: memutar ulang commit Anda sendiri di beberapa model, dinilai oleh test Anda (`scan` dan `run --dry-run` gratis) |
-| `9aihub doctor [--network]` | Memeriksa konfigurasi, port, database, secret, dan penyiapan client; `--network` juga mengirim request uji kecil per akun |
+| `9hub` / `9hub serve [--host H] [--port P]` | Menjalankan router (perintah default) |
+| `9hub connect <client>` | Mengonfigurasi client agar memakai 9Hub (client otomatis), atau mencetak langkah manual yang persis |
+| `9hub disconnect <client>` | Hanya menghapus yang ditulis 9Hub dan memulihkan nilai yang tertimpa |
+| `9hub clients` | Menampilkan client yang didukung: terdeteksi, terhubung, otomatis atau manual |
+| `9hub status` | Menunjukkan apakah router berjalan, alamatnya, dan angka hari ini |
+| `9hub key [--show]` | Mencetak client key lokal `sk-hub-…` Anda (disamarkan kecuali dengan `--show`) |
+| `9hub key create\|list\|revoke` | Key terbitan hub (`sk-hub-u-…`) dengan batas token, biaya, laju, dan model |
+| `9hub user add\|list\|disable\|enable\|delete\|reset-password` | Akun untuk dasbor web (owner + akun biasa) |
+| `9hub public setup\|status\|stop` | Akses publik di domain Anda sendiri lewat Cloudflare Tunnel (default mati) |
+| `9hub add-key <provider> [--label L] [--base-url URL]` | Menambah akun penyedia; key dibaca dari stdin (atau ditanyakan) |
+| `9hub providers` | Menampilkan penyedia dan akun yang sudah Anda konfigurasi |
+| `9hub prove scan\|tasks\|run\|report` | Prove: memutar ulang commit Anda sendiri di beberapa model, dinilai oleh test Anda (`scan` dan `run --dry-run` gratis) |
+| `9hub doctor [--network]` | Memeriksa konfigurasi, port, database, secret, dan penyiapan client; `--network` juga mengirim request uji kecil per akun |
 
 <a id="features"></a>
 
@@ -172,7 +174,7 @@ Panduan lengkap: [docs/getting-started.md](../../docs/getting-started.md).
 
 ### Profil: pilih strategi, bukan model
 
-Kirim nama model `hub/<profile>` dan 9AIHub akan menelusuri tier profil itu secara berurutan. Di dalam satu tier,
+Kirim nama model `hub/<profile>` dan 9Hub akan menelusuri tier profil itu secara berurutan. Di dalam satu tier,
 target dicoba berurutan, dan akun setiap penyedia dirotasi secara round-robin. Kirim nama yang spesifik
 (`anthropic/claude-sonnet-5-5`, atau cukup `claude-sonnet-5-5`) untuk melewati profil.
 
@@ -226,9 +228,9 @@ agent coding tanpa kartu kredit. Ambil satu atau beberapa key berikut (semuanya 
 | SambaNova, Requesty | [cloud.sambanova.ai](https://cloud.sambanova.ai), [app.requesty.ai](https://app.requesty.ai) | GPT-OSS 120B / Gemma 4 31B, batas harian kecil |
 
 ```bash
-9aihub add-key nvidia        # paste the key when prompted; repeat for each provider
-9aihub add-key gemini
-9aihub connect claude-code --map opus=hub/free --map sonnet=hub/free --map haiku=hub/free
+9hub add-key nvidia        # paste the key when prompted; repeat for each provider
+9hub add-key gemini
+9hub connect claude-code --map opus=hub/free --map sonnet=hub/free --map haiku=hub/free
 ```
 
 Filter **Providers → Free tier** di aplikasi desktop menampilkan setiap free tier beserta batas dan tautan
@@ -274,9 +276,9 @@ Detail: [docs/profiles-and-routing.md](../../docs/profiles-and-routing.md#sessio
 Agent kadang macet: tool call yang sama dengan argumen yang sama dan hasil yang sama, berulang-ulang, atau satu sesi
 yang menghabiskan token jauh melebihi tugas normal. Hub mengawasi setiap sesi agent (hanya hash, di memori) untuk
 giliran identik yang berulang (default 6), lebih dari 120 request per menit, atau lebih dari 50 juta token / $20 dalam
-satu sesi. Pertama kali ia **memperingatkan** (catatan route, `x-9aihub-guard: warn`, dasbor); jika loop berlanjut, ia
+satu sesi. Pertama kali ia **memperingatkan** (catatan route, `x-9hub-guard: warn`, dasbor); jika loop berlanjut, ia
 **memblokir** sesi selama 10 menit dengan pesan error yang jelas dalam format tool Anda sendiri. Request yang diblokir
-tidak pernah sampai ke penyedia. Lanjutkan dari panel Guard di dasbor atau dengan `9aihub guard resume <id>`; hub key
+tidak pernah sampai ke penyedia. Lanjutkan dari panel Guard di dasbor atau dengan `9hub guard resume <id>`; hub key
 bisa punya batas sesi sendiri. Detail: [docs/runaway-guard.md](../../docs/runaway-guard.md).
 
 <a id="secret-shield-keys-never-leave-your-machine"></a>
@@ -284,7 +286,7 @@ bisa punya batas sesi sendiri. Detail: [docs/runaway-guard.md](../../docs/runawa
 ### Secret Shield: key tidak pernah keluar dari mesin Anda
 
 Sebelum request dikirim ke upstream, hub menyamarkan API key dan token yang ditemukan di prompt dan hasil tool (OpenAI,
-Anthropic, Google, AWS, GitHub, Slack, Stripe, JWT, private key, secret ber-entropi tinggi di `.env`, key 9AIHub, dan
+Anthropic, Google, AWS, GitHub, Slack, Stripe, JWT, private key, secret ber-entropi tinggi di `.env`, key 9Hub, dan
 setiap key penyedia yang tersimpan di hub lewat pencocokan persis) dengan placeholder tetap seperti
 `[REDACTED:openai_key:3f2a]`. Saat model menulis kembali placeholder (misalnya agent yang sedang menulis `.env` Anda),
 hub mengembalikan nilai aslinya dalam perjalanan ke tool Anda, termasuk saat streaming. Pemetaan hanya hidup selama
@@ -296,13 +298,13 @@ Detail: [docs/secret-shield.md](../../docs/secret-shield.md).
 
 ### Prove: model termurah yang sanggup mengerjakan pekerjaan *Anda*
 
-Benchmark hanya sedikit bercerita tentang codebase Anda. `9aihub prove scan` menelusuri riwayat git Anda, memilih
+Benchmark hanya sedikit bercerita tentang codebase Anda. `9hub prove scan` menelusuri riwayat git Anda, memilih
 commit yang mengubah kode dan test sekaligus, lalu memeriksa masing-masing di salinan sekali pakai: test commit itu
 harus gagal di parent dan lulus di commit tersebut (masing-masing dua kali, untuk menyaring test yang tidak stabil).
-Tidak ada biaya dan kode Anda tidak dikirim ke mana pun. `9aihub prove run --models a/x,b/y --dry-run` menampilkan
+Tidak ada biaya dan kode Anda tidak dikirim ke mana pun. `9hub prove run --models a/x,b/y --dry-run` menampilkan
 rencana dan perkiraan biaya dari harga katalog. Run sungguhan mengulang tugas di setiap model lewat hub dengan harness
 bawaan yang sama (perintah model berjalan di sandbox Docker atau bubblewrap tanpa jaringan), menilai setiap percobaan
-dengan test asli commit, dan `9aihub prove report` menampilkan tingkat kelulusan dengan interval 95%, biaya per tugas
+dengan test asli commit, dan `9hub prove report` menampilkan tingkat kelulusan dengan interval 95%, biaya per tugas
 yang terselesaikan, dan waktu median per model.
 
 **Run sungguhan memakan biaya dan mengirim kode Anda ke model yang Anda sebutkan, jadi default-nya mati.** Dibutuhkan
@@ -359,11 +361,11 @@ strategi fallback, round-robin berbobot, atau termurah dulu. Client mana pun bis
 `/v1/models`, dan allowlist model pada hub key juga berlaku untuk target-targetnya.
 
 ```sh
-9aihub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
+9hub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
 ```
 
 Kelola combo di halaman **Combos** (seret untuk mengubah urutan, uji target mana yang menjawab) atau dengan
-`9aihub combo add|list|rm|test`. Detail: [docs/combos.md](../../docs/combos.md).
+`9hub combo add|list|rm|test`. Detail: [docs/combos.md](../../docs/combos.md).
 
 <a id="free-model--price-updates"></a>
 
@@ -375,7 +377,7 @@ dibangun menjadi katalog bertanda tangan; hub memeriksanya sekali sehari, memver
 file yang lebih lama atau terlalu besar, dan menyimpan salinan baik terakhir saat offline. Ia hanya memperbarui data:
 tidak pernah mengubah endpoint atau autentikasi penyedia yang sudah Anda pakai, dan file penyedia milik Anda selalu
 menang. Request-nya anonim (tanpa id, tanpa telemetri). Matikan dengan `[catalog] auto_update = false`, atau lihat
-versi dan klik **Check now** di **Settings → Model catalog** serta di `9aihub catalog status|update`. Pemeriksaan hanya
+versi dan klik **Check now** di **Settings → Model catalog** serta di `9hub catalog status|update`. Pemeriksaan hanya
 berjalan di build yang membawa public key katalog; sampai maintainer menerbitkannya
 ([setup maintainer](../../docs/catalog.md#maintainer-setup-one-time)), hub tidak mengirim request apa pun dan memakai
 data bawaan binary. Detail: [docs/catalog.md](../../docs/catalog.md).
@@ -397,11 +399,11 @@ Detail: [docs/desktop.md](../../docs/desktop.md).
 
 ### Dashboard web dan berbagi hanya-baca
 
-`9aihub serve` juga menyajikan dashboard di `http://127.0.0.1:31391/`. `9aihub share` mencetak
+`9hub serve` juga menyajikan dashboard di `http://127.0.0.1:31391/`. `9hub share` mencetak
 **tautan hanya-baca** untuk ponsel atau komputer lain: alur langsung, pemakaian, dan kesehatan penyedia, tetapi tanpa
 key, prompt, atau pengaturan. Tambahkan `--tunnel cloudflare` atau `--tunnel tailscale` untuk mengaksesnya dari
 jaringan lain (memakai tool yang sudah Anda instal; tidak ada yang dibundel). Cabut kapan saja dengan
-`9aihub share --revoke`. Detail: [docs/remote-dashboard.md](../../docs/remote-dashboard.md).
+`9hub share --revoke`. Detail: [docs/remote-dashboard.md](../../docs/remote-dashboard.md).
 
 <a id="remote-access-accounts-and-hub-keys"></a>
 
@@ -434,20 +436,20 @@ volume data. Di server, `hub/free` melewati key trial NVIDIA NIM dan Cohere, kar
 evaluasi oleh pemilik key sendiri, bukan hub bersama perusahaan (admin bisa menyalakannya lagi).
 
 ```sh
-git clone https://github.com/modoro-digital/9AiHub.git && cd 9AiHub/deploy
+git clone https://github.com/9eco/9hub.git && cd 9hub/deploy
 cp .env.example .env                                  # HUB_DOMAIN=hub.example.com
-mkdir -p secrets && openssl rand -hex 32 > secrets/9aihub_secrets_key
-sudo chown 10001:10001 secrets/9aihub_secrets_key && sudo chmod 400 secrets/9aihub_secrets_key
-docker compose up -d                                  # 9AIHub + Caddy (automatic HTTPS)
-docker compose exec 9aihub 9aihub user add admin --owner
+mkdir -p secrets && openssl rand -hex 32 > secrets/9hub_secrets_key
+sudo chown 10001:10001 secrets/9hub_secrets_key && sudo chmod 400 secrets/9hub_secrets_key
+docker compose up -d                                  # 9Hub + Caddy (automatic HTTPS)
+docker compose exec 9hub 9hub user add admin --owner
 ```
 
-File compose menarik `ghcr.io/modoro-digital/9aihub` (linux/amd64 dan linux/arm64; kunci versinya dengan
-`NINEAIHUB_VERSION=0.3.0` di `deploy/.env`). Image didorong oleh workflow rilis, jadi muncul sedikit setelah file
+File compose menarik `ghcr.io/9eco/9hub` (linux/amd64 dan linux/arm64; kunci versinya dengan
+`NINEHUB_VERSION=0.4.0` di `deploy/.env`). Image didorong oleh workflow rilis, jadi muncul sedikit setelah file
 rilis. Untuk membangunnya dari checkout ini, hapus komentar baris `build:` di `deploy/docker-compose.yml`.
 
-Lalu login di `https://hub.example.com`. Tanpa Docker: `9aihub serve --server --public-url https://hub.example.com`
-di belakang reverse proxy TLS apa pun, dengan unit systemd di [`deploy/9aihub.service`](../../deploy/9aihub.service).
+Lalu login di `https://hub.example.com`. Tanpa Docker: `9hub serve --server --public-url https://hub.example.com`
+di belakang reverse proxy TLS apa pun, dengan unit systemd di [`deploy/9hub.service`](../../deploy/9hub.service).
 Backup, upgrade, rotasi key, dan firewall: [docs/server-mode.md](../../docs/server-mode.md).
 
 <a id="supported-tools"></a>
@@ -456,19 +458,19 @@ Backup, upgrade, rotasi key, dan firewall: [docs/server-mode.md](../../docs/serv
 
 | Client | Penyiapan | Caranya |
 |---|---|---|
-| **Claude Code** | Otomatis + pemetaan model | Menyetel `ANTHROPIC_BASE_URL` dan `ANTHROPIC_AUTH_TOKEN` di `~/.claude/settings.json`. Opsional memetakan tier Opus / Sonnet / Haiku, subagent, dan model awal ke target 9AIHub mana pun (`9aihub connect claude-code --map opus=hub/best --map haiku=hub/cheap`). |
-| **OpenCode** | Otomatis + pemetaan model | Menambahkan provider `9aihub` (`@ai-sdk/openai-compatible`), `model`, dan opsional `small_model` ke `~/.config/opencode/opencode.json`. |
+| **Claude Code** | Otomatis + pemetaan model | Menyetel `ANTHROPIC_BASE_URL` dan `ANTHROPIC_AUTH_TOKEN` di `~/.claude/settings.json`. Opsional memetakan tier Opus / Sonnet / Haiku, subagent, dan model awal ke target 9Hub mana pun (`9hub connect claude-code --map opus=hub/best --map haiku=hub/cheap`). |
+| **OpenCode** | Otomatis + pemetaan model | Menambahkan provider `9hub` (`@ai-sdk/openai-compatible`), `model`, dan opsional `small_model` ke `~/.config/opencode/opencode.json`. |
 | **Qwen Code** | Otomatis + pemetaan model | Menambahkan entri `modelProviders.openai`, memilih tipe autentikasi OpenAI, dan menyetel `model.name` di `~/.qwen/settings.json`. |
-| **Factory Droid** | Otomatis + pemetaan model | Menambahkan hingga tiga entri `9AIHub · <model>` ke `customModels` di `~/.factory/settings.json`. |
-| **DeepSeek Harness** | Otomatis | Mengatur `DEEPSEEK_BASE_URL` dan `DEEPSEEK_API_KEY` di `~/.dsh/.env` (`9aihub connect dsh`). Rute DeepSeek-nya memakai Anthropic Messages; petakan `deepseek-*` dengan `model_map`. |
+| **Factory Droid** | Otomatis + pemetaan model | Menambahkan hingga tiga entri `9Hub · <model>` ke `customModels` di `~/.factory/settings.json`. |
+| **DeepSeek Harness** | Otomatis | Mengatur `DEEPSEEK_BASE_URL` dan `DEEPSEEK_API_KEY` di `~/.dsh/.env` (`9hub connect dsh`). Rute DeepSeek-nya memakai Anthropic Messages; petakan `deepseek-*` dengan `model_map`. |
 | **Cline**, **Roo Code**, **Kilo Code** | Manual | Provider OpenAI Compatible dengan base URL `http://127.0.0.1:31391/v1` dan key `sk-hub-…` Anda. Ekstensi-ekstensi ini menyimpan pengaturan di penyimpanan editor, jadi kami tidak bisa menuliskannya. |
 | **Continue** | Manual | Model `provider: openai` dengan `apiBase` di `~/.continue/config.yaml`. |
 | **Zed** | Manual | `language_models.openai_compatible` di pengaturan Zed; key diisi di Agent Panel. |
 | **Crush**, **Goose**, **Aider** | Manual | Provider completions kustom (`crushrc`), provider OpenAI dengan `OPENAI_HOST` (`goose configure`), atau `openai-api-base` + `openai/<model>` (aider). |
-| **Codex CLI** | Otomatis + pemetaan model | Menambahkan provider `[model_providers.9aihub]` dengan `wire_api = "responses"` serta `model_provider` dan `model` ke `~/.codex/config.toml`. Codex berbicara dengan OpenAI **Responses API** milik 9AIHub (`/v1/responses`), yang me-routing ke penyedia mana pun. |
-| **Cursor** | Tidak didukung | Cursor memanggil endpoint kustom dari server miliknya sendiri, jadi hub di `127.0.0.1` tidak bisa dijangkau Cursor. Membuka 9AIHub ke internet tidak didukung dan tidak disarankan. |
+| **Codex CLI** | Otomatis + pemetaan model | Menambahkan provider `[model_providers.9hub]` dengan `wire_api = "responses"` serta `model_provider` dan `model` ke `~/.codex/config.toml`. Codex berbicara dengan OpenAI **Responses API** milik 9Hub (`/v1/responses`), yang me-routing ke penyedia mana pun. |
+| **Cursor** | Tidak didukung | Cursor memanggil endpoint kustom dari server miliknya sendiri, jadi hub di `127.0.0.1` tidak bisa dijangkau Cursor. Membuka 9Hub ke internet tidak didukung dan tidak disarankan. |
 
-`connect` mencadangkan file asli sekali (`<file>.9aihub.bak`), menulis secara atomik, menolak menyentuh
+`connect` mencadangkan file asli sekali (`<file>.9hub.bak`), menulis secara atomik, menolak menyentuh
 file yang tidak bisa di-parse, dan mencatat persis apa yang diubah agar `disconnect` hanya memulihkan bagian itu.
 Detail dan sumber per client: [docs/clients.md](../../docs/clients.md).
 
@@ -503,16 +505,16 @@ daftar bawaan. Lihat [docs/adding-a-provider.md](../../docs/adding-a-provider.md
 
 `config.toml` dibuat saat pertama kali dijalankan, berisi key lokal baru dan profil bawaan.
 
-| OS | Konfigurasi (`config.toml`, `providers/`) | Data (`9aihub.db`) |
+| OS | Konfigurasi (`config.toml`, `providers/`) | Data (`9hub.db`) |
 |---|---|---|
-| Linux | `~/.config/9aihub/` | `~/.local/share/9aihub/` |
-| macOS | `~/Library/Application Support/9aihub/` | sama |
-| Windows | `%APPDATA%\9aihub\` | sama |
+| Linux | `~/.config/9hub/` | `~/.local/share/9hub/` |
+| macOS | `~/Library/Application Support/9hub/` | sama |
+| Windows | `%APPDATA%\9hub\` | sama |
 
 | Variabel | Efek |
 |---|---|
-| `NINEAIHUB_HOME` | Menaruh semuanya (konfigurasi, penyedia, database, file secret) di satu direktori ini |
-| `NINEAIHUB_SECRETS=file` | Menyimpan API key di `secrets.json` dengan izin `0600`, bukan di keychain OS (server headless, CI) |
+| `NINEHUB_HOME` | Menaruh semuanya (konfigurasi, penyedia, database, file secret) di satu direktori ini |
+| `NINEHUB_SECRETS=file` | Menyimpan API key di `secrets.json` dengan izin `0600`, bukan di keychain OS (server headless, CI) |
 
 ```toml
 host = "127.0.0.1"
@@ -566,14 +568,14 @@ jika Anda masih ingin memakainya. Referensi lengkap: [docs/configuration.md](../
 - **Key terikat ke endpoint-nya.** Mengganti base URL sebuah akun ke host lain mengharuskan
   Anda memasukkan ulang API key-nya.
 - **Key disimpan di keychain OS** (macOS Keychain, Windows Credential Manager, Secret Service di Linux).
-  Jika keychain tidak tersedia, key disimpan ke file `0600` dan 9AIHub memperingatkan Anda. Backend yang dipilih pada
+  Jika keychain tidak tersedia, key disimpan ke file `0600` dan 9Hub memperingatkan Anda. Backend yang dipilih pada
   pemakaian pertama diingat, jadi key tidak "hilang" saat ketersediaan keychain berubah. Key tidak pernah
   masuk ke SQLite atau log.
 - **Log hanya berisi metadata.** Buku besar menyimpan model, token, biaya, latensi, status, dan alasan routing,
   bukan prompt atau jawaban Anda. Teks error dari penyedia dipotong menjadi 300 karakter dan apa pun yang
   tampak seperti key akan disamarkan.
 - **Berbagi hanya-baca harus diaktifkan sendiri.** Viewer token (`sk-hub-view-…`) hanya membaca metadata yang sudah disamarkan
-  di `/view/api/*`, dibatasi rate-nya, dan dicabut dengan `9aihub share --revoke`.
+  di `/view/api/*`, dibatasi rate-nya, dan dicabut dengan `9hub share --revoke`.
 - **Chat tetap di mesin Anda.** Layar Chat di aplikasi desktop menyimpan percakapan hanya di IndexedDB
   lokal aplikasi. Percakapan dikirim ke penyedia yang Anda ajak chat dan tidak pernah ditulis ke log hub
   atau dibagikan lewat tautan viewer. Hapus percakapan dan ia benar-benar hilang.
@@ -586,10 +588,10 @@ jika Anda masih ingin memakainya. Referensi lengkap: [docs/configuration.md](../
 - **Akses publik harus dinyalakan sendiri dan tidak pernah anonim.** Di nama host publik, dasbor butuh akun (cookie
   `Secure; HttpOnly; SameSite=Strict`, token CSRF, rate limit dan penguncian login) dan `/v1/*` butuh hub key. Admin
   token ditolak di sana.
-- **Tanpa telemetri.** 9AIHub hanya berbicara dengan penyedia yang Anda konfigurasi: tanpa analytics, tanpa laporan
+- **Tanpa telemetri.** 9Hub hanya berbicara dengan penyedia yang Anda konfigurasi: tanpa analytics, tanpa laporan
   crash. Satu-satunya pengecualian adalah pengecekan [katalog model](../../docs/catalog.md) yang bisa dimatikan: sekali
   sehari, `GET` anonim ke file publik bertanda tangan di GitHub (tanpa identitas, hanya
-  `User-Agent: 9aihub/<version>`). Matikan dengan `[catalog] auto_update = false`.
+  `User-Agent: 9hub/<version>`). Matikan dengan `[catalog] auto_update = false`.
 
 Menemukan celah keamanan? Lihat [SECURITY.md](../../SECURITY.md).
 
@@ -597,8 +599,8 @@ Menemukan celah keamanan? Lihat [SECURITY.md](../../SECURITY.md).
 
 ## Langganan & Ketentuan Layanan
 
-9AIHub **tidak pernah membaca, menyimpan, atau mem-proxy token OAuth langganan** (Claude Pro/Max, ChatGPT Plus,
-dan sejenisnya). 9AIHub bekerja dengan **API key resmi** dari setiap penyedia.
+9Hub **tidak pernah membaca, menyimpan, atau mem-proxy token OAuth langganan** (Claude Pro/Max, ChatGPT Plus,
+dan sejenisnya). 9Hub bekerja dengan **API key resmi** dari setiap penyedia.
 
 Langganan konsumen dilisensikan untuk aplikasi milik vendor itu sendiri. Anthropic, misalnya, tidak mengizinkan
 tool pihak ketiga me-routing request lewat kredensial paket Free, Pro, atau Max, atau menjadi perantara
@@ -611,14 +613,14 @@ Melewatkan token langganan Anda lewat proxy akan membahayakan akun Anda, jadi ka
 ### CLI Bridge (eksperimental, opt-in)
 
 *CLI Bridge* menjalankan **CLI resmi yang Anda pasang sendiri, tanpa modifikasi** (Claude Code `claude -p`,
-`codex exec`, Gemini CLI), yang login lewat alur milik vendor sendiri. 9AIHub hanya menjalankan CLI sebagai
+`codex exec`, Gemini CLI), yang login lewat alur milik vendor sendiri. 9Hub hanya menjalankan CLI sebagai
 subproses, di folder sementara yang kosong, dengan tool bawaan CLI dimatikan atau dibatasi. Ia tidak pernah membaca
 file kredensial CLI.
 
 ```sh
 claude login                      # the vendor's own sign-in, once
-9aihub bridge test claude-cli
-9aihub bridge enable claude-cli   # then use hub/subscription or claude-cli/default
+9hub bridge test claude-cli
+9hub bridge enable claude-cli   # then use hub/subscription or claude-cli/default
 ```
 
 Keterbatasannya, terus terang: hanya teks (request dengan tool client melewati bridge secara default), beberapa detik
@@ -641,15 +643,15 @@ Di luar cakupan: penyedia "gratis" hasil scraping web, intersepsi MITM, memakai 
 
 ## Pertanyaan umum
 
-### Apakah 9AIHub gratis dan open source?
+### Apakah 9Hub gratis dan open source?
 
-Ya. Kodenya berlisensi MIT dan ada di GitHub. 9AIHub sendiri tidak berbayar: Anda membayar penyedia
+Ya. Kodenya berlisensi MIT dan ada di GitHub. 9Hub sendiri tidak berbayar: Anda membayar penyedia
 langsung sesuai pemakaian dengan API key Anda sendiri, atau memakai paket gratis (Cohere, NVIDIA NIM) dan model
 lokal lewat Ollama.
 
 ### Apakah prompt saya dikirim ke tempat lain selain penyedia yang saya pilih?
 
-Tidak. Tidak ada server 9AIHub di tengah. Router berjalan di mesin Anda, bind ke `127.0.0.1`, dan mengirim setiap
+Tidak. Tidak ada server 9Hub di tengah. Router berjalan di mesin Anda, bind ke `127.0.0.1`, dan mengirim setiap
 request langsung ke penyedia yang dipilih profil Anda. Tidak ada telemetri, dan ledger hanya menyimpan metadata, tidak
 pernah prompt atau jawaban. Prompt yang dikirim ke penyedia cloud tentu keluar dari mesin Anda, karena penyedia itu
 perlu membacanya, tetapi API key dan token di dalamnya sudah disamarkan lebih dulu oleh
@@ -660,13 +662,13 @@ Lihat [Privasi & keamanan](#privacy--security).
 
 Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, dan DeepSeek Harness terhubung otomatis. Cline, Roo
 Code, Kilo Code, Continue, Zed, Crush, Goose, dan Aider butuh beberapa langkah manual yang dicetakkan
-9AIHub untuk Anda. Tool lain apa pun yang berbicara OpenAI Chat Completions, OpenAI Responses API, atau Anthropic
+9Hub untuk Anda. Tool lain apa pun yang berbicara OpenAI Chat Completions, OpenAI Responses API, atau Anthropic
 Messages juga bisa. Cursor tidak, karena ia memanggil endpoint kustom dari servernya sendiri.
 Lihat [Tool yang didukung](#supported-tools).
 
 ### Bisakah saya memakai langganan Claude atau ChatGPT saya?
 
-Tidak lewat token langganannya. 9AIHub bekerja dengan API key resmi dan tidak pernah membaca, menyimpan, atau mem-proxy
+Tidak lewat token langganannya. 9Hub bekerja dengan API key resmi dan tidak pernah membaca, menyimpan, atau mem-proxy
 token OAuth langganan. [CLI Bridge](#cli-bridge-experimental-opt-in) yang eksperimental dan opt-in justru menjalankan
 CLI resmi yang Anda pasang sendiri. Selain itu, pakai API key, free tier, atau model lokal. Lihat
 [Langganan & Ketentuan Layanan](#subscriptions--terms-of-service).

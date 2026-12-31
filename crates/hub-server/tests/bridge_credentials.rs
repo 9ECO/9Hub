@@ -1,7 +1,7 @@
 //! ADR-009 security contract: the CLI Bridge never opens vendor credential files.
 //!
 //! Runs the whole hub under a fake `HOME` holding decoy credential files with a canary
-//! string, with fake CLIs found through `NINEAIHUB_BRIDGE_PATH` (first on PATH). Asserts
+//! string, with fake CLIs found through `NINEHUB_BRIDGE_PATH` (first on PATH). Asserts
 //! that the decoys' access times are unchanged (when the filesystem records atime) and
 //! that the canary never shows up in what the hub sends to the CLI, in responses, in
 //! the request log or in the database.
@@ -92,7 +92,7 @@ async fn bridge_never_opens_vendor_credentials() {
 
     std::env::set_var("HOME", home.path());
     std::env::set_var(hub_bridge::PATH_ENV, bin.path());
-    std::env::set_var("NINEAIHUB_SECRETS", "file");
+    std::env::set_var("NINEHUB_SECRETS", "file");
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(
         dir.path().join("config.toml"),
@@ -153,7 +153,7 @@ async fn bridge_never_opens_vendor_credentials() {
         let text = std::fs::read_to_string(rec.join(f)).unwrap();
         assert!(!text.contains(CANARY), "canary sent to the CLI via {f}");
     }
-    let db = std::fs::read(hub.dir.path().join("9aihub.db")).unwrap();
+    let db = std::fs::read(hub.dir.path().join("9hub.db")).unwrap();
     assert!(
         !db.windows(CANARY.len()).any(|w| w == CANARY.as_bytes()),
         "canary in the database"

@@ -6,19 +6,32 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-/// `<file><suffix>` next to `file`, e.g. `settings.json.9aihub.bak`.
+/// `<file><suffix>` next to `file`, e.g. `settings.json.9hub.bak`.
 pub fn sibling(file: &Path, suffix: &str) -> PathBuf {
     let mut name: OsString = file.file_name().map(OsString::from).unwrap_or_default();
     name.push(suffix);
     file.with_file_name(name)
 }
 
+/// `<file>.9hub.<ext>`, or `<file>.9aihub.<ext>` when only that one exists: the
+/// undo data of a connect made before the rename to 9Hub (ADR-021).
+fn sibling_or_legacy(file: &Path, ext: &str) -> PathBuf {
+    let new = sibling(file, &format!(".9hub.{ext}"));
+    let old = sibling(file, &format!(".9aihub.{ext}"));
+    let there = |p: &Path| fs::symlink_metadata(p).is_ok();
+    if !there(&new) && there(&old) {
+        old
+    } else {
+        new
+    }
+}
+
 pub fn backup_path(file: &Path) -> PathBuf {
-    sibling(file, ".9aihub.bak")
+    sibling_or_legacy(file, "bak")
 }
 
 pub fn state_path(file: &Path) -> PathBuf {
-    sibling(file, ".9aihub.json")
+    sibling_or_legacy(file, "json")
 }
 
 /// Read a file; `Ok(None)` when it does not exist.
@@ -30,8 +43,8 @@ pub fn read_opt(path: &Path) -> Result<Option<String>> {
     }
 }
 
-/// Copy `file` to `<file>.9aihub.bak` unless the file is missing or a backup
-/// already exists (the first backup is the pristine pre-9AIHub copy).
+/// Copy `file` to `<file>.9hub.bak` unless the file is missing or a backup
+/// already exists (the first backup is the pristine pre-9Hub copy).
 /// Returns the backup path when one was created.
 ///
 /// The backup is created owner-only (0600 on Unix) without following a
@@ -155,7 +168,7 @@ fn create_temp_in(dir: &Path, target: &Path) -> std::io::Result<(PathBuf, fs::Fi
         .unwrap_or_default();
     let mut last_err = None;
     for _ in 0..16 {
-        let tmp = dir.join(format!(".{base}.9aihub.{:016x}.tmp", random_u64()));
+        let tmp = dir.join(format!(".{base}.9hub.{:016x}.tmp", random_u64()));
         match create_private(&tmp) {
             Ok(f) => return Ok((tmp, f)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => last_err = Some(e),
@@ -319,7 +332,7 @@ mod tests {
 
         // Backup of a symlinked file: a private regular file with the content.
         let bak = backup_once(&link).unwrap().unwrap();
-        assert_eq!(bak, claude.join("settings.json.9aihub.bak"));
+        assert_eq!(bak, claude.join("settings.json.9hub.bak"));
         assert!(!fs::symlink_metadata(&bak).unwrap().file_type().is_symlink());
         assert_eq!(fs::read_to_string(&bak).unwrap(), "{\"a\":2}");
         assert_eq!(mode(&bak), 0o600);

@@ -1,4 +1,4 @@
-// Typed client for the 9AIHub admin API (docs/admin-api.md).
+// Typed client for the 9Hub admin API (docs/admin-api.md).
 import { getConnection, IS_MOCK, isTauri, UNAUTHORIZED_EVENT } from "./connection";
 import type {
   Account,
@@ -112,7 +112,7 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, `Cannot reach 9AIHub at ${conn.base_url}`);
+    throw new ApiError(0, `Cannot reach 9Hub at ${conn.base_url}`);
   }
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`;
@@ -127,7 +127,7 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
         ? "Your session ended. Sign in again."
         : conn.role === "viewer"
           ? "This view-only link is no longer valid (it was rotated or revoked)."
-          : "Unauthorized: the admin token is missing or wrong (`9aihub key --show` prints it).";
+          : "Unauthorized: the admin token is missing or wrong (`9hub key --show` prints it).";
       unauthorized(msg);
     } else if (res.status === 403 && conn.role === "viewer") {
       unauthorized(msg);

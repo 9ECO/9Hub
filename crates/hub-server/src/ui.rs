@@ -1,4 +1,4 @@
-//! Static web dashboard at `/`: `NINEAIHUB_UI_DIR` (a built `apps/desktop/dist`)
+//! Static web dashboard at `/`: `NINEHUB_UI_DIR` (a built `apps/desktop/dist`)
 //! wins; otherwise the build embedded with the `embed-ui` cargo feature.
 
 use std::sync::Arc;
@@ -51,7 +51,7 @@ mod embedded_ui {
     use axum::response::{IntoResponse, Response};
     use include_dir::{include_dir, Dir};
 
-    static DIST: Dir<'static> = include_dir!("$NINEAIHUB_EMBEDDED_UI_DIR");
+    static DIST: Dir<'static> = include_dir!("$NINEHUB_EMBEDDED_UI_DIR");
 
     fn file(path: &str, body: &'static [u8]) -> Response {
         let mime = mime_guess::from_path(path).first_or_octet_stream();

@@ -78,7 +78,7 @@ impl AppState {
         secrets: SecretStore,
         addr: SocketAddr,
     ) -> anyhow::Result<Self> {
-        let ua = format!("9aihub/{}", env!("CARGO_PKG_VERSION"));
+        let ua = format!("9hub/{}", env!("CARGO_PKG_VERSION"));
         let http = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(10))
             .pool_idle_timeout(Duration::from_secs(90))

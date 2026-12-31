@@ -92,7 +92,7 @@ pub struct ShieldConfig {
     /// Regexes: a detected value that matches one is left alone.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub allowlist: Vec<String>,
-    /// Hub-key requests cannot opt out with `x-9aihub-shield: off`.
+    /// Hub-key requests cannot opt out with `x-9hub-shield: off`.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub mandatory_for_hub_keys: bool,
 }

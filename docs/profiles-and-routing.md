@@ -131,7 +131,7 @@ routable by name. `hub/best` puts Opus 5.6 first in its `strong` tier and `hub/b
 Sonnet 5.6 first in `primary`, each with its 5.5 model right behind it.
 
 These models answer `400 ... bound to a different conversation` when the `system` prompt, the tools
-or an earlier message differ from what the model saw when it wrote a thinking block. 9AIHub keeps
+or an earlier message differ from what the model saw when it wrote a thinking block. 9Hub keeps
 earlier turns byte for byte identical across turns: Squeeze and Secret Shield give the same output
 for the same history on every turn, thinking blocks are passed through untouched, and tool-call
 recovery is off for these models (ADR-018). Things that still change history, and so fail on these
@@ -142,11 +142,11 @@ organization keeps working but loses its thinking (session stickiness keeps it o
 Check it with your own key (3 requests, a few cents):
 
 ```bash
-9aihub &                                              # Squeeze and Secret Shield at defaults
+9hub &                                              # Squeeze and Secret Shield at defaults
 scripts/smoke-claude-5-6.sh                           # MODEL=claude-sonnet-5-6 for Sonnet
 ```
 
-Expected: three lines `turn N: HTTP/1.1 200 OK | x-9aihub-route: anthropic/claude-opus-5-6 | …`
+Expected: three lines `turn N: HTTP/1.1 200 OK | x-9hub-route: anthropic/claude-opus-5-6 | …`
 whose `blocks` start with `"thinking"`. A failure prints a 400 with "bound to a different
 conversation".
 
@@ -181,7 +181,7 @@ Two rules matter here:
 - **Never punish a healthy key for a bad request.** A 400 caused by the request doesn't cool down
   the key and isn't hidden behind a fallback.
 - **Fallback only before the first byte.** Once streaming to your client has started, a mid-stream
-  failure is surfaced as an error. 9AIHub never splices two models' output together.
+  failure is surfaced as an error. 9Hub never splices two models' output together.
 
 ## Quota
 
@@ -198,7 +198,7 @@ and the model's prices in the provider TOML (cache reads and writes included). W
 spend for the day reaches the cap, the whole tier is skipped and routing continues with the next
 tier. Counters reset when the day changes.
 
-Before each attempt is dispatched, 9AIHub **reserves** an estimate against the tier: input tokens plus
+Before each attempt is dispatched, 9Hub **reserves** an estimate against the tier: input tokens plus
 an output allowance of 1024 tokens (or `max_tokens` if smaller), at the target's prices. A tier is
 skipped once `spent + reserved` reaches the cap, so many parallel requests cannot all start against
 the same last few cents. When the request finishes the reservation is replaced by the actual cost;

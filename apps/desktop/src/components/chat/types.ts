@@ -3,9 +3,9 @@
 export interface MessageMeta {
   /** Model id the request asked for (a profile like `hub/balanced` or `provider/model`). */
   requested: string;
-  /** `x-9aihub-route`: the provider/model that actually served the answer. */
+  /** `x-9hub-route`: the provider/model that actually served the answer. */
   route?: string;
-  /** `x-9aihub-attempts`: > 1 means the hub fell back. */
+  /** `x-9hub-attempts`: > 1 means the hub fell back. */
   attempts?: number;
   input_tokens?: number;
   output_tokens?: number;

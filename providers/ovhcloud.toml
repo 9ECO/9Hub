@@ -3,7 +3,7 @@
 # verified: 2026-12-21 https://docs.docker.com/ai/docker-agent/providers/ovhcloud.md (base URL)
 # OVHcloud AI Endpoints (EU), OpenAI-compatible. Prices in USD per 1M tokens from the catalog.
 # Model ids are case-sensitive. With a key: 400 RPM per project and model; anonymous calls
-# (2 RPM per IP) are not used by 9AIHub.
+# (2 RPM per IP) are not used by 9Hub.
 id = "ovhcloud"
 name = "OVHcloud AI Endpoints"
 wire = "openai-chat"

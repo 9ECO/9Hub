@@ -5,7 +5,7 @@
 //! - [`scan`]: walk git history, pick and verify tasks (spends nothing, sends nothing).
 //! - [`sandbox`]: throwaway exports ([`Workspace`]) and the [`Sandbox`] backends.
 //! - [`plan`]: attempt plan, cost estimate and the paid-run gate.
-//! - [`agent`]: the built-in harness (`9aihub-mini/1`), host side, tools in the sandbox.
+//! - [`agent`]: the built-in harness (`9hub-mini/1`), host side, tools in the sandbox.
 //! - [`grade`]: apply an attempt's patch to a fresh export and run the original tests.
 //! - [`runner`]: the attempt loop (hub key, ledger check, retries, persistence).
 //! - [`report`]: per-model pass rate with Wilson intervals, cost per pass, median time.
@@ -25,7 +25,7 @@ pub mod select;
 pub use sandbox::{Sandbox, SandboxKind, Workspace};
 
 /// Harness id recorded with every run.
-pub const HARNESS: &str = "9aihub-mini/1";
+pub const HARNESS: &str = "9hub-mini/1";
 /// `run` refuses with fewer saved tasks than this (spec §1).
 pub const MIN_TASKS: usize = 5;
 

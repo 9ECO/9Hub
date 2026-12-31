@@ -15,7 +15,7 @@
 //!
 //! Privacy: only a bounded summary (latest user message excerpt + counts) is sent; it is
 //! built after Secret Shield ran and is masked again for hosted deciders; a request with
-//! `x-9aihub-shield: off` never goes to a hosted decider. No prompt text is logged.
+//! `x-9hub-shield: off` never goes to a hosted decider. No prompt text is logged.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -744,7 +744,7 @@ pub(crate) async fn for_request(
     let t = target(&cfg);
     if t.hosted && shield_opt_out {
         return skip(
-            "decision: skipped (x-9aihub-shield: off; not sent to a hosted decider); hard \
+            "decision: skipped (x-9hub-shield: off; not sent to a hosted decider); hard \
              targets first",
         );
     }

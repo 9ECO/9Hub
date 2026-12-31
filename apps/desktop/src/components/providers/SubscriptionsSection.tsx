@@ -26,7 +26,7 @@ export function SubscriptionsSection({ docsUrl }: { docsUrl: string }) {
       <div className="flex items-start gap-2.5 rounded-lg border border-warn/30 bg-warn/8 px-3.5 py-2.5 text-[12.5px] leading-relaxed">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
         <p className="text-fg">
-          <span className="font-medium">Experimental, off by default.</span> {TERMS_NOTE} 9AIHub never reads, copies or
+          <span className="font-medium">Experimental, off by default.</span> {TERMS_NOTE} 9Hub never reads, copies or
           proxies the CLI’s login tokens. It only starts the CLI with its own tools off, in an empty folder. Requests
           from the public host or hub-issued keys never reach a bridge.{" "}
           <a href={docsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-accent hover:underline">

@@ -135,7 +135,7 @@ fn paths_under_and_ensure_dirs() {
     let root = dir.path().join("home");
     let p = Paths::under(&root);
     assert_eq!(p.config_file, root.join("config.toml"));
-    assert_eq!(p.db_file, root.join("9aihub.db"));
+    assert_eq!(p.db_file, root.join("9hub.db"));
     assert_eq!(p.secrets_file, root.join("secrets.json"));
     assert_eq!(p.providers_dir, root.join("providers"));
     p.ensure_dirs().unwrap();
@@ -148,20 +148,20 @@ fn paths_under_and_ensure_dirs() {
 #[test]
 fn env_overrides() {
     let dir = tempfile::tempdir().unwrap();
-    std::env::set_var("NINEAIHUB_HOME", dir.path());
+    std::env::set_var("NINEHUB_HOME", dir.path());
     let p = Paths::resolve();
-    std::env::remove_var("NINEAIHUB_HOME");
+    std::env::remove_var("NINEHUB_HOME");
     assert_eq!(p, Paths::under(dir.path()));
 
-    std::env::set_var("NINEAIHUB_SECRETS", "file");
+    std::env::set_var("NINEHUB_SECRETS", "file");
     let s = SecretStore::new(&p);
-    std::env::remove_var("NINEAIHUB_SECRETS");
+    std::env::remove_var("NINEHUB_SECRETS");
     assert_eq!(s.backend(), "file");
 
     let def = Paths::resolve();
     assert!(
-        def.config_file.ends_with("9aihub/config.toml")
-            || def.config_file.ends_with(".9aihub/config.toml")
+        def.config_file.ends_with("9hub/config.toml")
+            || def.config_file.ends_with(".9hub/config.toml")
     );
 }
 
@@ -353,7 +353,7 @@ fn store_spend_by_tier_and_prune() {
 #[test]
 fn store_migrations_idempotent_on_reopen() {
     let dir = tempfile::tempdir().unwrap();
-    let db = dir.path().join("data").join("9aihub.db");
+    let db = dir.path().join("data").join("9hub.db");
     {
         let s = Store::open(&db).unwrap();
         s.insert_request(&log("1", now_ms(), "openai", 200, 1.0))

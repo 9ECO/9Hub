@@ -1,33 +1,33 @@
-# 9AIHub as a company API hub on one VPS (ADR-010, docs/server-mode.md).
+# 9Hub as a company API hub on one VPS (ADR-010, docs/server-mode.md).
 #
 #   cd deploy
 #   cp .env.example .env              # set HUB_DOMAIN and ACME_EMAIL
-#   mkdir -p secrets && openssl rand -hex 32 > secrets/9aihub_secrets_key
-#   sudo chown 10001:10001 secrets/9aihub_secrets_key && sudo chmod 400 secrets/9aihub_secrets_key
+#   mkdir -p secrets && openssl rand -hex 32 > secrets/9hub_secrets_key
+#   sudo chown 10001:10001 secrets/9hub_secrets_key && sudo chmod 400 secrets/9hub_secrets_key
 #   docker compose up -d
-#   docker compose exec 9aihub 9aihub user add admin --owner
+#   docker compose exec 9hub 9hub user add admin --owner
 #
 # Only Caddy publishes ports (80/443). The hub listens inside the private
 # network and treats every request as public: owner sign-in, hub keys.
-name: 9aihub
+name: 9hub
 
 services:
-  9aihub:
-    image: ghcr.io/modoro-digital/9aihub:${NINEAIHUB_VERSION:-latest}
+  9hub:
+    image: ghcr.io/9eco/9hub:${NINEHUB_VERSION:-latest}
     # Or build from this checkout: `docker compose build` with
     # build: { context: .., dockerfile: Dockerfile }
     restart: unless-stopped
     init: true
     environment:
-      NINEAIHUB_PUBLIC_URL: https://${HUB_DOMAIN:?set HUB_DOMAIN in deploy/.env}
+      NINEHUB_PUBLIC_URL: https://${HUB_DOMAIN:?set HUB_DOMAIN in deploy/.env}
       # Only Caddy (fixed address below) may report the client IP.
-      NINEAIHUB_TRUSTED_PROXIES: 172.30.0.10
-      NINEAIHUB_SECRETS_KEY_FILE: /run/secrets/9aihub_secrets_key
+      NINEHUB_TRUSTED_PROXIES: 172.30.0.10
+      NINEHUB_SECRETS_KEY_FILE: /run/secrets/9hub_secrets_key
       RUST_LOG: ${RUST_LOG:-info}
     secrets:
-      - 9aihub_secrets_key
+      - 9hub_secrets_key
     volumes:
-      - 9aihub-data:/data
+      - 9hub-data:/data
     expose:
       - "31391"
     read_only: true
@@ -44,7 +44,7 @@ services:
     image: caddy:2
     restart: unless-stopped
     depends_on:
-      - 9aihub
+      - 9hub
     ports:
       - "80:80"
       - "443:443"
@@ -67,10 +67,10 @@ networks:
         - subnet: 172.30.0.0/24
 
 volumes:
-  9aihub-data:
+  9hub-data:
   caddy-data:
   caddy-config:
 
 secrets:
-  9aihub_secrets_key:
-    file: ./secrets/9aihub_secrets_key
+  9hub_secrets_key:
+    file: ./secrets/9hub_secrets_key

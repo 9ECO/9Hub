@@ -69,7 +69,7 @@ pub struct CatalogRuntime {
 pub struct CatalogStatus {
     /// `auto_update` as in effect (config + environment).
     pub auto_update: bool,
-    /// `NINEAIHUB_CATALOG_AUTO_UPDATE` pins `auto_update` (cannot be changed in the UI).
+    /// `NINEHUB_CATALOG_AUTO_UPDATE` pins `auto_update` (cannot be changed in the UI).
     pub auto_update_locked: bool,
     /// A public key is configured: remote updates are possible at all.
     pub key_configured: bool,
@@ -214,7 +214,7 @@ fn client(url: &str) -> Result<reqwest::Client, String> {
         .timeout(FETCH_TIMEOUT)
         .connect_timeout(Duration::from_secs(10))
         .redirect(policy)
-        .user_agent(format!("9aihub/{}", env!("CARGO_PKG_VERSION")));
+        .user_agent(format!("9hub/{}", env!("CARGO_PKG_VERSION")));
     if !url.starts_with("https://") {
         // Only loopback http:// URLs get this far: never send them through a proxy.
         b = b.no_proxy();
@@ -421,7 +421,7 @@ pub fn offline_status(paths: &Paths, cfg: &CatalogConfig) -> CatalogStatus {
     status_of(cfg, cached.as_ref(), &load_persisted(paths), rep.as_ref())
 }
 
-/// `9aihub catalog update` without a running hub: check now and update the cache.
+/// `9hub catalog update` without a running hub: check now and update the cache.
 pub async fn offline_update(paths: &Paths, cfg: &CatalogConfig) -> Result<CatalogStatus, String> {
     let cached = load_cached(paths, cfg);
     let mut p = load_persisted(paths);

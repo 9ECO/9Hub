@@ -21,7 +21,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 /// Request header a client sends to skip the shield for one request.
-pub const OPT_OUT_HEADER: &str = "x-9aihub-shield";
+pub const OPT_OUT_HEADER: &str = "x-9hub-shield";
 /// Longest placeholder (`[REDACTED:` + kind + `:` + 16 hex + `]`); bounds the
 /// streaming hold-back.
 pub const MAX_PLACEHOLDER: usize = 64;
@@ -823,6 +823,7 @@ impl Shield {
             .collect();
         exact.sort();
         exact.dedup();
+        // Former project name on purpose: the key must not change (ADR-021).
         let key: [u8; 32] = Sha256::digest(format!("9aihub-shield-v1\0{admin}")).into();
         ShieldInputs {
             exact,

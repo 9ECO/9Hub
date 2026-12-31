@@ -66,9 +66,10 @@ const KNOWN_FIELDS: &[&str] = &[
 /// (`codex-rs/protocol/src/tool_name.rs`, `DEFAULT_FUNCTION_NAMESPACE`).
 const DEFAULT_NAMESPACE: &str = "functions";
 
-/// Prefix of the opaque `encrypted_content` 9AIHub puts on reasoning items so
+/// Prefix of the opaque `encrypted_content` 9Hub puts on reasoning items so
 /// signed thinking (Anthropic) survives a stateless round trip through the
 /// client.
+/// Keeps the former project name: clients replay blobs from older sessions (ADR-021).
 const REASONING_BLOB_PREFIX: &str = "9aihub-r1:";
 
 // ---------------------------------------------------------------- context
@@ -391,19 +392,19 @@ pub(crate) fn decode_request(body: &Value) -> Result<ChatRequest> {
         .is_some_and(|v| !v.is_null() && v.as_str() != Some(""))
     {
         return Err(invalid(
-            "`previous_response_id` is not supported: 9AIHub's /v1/responses is stateless. \
+            "`previous_response_id` is not supported: 9Hub's /v1/responses is stateless. \
              Send the full conversation in `input` (with `store: false`)",
         ));
     }
     if obj.get("conversation").is_some_and(|v| !v.is_null()) {
         return Err(invalid(
-            "`conversation` is not supported: 9AIHub's /v1/responses is stateless. \
+            "`conversation` is not supported: 9Hub's /v1/responses is stateless. \
              Send the full conversation in `input`",
         ));
     }
     if obj.get("background").and_then(Value::as_bool) == Some(true) {
         return Err(invalid(
-            "`background: true` is not supported by 9AIHub's /v1/responses",
+            "`background: true` is not supported by 9Hub's /v1/responses",
         ));
     }
 
@@ -560,7 +561,7 @@ fn decode_item(
         }
         "item_reference" => {
             return Err(invalid(
-                "`item_reference` input items are not supported: 9AIHub's /v1/responses is \
+                "`item_reference` input items are not supported: 9Hub's /v1/responses is \
                  stateless. Send the full items instead",
             ))
         }

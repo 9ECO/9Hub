@@ -199,7 +199,7 @@ export function Sidebar({
       <div className="flex h-14 items-center gap-2.5 px-4">
         <Logo className="size-7 rounded-[8px] shadow-[0_2px_8px_-2px_rgb(109_85_240/0.6)]" />
         <div className="flex min-w-0 flex-col leading-tight">
-          <span className="text-[14px] font-semibold tracking-[-0.01em]">9AIHub</span>
+          <span className="text-[14px] font-semibold tracking-[-0.01em]">9Hub</span>
           <span className="truncate text-[11px] text-faint">
             {status.data?.version ? `v${status.data.version}` : "local router"}
             {IS_MOCK && " · mock"}
@@ -307,7 +307,7 @@ export function MobileTopBar({ live }: { live: boolean }) {
   return (
     <header className="sticky top-0 z-30 flex h-13 shrink-0 items-center gap-2.5 border-b border-line bg-bg/85 px-4 backdrop-blur md:hidden">
       <Logo className="size-7 rounded-[8px]" />
-      <span className="text-[14px] font-semibold tracking-[-0.01em]">9AIHub</span>
+      <span className="text-[14px] font-semibold tracking-[-0.01em]">9Hub</span>
       {viewer && <ViewOnlyBadge />}
       <PublicBadge />
       <span className="ml-auto flex items-center gap-1">

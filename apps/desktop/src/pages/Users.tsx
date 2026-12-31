@@ -92,7 +92,7 @@ export function UsersPage() {
           <EmptyState
             icon={<Users />}
             title="No accounts yet"
-            description="The owner account is created when you turn on public access (Settings › Public access), or with `9aihub user add --owner`."
+            description="The owner account is created when you turn on public access (Settings › Public access), or with `9hub user add --owner`."
           />
         </Card>
       ) : (
@@ -199,7 +199,7 @@ export function UsersPage() {
       )}
       <p className="mt-4 text-[12px] text-faint">
         Disabling an account or setting a new password signs it out everywhere. Lost the owner password? On the hub’s computer run{" "}
-        <code className="font-mono text-muted">9aihub user reset-password &lt;owner&gt; --reset-totp</code>.
+        <code className="font-mono text-muted">9hub user reset-password &lt;owner&gt; --reset-totp</code>.
       </p>
 
       <AddUserDialog open={adding} onClose={() => setAdding(false)} />

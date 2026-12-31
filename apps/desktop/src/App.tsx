@@ -54,7 +54,7 @@ export function App() {
 
   useEffect(() => {
     const label = nav.find((n) => n.id === route)?.label;
-    const suffix = viewer ? "9AIHub (view only)" : "9AIHub";
+    const suffix = viewer ? "9Hub (view only)" : "9Hub";
     document.title = label ? `${label} · ${suffix}` : suffix;
   }, [route, nav, viewer]);
 

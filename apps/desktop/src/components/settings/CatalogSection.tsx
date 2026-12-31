@@ -107,7 +107,7 @@ export function CatalogSection() {
                   <p className="text-[13px] font-medium">Check daily</p>
                   <p className="mt-0.5 text-[12px] text-faint">
                     {s.auto_update_locked
-                      ? "Set by NINEAIHUB_CATALOG_AUTO_UPDATE in the environment."
+                      ? "Set by NINEHUB_CATALOG_AUTO_UPDATE in the environment."
                       : "One anonymous request a day to GitHub; only a signed, newer catalog is applied."}
                   </p>
                 </div>

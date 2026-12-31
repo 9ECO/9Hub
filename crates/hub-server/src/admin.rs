@@ -317,7 +317,7 @@ pub async fn add_account(
         return api_error(
             StatusCode::BAD_REQUEST,
             format!(
-                "{} is a CLI bridge: enable it with `9aihub bridge enable {provider_id}` or \
+                "{} is a CLI bridge: enable it with `9hub bridge enable {provider_id}` or \
                  PATCH /api/bridges/{provider_id}",
                 provider.name
             ),

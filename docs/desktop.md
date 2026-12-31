@@ -1,8 +1,8 @@
 # Desktop app
 
-`apps/desktop` is a Tauri 2 app with a React 19 + TypeScript + Tailwind UI. It runs the 9AIHub
+`apps/desktop` is a Tauri 2 app with a React 19 + TypeScript + Tailwind UI. It runs the 9Hub
 server **in-process** (`hub-server` as a library) and lives in the system tray: closing the window
-hides it, and **Quit 9AIHub** from the tray menu stops the router.
+hides it, and **Quit 9Hub** from the tray menu stops the router.
 
 ![Overview](images/overview.png)
 
@@ -25,9 +25,9 @@ The UI uses the same local HTTP admin API as everything else ([admin-api.md](adm
 plus Server-Sent Events on `/api/events`. Inside Tauri, the shell exposes one command,
 `get_connection`, which returns the embedded server's base URL and local key once it's listening.
 Because the UI is plain HTTP, the same build is also served headless by the CLI binary as the web
-dashboard (`9aihub serve`, see [remote-dashboard.md](remote-dashboard.md)).
+dashboard (`9hub serve`, see [remote-dashboard.md](remote-dashboard.md)).
 
-Don't run the desktop app and `9aihub serve` at the same time on the same port; they share one
+Don't run the desktop app and `9hub serve` at the same time on the same port; they share one
 config and database.
 
 ## Development
@@ -60,15 +60,15 @@ cargo check --manifest-path src-tauri/Cargo.toml
 **Mock mode** (`VITE_MOCK=1`, used by `pnpm dev:mock` and `pnpm build:mock`) swaps the API client for
 a stateful in-memory fake, so you can work on the UI without keys or a running router.
 
-**Browser against a real hub:** run `9aihub`, then open
-`http://localhost:1420/?token=<admin token>` (`9aihub key --show` prints it; the proxy key is not
+**Browser against a real hub:** run `9hub`, then open
+`http://localhost:1420/?token=<admin token>` (`9hub key --show` prints it; the proxy key is not
 accepted by the admin API). The token is kept in `localStorage`. Set
 `VITE_HUB_URL=http://127.0.0.1:31391` if the hub isn't on the page's origin. Debug builds of the hub
-allow the `localhost:1420` origin; for a release build set `NINEAIHUB_DEV_CORS=1`.
+allow the `localhost:1420` origin; for a release build set `NINEHUB_DEV_CORS=1`.
 
 The Tauri shell's `get_connection` returns `{base_url, api_key, admin_token}`: the UI uses the
 admin token for `/api/*` and only shows the proxy `api_key` on the Connect screen. If the configured
-port already serves 9AIHub (for example `9aihub serve` is running; detected through the `/health`
+port already serves 9Hub (for example `9hub serve` is running; detected through the `/health`
 signature), the app attaches to it and reads both keys from the shared `config.toml` instead of
 failing with "port in use".
 

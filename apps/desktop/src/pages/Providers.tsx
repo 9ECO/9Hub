@@ -16,7 +16,7 @@ import { FreeProfileCallout, FreeTierCard, hasFreeTier, sortFree, usableFreeMode
 import { TestRunnerProvider, useTestRunner, type SectionRun } from "@/components/providers/testRunner";
 
 const TIER_GROUPS = ["paid", "cheap", "free", "local", "subscription"] as const;
-const DOCS_CLI_BRIDGE = "https://github.com/modoro-digital/9AiHub/blob/main/docs/cli-bridge.md";
+const DOCS_CLI_BRIDGE = "https://github.com/9eco/9hub/blob/main/docs/cli-bridge.md";
 
 const GRID = "grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
@@ -186,7 +186,7 @@ export function ProvidersPage() {
         <ErrorState error={providers.error} onRetry={() => providers.refetch()} />
       ) : list.length === 0 ? (
         <Card>
-          <EmptyState icon={<Server />} title="No providers in the registry" description="Provider definitions ship with 9AIHub; check your installation." />
+          <EmptyState icon={<Server />} title="No providers in the registry" description="Provider definitions ship with 9Hub; check your installation." />
         </Card>
       ) : (
         <div className="space-y-9">

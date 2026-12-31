@@ -1,6 +1,6 @@
-# Contributing to 9AIHub
+# Contributing to 9Hub
 
-Thanks for helping. 9AIHub is MIT-licensed and built in the open for developers everywhere.
+Thanks for helping. 9Hub is MIT-licensed and built in the open for developers everywhere.
 Issues, provider updates, docs fixes and code are all welcome.
 
 **Easiest first contribution:** add a provider or fix a model price. That's a TOML pull request;
@@ -36,11 +36,11 @@ see [docs/adding-a-provider.md](docs/adding-a-provider.md).
 ### Build and test
 
 ```bash
-cargo build                                              # workspace (all crates + 9aihub binary)
+cargo build                                              # workspace (all crates + 9hub binary)
 cargo test --workspace                                   # unit, golden-fixture and property tests
 cargo clippy --workspace --all-targets -- -D warnings    # must be clean
 cargo fmt --all                                          # format before committing
-cargo run -p nineaihub                                   # run the CLI
+cargo run -p ninehub                                   # run the CLI
 ```
 
 Useful targeted runs:
@@ -53,7 +53,7 @@ cargo test -p hub-squeeze --test fixtures aggregate_savings_report -- --nocaptur
 To try the router without touching your real config, point it at a scratch directory:
 
 ```bash
-NINEAIHUB_HOME=$(mktemp -d) NINEAIHUB_SECRETS=file cargo run -p nineaihub
+NINEHUB_HOME=$(mktemp -d) NINEHUB_SECRETS=file cargo run -p ninehub
 ```
 
 ### Desktop app
@@ -71,7 +71,7 @@ More in [docs/desktop.md](docs/desktop.md).
 ## Project layout
 
 See [docs/architecture.md](docs/architecture.md) for the crate map. In short: `crates/hub-*` are
-libraries (most of them pure and I/O-free), `crates/cli` is the `9aihub` binary, `providers/*.toml`
+libraries (most of them pure and I/O-free), `crates/cli` is the `9hub` binary, `providers/*.toml`
 is the model catalog, and `apps/desktop` is the Tauri app.
 
 Code conventions: `#![forbid(unsafe_code)]`, `thiserror` in libraries and `anyhow` only in glue,

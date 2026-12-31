@@ -124,7 +124,7 @@ async fn multi_turn_history_reaches_opus_5_6_unchanged_with_squeeze_and_shield()
             }))
             .await;
         assert_eq!(r.status(), 200, "turn {turn}");
-        assert_eq!(r.headers()["x-9aihub-route"], "anthropic/claude-opus-5-6");
+        assert_eq!(r.headers()["x-9hub-route"], "anthropic/claude-opus-5-6");
         let v: Value = r.json().await.unwrap();
         // The client gets the real value back (mask_restore) and the thinking block as is.
         let content = v["content"].clone();
@@ -307,7 +307,7 @@ async fn profiles_prefer_the_5_6_models() {
             .await;
         assert_eq!(r.status(), 200, "{requested}");
         assert_eq!(
-            r.headers()["x-9aihub-route"],
+            r.headers()["x-9hub-route"],
             format!("anthropic/{expected}").as_str(),
             "{requested}"
         );

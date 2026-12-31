@@ -1,6 +1,6 @@
 [package]
 name = "hub-store"
-description = "Config, SQLite usage ledger and secret storage for 9AIHub"
+description = "Config, SQLite usage ledger and secret storage for 9Hub"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

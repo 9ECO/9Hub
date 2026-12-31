@@ -6,7 +6,7 @@
 # verified: 2026-12-21 https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8
 # verified: 2026-12-21 https://ai.google.dev/gemini-api/docs/rate-limits (free tier exists; limits live in AI Studio)
 # verified: 2026-12-21 https://discuss.ai.google.dev/t/gemini-3-8-flash-free-tier-20-rpd-is-too-limited-for-practical-evaluation/180609
-# Free tier: the same model ids are free on a key whose project has no billing. 9AIHub costs
+# Free tier: the same model ids are free on a key whose project has no billing. 9Hub costs
 # them at $0 only when routed through hub/free.
 # Prices in USD per 1M tokens, paid tier. gemini-3.8-flash is at its introductory
 # rate until 2026-12-31 (standard rate from 2027-01-01: $1.50 / $7.50).

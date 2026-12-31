@@ -1,4 +1,4 @@
-//! 9AIHub HTTP server: OpenAI/Anthropic-compatible proxy + admin API.
+//! 9Hub HTTP server: OpenAI/Anthropic-compatible proxy + admin API.
 //!
 //! [`start`] binds the listener, spawns the axum server on the current tokio
 //! runtime and returns a [`ServerHandle`]. Dropping the handle does NOT stop the
@@ -62,15 +62,17 @@ pub fn ui_embedded() -> bool {
 }
 
 /// Environment variable that allows binding a non-loopback host.
-pub const ALLOW_REMOTE_ENV: &str = "NINEAIHUB_ALLOW_REMOTE";
+pub const ALLOW_REMOTE_ENV: &str = "NINEHUB_ALLOW_REMOTE";
 /// Environment variable pointing at a built UI (`apps/desktop/dist`) to serve at `/`.
-pub const UI_DIR_ENV: &str = "NINEAIHUB_UI_DIR";
+pub const UI_DIR_ENV: &str = "NINEHUB_UI_DIR";
 /// `1` enables the Vite dev-server CORS origins (`localhost:1420`) in release builds.
-pub const DEV_CORS_ENV: &str = "NINEAIHUB_DEV_CORS";
+pub const DEV_CORS_ENV: &str = "NINEHUB_DEV_CORS";
 /// Max request body size (bytes).
 pub const BODY_LIMIT: usize = 32 * 1024 * 1024;
-/// `service` value of `GET /health`, used to recognise a running 9AIHub.
-pub const HEALTH_SERVICE: &str = "9aihub";
+/// `service` value of `GET /health`, used to recognise a running 9Hub.
+pub const HEALTH_SERVICE: &str = "9hub";
+/// What hubs before the rename to 9Hub answer (ADR-021).
+const LEGACY_HEALTH_SERVICE: &str = "9aihub";
 
 pub struct ServerOptions {
     pub paths: hub_store::Paths,
@@ -152,7 +154,7 @@ fn is_loopback_host(host: &str) -> bool {
 }
 
 /// Start the server: load config, open the store, bind, and spawn serving.
-/// Server mode comes from `[server]` in the config and the `NINEAIHUB_SERVER*`
+/// Server mode comes from `[server]` in the config and the `NINEHUB_SERVER*`
 /// environment variables.
 pub async fn start(opts: ServerOptions) -> anyhow::Result<ServerHandle> {
     start_with_server(opts, None).await
@@ -198,7 +200,7 @@ pub async fn start_with_server(
             .unwrap_or(false);
         if !allowed {
             anyhow::bail!(
-                "refusing to bind non-loopback host '{}': 9AIHub is a local router. \
+                "refusing to bind non-loopback host '{}': 9Hub is a local router. \
                  Set {ALLOW_REMOTE_ENV}=1 to override (anyone who can reach the port and \
                  knows the API key can spend your provider credits)",
                 config.host
@@ -249,7 +251,7 @@ pub async fn start_with_server(
         Ok(l) => l,
         Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
             anyhow::bail!(
-                "port {} is in use: is 9AIHub already running? use --port",
+                "port {} is in use: is 9Hub already running? use --port",
                 config.port
             );
         }
@@ -262,8 +264,8 @@ pub async fn start_with_server(
     }
     if server_mode.is_some() && matches!(store.owner(), Ok(None)) {
         tracing::warn!(
-            "no owner account yet. Create it on the server: `9aihub user add <name> --owner` \
-             (Docker: `docker compose exec 9aihub 9aihub user add <name> --owner`). \
+            "no owner account yet. Create it on the server: `9hub user add <name> --owner` \
+             (Docker: `docker compose exec 9hub 9hub user add <name> --owner`). \
              The dashboard has no setup page"
         );
     }
@@ -340,7 +342,7 @@ pub async fn start_with_server(
         }
     });
 
-    tracing::info!(%addr, "9AIHub listening");
+    tracing::info!(%addr, "9Hub listening");
     Ok(ServerHandle {
         addr,
         api_key,
@@ -362,10 +364,10 @@ pub fn local_base_url(cfg: &Config) -> String {
     format!("http://{host}:{}", cfg.port)
 }
 
-/// Whether a 9AIHub server answers at `base_url` (`GET /health` carries our
+/// Whether a 9Hub server answers at `base_url` (`GET /health` carries our
 /// [`HEALTH_SERVICE`] signature). Used by the desktop app to attach to a hub
-/// that `9aihub serve` already runs instead of failing with "port in use".
-pub async fn is_9aihub_at(base_url: &str) -> bool {
+/// that `9hub serve` already runs instead of failing with "port in use".
+pub async fn is_9hub_at(base_url: &str) -> bool {
     let Ok(client) = reqwest::Client::builder()
         .no_proxy()
         .timeout(Duration::from_secs(2))
@@ -379,8 +381,10 @@ pub async fn is_9aihub_at(base_url: &str) -> bool {
             .json::<serde_json::Value>()
             .await
             .map(|v| {
-                v.get("service").and_then(|s| s.as_str()) == Some(HEALTH_SERVICE)
-                    && v.get("status").and_then(|s| s.as_str()) == Some("ok")
+                matches!(
+                    v.get("service").and_then(|s| s.as_str()),
+                    Some(HEALTH_SERVICE | LEGACY_HEALTH_SERVICE)
+                ) && v.get("status").and_then(|s| s.as_str()) == Some("ok")
             })
             .unwrap_or(false),
         _ => false,
@@ -473,10 +477,33 @@ fn cors_layer() -> CorsLayer {
             HeaderName::from_static(auth::KEY_ID_HEADER),
         ])
         .expose_headers([
-            HeaderName::from_static("x-9aihub-route"),
-            HeaderName::from_static("x-9aihub-attempts"),
+            HeaderName::from_static("x-9hub-route"),
+            HeaderName::from_static("x-9hub-attempts"),
         ])
         .max_age(Duration::from_secs(600))
+}
+
+/// Request headers from before the rename (`x-9aihub-*`, ADR-021) are renamed to
+/// `x-9hub-*`, so an old client's `x-9aihub-shield: off` is still honoured. A
+/// header sent under its new name wins.
+async fn rename_legacy_headers(
+    mut req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    let old: Vec<HeaderName> = req
+        .headers()
+        .keys()
+        .filter(|k| k.as_str().starts_with("x-9aihub-"))
+        .cloned()
+        .collect();
+    for name in old {
+        let value = req.headers_mut().remove(&name);
+        let new = name.as_str().replacen("9aihub", "9hub", 1);
+        if let (Some(value), Ok(new)) = (value, HeaderName::try_from(new)) {
+            req.headers_mut().entry(new).or_insert(value);
+        }
+    }
+    next.run(req).await
 }
 
 /// Build the axum application for `state` (exposed for embedding/tests).
@@ -617,7 +644,7 @@ pub fn build_app(state: Arc<AppState>) -> AxumRouter {
         .route("/api/{*rest}", axum::routing::any(admin::api_not_found))
         .route("/v1/{*rest}", axum::routing::any(proxy::v1_not_found));
 
-    // Web dashboard at `/` (NINEAIHUB_UI_DIR or the embedded build).
+    // Web dashboard at `/` (NINEHUB_UI_DIR or the embedded build).
     app = ui::attach(app);
 
     // Body limit: requests with images can be large. Proxy handlers turn the
@@ -626,6 +653,7 @@ pub fn build_app(state: Arc<AppState>) -> AxumRouter {
         state.clone(),
         auth::require_key,
     ))
+    .layer(axum::middleware::from_fn(rename_legacy_headers))
     .layer(axum::extract::DefaultBodyLimit::max(BODY_LIMIT))
     .layer(cors_layer())
     .with_state(state)

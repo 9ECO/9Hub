@@ -9,8 +9,10 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+/// The project's former name. The service name is the lookup key of every saved
+/// provider key, so it stays as it was before the rename (ADR-021).
 const SERVICE: &str = "9aihub";
-const PROBE_USER: &str = "__9aihub_probe__";
+const PROBE_USER: &str = "__9hub_probe__";
 
 /// Name of the marker file (next to `secrets.json`) that records the chosen backend.
 pub const BACKEND_MARKER_FILE: &str = "secrets-backend";
@@ -227,11 +229,11 @@ impl SecretStore {
                 return Self::single(Backend::Broken(e.to_string()), "forced");
             }
         }
-        let forced_file = std::env::var("NINEAIHUB_SECRETS")
+        let forced_file = std::env::var("NINEHUB_SECRETS")
             .map(|v| v.eq_ignore_ascii_case("file"))
             .unwrap_or(false);
         if forced_file {
-            tracing::info!(path = %paths.secrets_file.display(), "secrets: file backend (NINEAIHUB_SECRETS=file)");
+            tracing::info!(path = %paths.secrets_file.display(), "secrets: file backend (NINEHUB_SECRETS=file)");
             return Self::file_only(&paths.secrets_file);
         }
         Self::choose(paths, probe_keychain, || Backend::Keychain)
@@ -315,7 +317,7 @@ impl SecretStore {
         }
     }
 
-    /// Whether secrets are encrypted at rest by 9AIHub itself (`encrypted-file`).
+    /// Whether secrets are encrypted at rest by 9Hub itself (`encrypted-file`).
     pub fn is_encrypted(&self) -> bool {
         matches!(self.inner.primary, Backend::Sealed { .. })
     }
@@ -356,7 +358,7 @@ impl SecretStore {
     }
 
     /// How the backend was chosen: "recorded" (marker file from an earlier run),
-    /// "probed" (first run; now recorded), "forced" (`NINEAIHUB_SECRETS=file`) or
+    /// "probed" (first run; now recorded), "forced" (`NINEHUB_SECRETS=file`) or
     /// "temporary" (recorded keychain unavailable this run).
     pub fn backend_source(&self) -> &'static str {
         self.inner.source

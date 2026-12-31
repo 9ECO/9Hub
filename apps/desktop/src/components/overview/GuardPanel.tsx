@@ -12,7 +12,7 @@ const TYPE_LABELS: Record<string, string> = {
   openai_key: "OpenAI key",
   anthropic_key: "Anthropic key",
   api_key: "API key",
-  hub_key: "9AIHub key",
+  hub_key: "9Hub key",
   google_api_key: "Google API key",
   aws_access_key_id: "AWS key id",
   aws_secret_key: "AWS secret",

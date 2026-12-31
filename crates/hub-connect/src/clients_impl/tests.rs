@@ -224,12 +224,12 @@ fn opencode_roundtrip() {
     write(&f, original);
     connect(&env, "opencode", &hub()).unwrap();
     let v = read_json(&f);
-    let p = &v["provider"]["9aihub"];
+    let p = &v["provider"]["9hub"];
     assert_eq!(p["npm"], "@ai-sdk/openai-compatible");
     assert_eq!(p["options"]["baseURL"], "http://127.0.0.1:31391/v1");
     assert_eq!(p["options"]["apiKey"], "sk-hub-test123");
     assert!(p["models"].get("hub/balanced").is_some());
-    assert_eq!(v["model"], "9aihub/hub/balanced");
+    assert_eq!(v["model"], "9hub/hub/balanced");
     assert_eq!(v["provider"]["ollama"]["npm"], "@ai-sdk/openai-compatible");
     assert_eq!(v["theme"], "tokyonight");
     assert!(info_for(&env, "opencode").connected);
@@ -312,15 +312,15 @@ fn codex_is_auto_with_model_mapping() {
         parsed["model"].as_str(),
         Some("anthropic/claude-sonnet-4-5")
     );
-    assert_eq!(parsed["model_provider"].as_str(), Some("9aihub"));
-    let p = &parsed["model_providers"]["9aihub"];
+    assert_eq!(parsed["model_provider"].as_str(), Some("9hub"));
+    let p = &parsed["model_providers"]["9hub"];
     assert_eq!(p["wire_api"].as_str(), Some("responses"));
     assert_eq!(p["base_url"].as_str(), Some("http://127.0.0.1:31391/v1"));
     assert_eq!(
         p["experimental_bearer_token"].as_str(),
         Some("sk-hub-test123")
     );
-    assert_eq!(p["name"].as_str(), Some("9AIHub"));
+    assert_eq!(p["name"].as_str(), Some("9Hub"));
 
     let d = crate::client_details(&env, "codex", &hub()).unwrap();
     assert_eq!(d.protocol, "openai");
@@ -348,7 +348,7 @@ fn codex_is_auto_with_model_mapping() {
     ));
 
     let r = disconnect(&env, "codex").unwrap();
-    assert!(r.message.contains("no longer uses 9AIHub"), "{}", r.message);
+    assert!(r.message.contains("no longer uses 9Hub"), "{}", r.message);
     assert_eq!(fs::read_to_string(&f).unwrap(), CODEX_ORIGINAL);
     assert!(!fsutil::state_path(&f).exists());
     assert!(!info_for(&env, "codex").connected);
@@ -383,13 +383,13 @@ fn codex_writer_roundtrip_preserves_comments() {
         text.contains("model = \"hub/balanced\" # favourite"),
         "{text}"
     );
-    assert!(text.contains("[model_providers.9aihub]"));
+    assert!(text.contains("[model_providers.9hub]"));
     assert!(text.contains("wire_api = \"responses\""));
     assert!(text.contains("base_url = \"http://127.0.0.1:31391/v1\""));
     // top-level keys stay above the first table
     let first_table = text.find('[').unwrap();
     assert!(
-        text.find("model_provider = \"9aihub\"").unwrap() < first_table,
+        text.find("model_provider = \"9hub\"").unwrap() < first_table,
         "{text}"
     );
     let parsed: toml::Value = toml::from_str(&text).unwrap();
@@ -413,6 +413,46 @@ fn codex_writer_roundtrip_preserves_comments() {
     assert!(!info_for(&env, "codex").connected);
 }
 
+/// A tool connected before the rename to 9Hub: `9hub connect` replaces the old
+/// provider entry, and `9hub disconnect` alone restores the original.
+#[test]
+fn codex_connected_before_the_rename_is_migrated_and_reverted() {
+    for reconnect in [true, false] {
+        let (_d, env) = setup();
+        let f = codex_config(&env);
+        write(&f, CODEX_ORIGINAL);
+        connect(&env, "codex", &hub()).unwrap();
+        for (new, old) in [
+            (f.clone(), f.clone()),
+            (
+                fsutil::sibling(&f, ".9hub.json"),
+                fsutil::sibling(&f, ".9aihub.json"),
+            ),
+            (
+                fsutil::sibling(&f, ".9hub.bak"),
+                fsutil::sibling(&f, ".9aihub.bak"),
+            ),
+        ] {
+            let text = fs::read_to_string(&new).unwrap();
+            fs::remove_file(&new).unwrap();
+            fs::write(&old, text.replace("9hub", "9aihub")).unwrap();
+        }
+        assert!(fs::read_to_string(&f)
+            .unwrap()
+            .contains("[model_providers.9aihub]"));
+
+        if reconnect {
+            connect(&env, "codex", &hub()).unwrap();
+            let text = fs::read_to_string(&f).unwrap();
+            assert!(!text.contains("9aihub"), "{text}");
+            assert!(info_for(&env, "codex").connected);
+        }
+        disconnect(&env, "codex").unwrap();
+        assert_eq!(fs::read_to_string(&f).unwrap(), CODEX_ORIGINAL);
+        assert!(!fsutil::sibling(&f, ".9aihub.json").exists());
+    }
+}
+
 #[test]
 fn codex_writer_new_file_and_existing_table_restore() {
     let (_d, env) = setup();
@@ -426,19 +466,19 @@ fn codex_writer_new_file_and_existing_table_restore() {
     disconnect(&env, "codex").unwrap();
     assert_eq!(fs::read_to_string(&f).unwrap().trim(), "");
 
-    // a pre-existing [model_providers.9aihub] table is restored as a table
-    let orig = "[model_providers.9aihub]\nname = \"mine\"\nbase_url = \"http://x/v1\"\n";
+    // a pre-existing [model_providers.9hub] table is restored as a table
+    let orig = "[model_providers.9hub]\nname = \"mine\"\nbase_url = \"http://x/v1\"\n";
     write(&f, orig);
     connect(&env, "codex", &hub()).unwrap();
     disconnect(&env, "codex").unwrap();
     let parsed: toml::Value = toml::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
     assert_eq!(
-        parsed["model_providers"]["9aihub"]["name"].as_str(),
+        parsed["model_providers"]["9hub"]["name"].as_str(),
         Some("mine")
     );
     assert!(fs::read_to_string(&f)
         .unwrap()
-        .contains("[model_providers.9aihub]"));
+        .contains("[model_providers.9hub]"));
 }
 
 #[test]
@@ -736,9 +776,9 @@ fn opencode_main_and_small_model() {
     let o = opts(&[("model", "hub/best"), ("small_model", "hub/fast")]);
     crate::connect_with(&env, "opencode", &hub(), &o).unwrap();
     let v = read_json(&f);
-    assert_eq!(v["model"], "9aihub/hub/best");
-    assert_eq!(v["small_model"], "9aihub/hub/fast");
-    let models = &v["provider"]["9aihub"]["models"];
+    assert_eq!(v["model"], "9hub/hub/best");
+    assert_eq!(v["small_model"], "9hub/hub/fast");
+    let models = &v["provider"]["9hub"]["models"];
     assert!(models.get("hub/best").is_some() && models.get("hub/fast").is_some());
     let d = crate::client_details(&env, "opencode", &hub()).unwrap();
     assert_eq!(d.slots[0].value.as_deref(), Some("hub/best"));
@@ -839,7 +879,7 @@ fn droid_custom_models_roundtrip() {
     let arr = v["customModels"].as_array().unwrap();
     assert_eq!(arr.len(), 3);
     assert_eq!(arr[0]["displayName"], "Local");
-    assert_eq!(arr[1]["id"], "9aihub-primary");
+    assert_eq!(arr[1]["id"], "9hub-primary");
     assert_eq!(arr[1]["model"], "hub/balanced");
     assert_eq!(arr[1]["provider"], "anthropic");
     assert_eq!(arr[1]["baseUrl"], "http://127.0.0.1:31391");
@@ -1002,7 +1042,7 @@ fn dsh_instructions_and_connected_detection() {
         "DEEPSEEK_BASE_URL=http://127.0.0.1:31391",
         "DEEPSEEK_API_KEY=sk-hub-test123",
         "~/.dsh/.env",
-        "9aihub connect dsh",
+        "9hub connect dsh",
     ] {
         assert!(i.instructions.contains(want), "{want}: {}", i.instructions);
     }

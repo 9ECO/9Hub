@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/logo-b-lockup-dark-bg.png">
-  <img alt="9AIHub" src="../../docs/images/brand/logo-b-lockup-light-bg.png" width="360">
+  <img alt="9Hub" src="../../docs/images/brand/logo-b-lockup-light-bg.png" width="360">
 </picture>
 
 **職場で本当に動かせる AI ルーター。**
@@ -12,29 +12,31 @@
 約 15 MB のネイティブバイナリ 1 つ、メモリ安全、アイドル時のメモリは約 26 MB。Node も Docker も不要です。<br>
 賢いフォールバック、複数アカウントのキー、説明できるルーティング、そしてノイズの多いツール出力に使うトークンの削減。
 
-[![CI](https://github.com/modoro-digital/9AiHub/actions/workflows/ci.yml/badge.svg)](https://github.com/modoro-digital/9AiHub/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/modoro-digital/9AiHub?include_prereleases&sort=semver)](https://github.com/modoro-digital/9AiHub/releases)
-[![Downloads](https://img.shields.io/github/downloads/modoro-digital/9AiHub/total)](https://github.com/modoro-digital/9AiHub/releases)
+[![CI](https://github.com/9eco/9hub/actions/workflows/ci.yml/badge.svg)](https://github.com/9eco/9hub/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/9eco/9hub?include_prereleases&sort=semver)](https://github.com/9eco/9hub/releases)
+[![Downloads](https://img.shields.io/github/downloads/9eco/9hub/total)](https://github.com/9eco/9hub/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Platforms](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)](https://github.com/modoro-digital/9AiHub/releases)
-[![GitHub stars](https://img.shields.io/github/stars/modoro-digital/9AiHub?style=social)](https://github.com/modoro-digital/9AiHub/stargazers)
+[![Platforms](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)](https://github.com/9eco/9hub/releases)
+[![GitHub stars](https://img.shields.io/github/stars/9eco/9hub?style=social)](https://github.com/9eco/9hub/stargazers)
 
 [クイックスタート](#quick-start) · [機能](#features) · [チーム / VPS](#run-it-for-your-team-vps--docker) · [対応ツール](#supported-tools) · [プロバイダー](#providers) · [FAQ](#faq) · [変更履歴](../../CHANGELOG.md)
 
 [🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · 🇯🇵 **日本語** · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · [🇮🇩 Bahasa Indonesia](README.id.md)
 
-![9AIHub デスクトップアプリ：概要](../../docs/images/overview.png)
+![9Hub デスクトップアプリ：概要](../../docs/images/overview.png)
 
 </div>
 
 > [!NOTE]
 > この翻訳は英語版 README より更新が遅れている場合があります。正となるのは英語版です。プルリクエストによる改善を歓迎します。
 
-> **ステータス：v0.3。** ルーター、CLI、デスクトップアプリ、サーバーモードは、118 のプロバイダー（加えてローカル
+> 9Hub は v0.3 まで **9AIHub** という名前でした。設定、キー、履歴はそのまま引き継がれます。[アップグレード手順](../getting-started.md#upgrading-from-9aihub)をご覧ください。
+>
+> **ステータス：v0.4。** ルーター、CLI、デスクトップアプリ、サーバーモードは、118 のプロバイダー（加えてローカル
 > サーバー）の API キーと 13 のコーディングツールでエンドツーエンドに動作します。まだ初期のソフトウェアなので、
 > 粗い部分や 1.0 までの設定変更はありえます。
-> バグ報告やアイデアは [Issues](https://github.com/modoro-digital/9AiHub/issues) へどうぞ。
+> バグ報告やアイデアは [Issues](https://github.com/9eco/9hub/issues) へどうぞ。
 
 **v0.3.0 の新機能：** [118 プロバイダーと `hub/free`](#code-for-free) ·
 [アカウント、ハブキー、独自ドメイン](#remote-access-accounts-and-hub-keys) ·
@@ -46,17 +48,17 @@
 
 ---
 
-<a id="why-9aihub"></a>
+<a id="why-9hub"></a>
 
-## なぜ 9AIHub なのか
+## なぜ 9Hub なのか
 
 ある端末では Claude Code、別の端末では OpenCode、エディタでは Cline。どれも専用のキー、専用の
 base URL、専用の設定ファイルを求めてきます。キーがひとつレート制限にかかればエージェントは止まり、
 全体でいくらかかっているか知りたければダッシュボードを 5 つ開くことになります。
 
-| 課題 | 9AIHub の解決策 |
+| 課題 | 9Hub の解決策 |
 |---|---|
-| ツールごとに個別の設定が必要 | `9aihub connect claude-code` がバックアップを取ったうえで設定を書き込みます。`9aihub disconnect` で元に戻ります。 |
+| ツールごとに個別の設定が必要 | `9hub connect claude-code` がバックアップを取ったうえで設定を書き込みます。`9hub disconnect` で元に戻ります。 |
 | 429 がひとつ出るとエージェントが止まる | **プロファイル**が、最初のバイトがツールに届く前に、ティアやプロバイダーをまたいでフォールバックします。 |
 | 「なぜ*その*モデルを使ったの？」 | すべてのリクエストに、そこへルーティングされた**理由**が記録されます。どの候補をなぜスキップしたかも分かります。 |
 | 1 つのプロバイダーに複数のキー | キーごとのクールダウン付きで**複数アカウント**をラウンドロビン。レート制限中のキーは休み、他のキーが働き続けます。 |
@@ -72,7 +74,7 @@ base URL、専用の設定ファイルを求めてきます。キーがひとつ
 ## 仕組み
 
 ```
-  Claude Code ─┐                    ┌───────────────── 9aihub (127.0.0.1:31391) ─────────────────┐
+  Claude Code ─┐                    ┌───────────────── 9hub (127.0.0.1:31391) ─────────────────┐
   OpenCode    ─┤  OpenAI Chat or    │                                                             │
   Cline       ─┼─ Anthropic ───────▶│  decode ─▶ Squeeze ─▶ Router ─▶ translate ─▶ upstream call   │
   Qwen Code   ─┤  Messages          │   (IR)    (tool output)  │       (wire format)              │
@@ -87,7 +89,7 @@ base URL、専用の設定ファイルを求めてきます。キーがひとつ
 ```
 
 1. ツールは普通の OpenAI Chat Completions、OpenAI Responses、または Anthropic Messages リクエストを送ります。
-2. 9AIHub はそれを共通の内部形式にデコードし、ツール結果に Squeeze をかけ、プロファイルから順序付きの
+2. 9Hub はそれを共通の内部形式にデコードし、ツール結果に Squeeze をかけ、プロファイルから順序付きの
    候補リストを選びます。
 3. リクエストをプロバイダーのワイヤーフォーマット（OpenAI、Anthropic、Gemini）に変換し、応答を*ツール側の*
    形式でストリーミングで返し、メタデータをローカルの SQLite 台帳に記録します。
@@ -100,18 +102,18 @@ base URL、専用の設定ファイルを求めてきます。キーがひとつ
 
 ```bash
 # From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
+cargo install --locked --git https://github.com/9eco/9hub ninehub
 ```
 
 - Linux（x86_64、aarch64）、macOS（Intel、Apple Silicon）、Windows（x86_64）向けの**ビルド済みバイナリ**を、
-  SHA-256 チェックサム付きで各 [GitHub Release](https://github.com/modoro-digital/9AiHub/releases) に添付しています。
+  SHA-256 チェックサム付きで各 [GitHub Release](https://github.com/9eco/9hub/releases) に添付しています。
 - **デスクトップアプリ**のインストーラー（`.dmg`、`.msi`/`.exe`、`.AppImage`/`.deb`）も同じリリースページにあります。
   現時点では未署名です。
 - **Homebrew**（macOS と Linux、ダッシュボード内蔵の CLI）：
-  `brew install modoro-digital/tap/9aihub` のあと `9aihub serve` または `brew services start nineaihub`。
+  `brew install 9eco/tap/9hub` のあと `9hub serve` または `brew services start ninehub`。
   brew が tap が存在しないと言う場合は、まだ公開されていません。その間はビルド済みバイナリを使ってください。
   デスクトップアプリは署名・公証がまだのため cask はありません（[詳細](../../docs/getting-started.md#homebrew)）。
-- **Docker**（サーバーモード、チームで共有するハブ向け）：`docker pull ghcr.io/modoro-digital/9aihub:0.3.0`、
+- **Docker**（サーバーモード、チームで共有するハブ向け）：`docker pull ghcr.io/9eco/9hub:0.4.0`、
   または自動 HTTPS 付きの compose ファイル（[チームで運用する](#run-it-for-your-team-vps--docker)を参照）。
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -121,12 +123,12 @@ cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
 デスクトップ版はまだコード署名されていないため、初回起動時に OS から警告が出ます。
 ファイルが本物か確かめたい場合は、先にリリースページの SHA-256 チェックサムを照合してください。
 
-- **macOS:** `.dmg` を開いて 9AIHub を Applications にドラッグし、一度起動します（macOS にブロックされます）。
+- **macOS:** `.dmg` を開いて 9Hub を Applications にドラッグし、一度起動します（macOS にブロックされます）。
   **システム設定 → プライバシーとセキュリティ** を下にスクロールし、**このまま開く** をクリックして確認してください。
   （macOS 15 Sequoia 以降、未署名アプリは右クリック → 開く では起動できません。）
-  「壊れている」と表示された場合は `xattr -dr com.apple.quarantine /Applications/9AIHub.app` を一度実行してください。
+  「壊れている」と表示された場合は `xattr -dr com.apple.quarantine /Applications/9Hub.app` を一度実行してください。
 - **Windows:** SmartScreen に「Windows protected your PC」と表示されます。**More info**、続けて **Run anyway** をクリックします。
-- **Linux:** `chmod +x 9AIHub_*.AppImage` してから実行するか、`.deb` をインストールします。
+- **Linux:** `chmod +x 9Hub_*.AppImage` してから実行するか、`.deb` をインストールします。
 
 未署名アプリを動かしたくない場合は、CLI（上記の `cargo install`）を使い、ブラウザで
 `http://127.0.0.1:31391/` のダッシュボードを開いてください。
@@ -134,12 +136,12 @@ cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
 ### 2. 起動、キーの追加、ツールの接続
 
 ```bash
-9aihub                                          # start the router on http://127.0.0.1:31391
-echo "$ANTHROPIC_API_KEY" | 9aihub add-key anthropic   # key is read from stdin, stored in your OS keychain
-9aihub connect claude-code                      # point Claude Code at 9AIHub (backup + reversible)
+9hub                                          # start the router on http://127.0.0.1:31391
+echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
+9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
 
-`claude` を再起動して `/status` を実行すると、9AIHub の base URL が表示されるはずです。これで完了です。
+`claude` を再起動して `/status` を実行すると、9Hub の base URL が表示されるはずです。これで完了です。
 さらにキー（`openai`、`gemini`、`openrouter`、`deepseek`）を追加すると、デフォルトの `hub/balanced`
 プロファイルがそれらをフォールバック先として使い始めます。
 
@@ -151,19 +153,19 @@ echo "$ANTHROPIC_API_KEY" | 9aihub add-key anthropic   # key is read from stdin,
 
 | コマンド | 内容 |
 |---|---|
-| `9aihub` / `9aihub serve [--host H] [--port P]` | ルーターを起動（デフォルトのコマンド） |
-| `9aihub connect <client>` | クライアントを 9AIHub 向けに設定（自動クライアント）、または正確な手動手順を表示 |
-| `9aihub disconnect <client>` | 9AIHub が書き込んだ部分だけを削除し、上書きした値を復元 |
-| `9aihub clients` | 対応クライアントを一覧表示：検出済み、接続済み、自動か手動か |
-| `9aihub status` | ルーターが動作中か、アドレス、今日の数値を表示 |
-| `9aihub key [--show]` | ローカルの `sk-hub-…` クライアントキーを表示（`--show` なしではマスク） |
-| `9aihub key create\|list\|revoke` | トークン・費用・レート・モデルの上限を付けられるハブ発行キー（`sk-hub-u-…`） |
-| `9aihub user add\|list\|disable\|enable\|delete\|reset-password` | Web ダッシュボードのアカウント（オーナー + 一般アカウント） |
-| `9aihub public setup\|status\|stop` | Cloudflare Tunnel 経由で独自ドメインから公開アクセス（デフォルトはオフ） |
-| `9aihub add-key <provider> [--label L] [--base-url URL]` | プロバイダーのアカウントを追加。キーは stdin から読み込み（または入力を促す） |
-| `9aihub providers` | プロバイダーと設定済みアカウントを一覧表示 |
-| `9aihub prove scan\|tasks\|run\|report` | Prove：自分のコミットを複数のモデルで再現し、自分のテストで採点（`scan` と `run --dry-run` は無料） |
-| `9aihub doctor [--network]` | 設定、ポート、データベース、シークレット、クライアント設定を確認。`--network` ではアカウントごとに小さなテストリクエストも送信 |
+| `9hub` / `9hub serve [--host H] [--port P]` | ルーターを起動（デフォルトのコマンド） |
+| `9hub connect <client>` | クライアントを 9Hub 向けに設定（自動クライアント）、または正確な手動手順を表示 |
+| `9hub disconnect <client>` | 9Hub が書き込んだ部分だけを削除し、上書きした値を復元 |
+| `9hub clients` | 対応クライアントを一覧表示：検出済み、接続済み、自動か手動か |
+| `9hub status` | ルーターが動作中か、アドレス、今日の数値を表示 |
+| `9hub key [--show]` | ローカルの `sk-hub-…` クライアントキーを表示（`--show` なしではマスク） |
+| `9hub key create\|list\|revoke` | トークン・費用・レート・モデルの上限を付けられるハブ発行キー（`sk-hub-u-…`） |
+| `9hub user add\|list\|disable\|enable\|delete\|reset-password` | Web ダッシュボードのアカウント（オーナー + 一般アカウント） |
+| `9hub public setup\|status\|stop` | Cloudflare Tunnel 経由で独自ドメインから公開アクセス（デフォルトはオフ） |
+| `9hub add-key <provider> [--label L] [--base-url URL]` | プロバイダーのアカウントを追加。キーは stdin から読み込み（または入力を促す） |
+| `9hub providers` | プロバイダーと設定済みアカウントを一覧表示 |
+| `9hub prove scan\|tasks\|run\|report` | Prove：自分のコミットを複数のモデルで再現し、自分のテストで採点（`scan` と `run --dry-run` は無料） |
+| `9hub doctor [--network]` | 設定、ポート、データベース、シークレット、クライアント設定を確認。`--network` ではアカウントごとに小さなテストリクエストも送信 |
 
 <a id="features"></a>
 
@@ -171,7 +173,7 @@ echo "$ANTHROPIC_API_KEY" | 9aihub add-key anthropic   # key is read from stdin,
 
 ### プロファイル：モデルではなく戦略を選ぶ
 
-モデル名に `hub/<profile>` を指定すると、9AIHub はそのプロファイルのティアを順にたどります。ティア内では
+モデル名に `hub/<profile>` を指定すると、9Hub はそのプロファイルのティアを順にたどります。ティア内では
 ターゲットを順番に試し、各プロバイダーのアカウントはラウンドロビンで回します。具体的な名前
 （`anthropic/claude-sonnet-5-5`、または単に `claude-sonnet-5-5`）を送ればプロファイルを経由しません。
 
@@ -226,9 +228,9 @@ echo "$ANTHROPIC_API_KEY" | 9aihub add-key anthropic   # key is read from stdin,
 | SambaNova、Requesty | [cloud.sambanova.ai](https://cloud.sambanova.ai)、[app.requesty.ai](https://app.requesty.ai) | GPT-OSS 120B / Gemma 4 31B、1 日の上限は小さめ |
 
 ```bash
-9aihub add-key nvidia        # paste the key when prompted; repeat for each provider
-9aihub add-key gemini
-9aihub connect claude-code --map opus=hub/free --map sonnet=hub/free --map haiku=hub/free
+9hub add-key nvidia        # paste the key when prompted; repeat for each provider
+9hub add-key gemini
+9hub connect claude-code --map opus=hub/free --map sonnet=hub/free --map haiku=hub/free
 ```
 
 デスクトップアプリの **Providers → Free tier** フィルターに、すべての無料枠が上限と登録リンク付きで並びます。
@@ -274,9 +276,9 @@ model_map 'claude-*' → hub/balanced; balanced/cheap #2: deepseek/deepseek-flas
 エージェントはときどき行き詰まります。同じ引数で同じツールを呼び、同じ結果を受け取る、の繰り返し。あるいは
 普通のタスクではありえない量のトークンを 1 セッションで消費する。ハブはエージェントのセッションごとに
 （ハッシュのみ、メモリ上で）同一ターンの繰り返し（デフォルト 6 回）、1 分あたり 120 リクエスト超、1 セッションで
-5,000 万トークン / $20 超を監視します。最初は**警告**（ルートの注記、`x-9aihub-guard: warn`、ダッシュボード）、
+5,000 万トークン / $20 超を監視します。最初は**警告**（ルートの注記、`x-9hub-guard: warn`、ダッシュボード）、
 ループが続けばセッションを 10 分間**ブロック**し、ツール自身の形式でわかりやすいエラーを返します。ブロックされた
-リクエストがプロバイダーに届くことはありません。ダッシュボードの Guard パネルか `9aihub guard resume <id>` で
+リクエストがプロバイダーに届くことはありません。ダッシュボードの Guard パネルか `9hub guard resume <id>` で
 再開でき、ハブキーごとにセッション上限も設定できます。詳細：[docs/runaway-guard.md](../../docs/runaway-guard.md)。
 
 <a id="secret-shield-keys-never-leave-your-machine"></a>
@@ -284,7 +286,7 @@ model_map 'claude-*' → hub/balanced; balanced/cheap #2: deepseek/deepseek-flas
 ### Secret Shield：キーはマシンの外に出ない
 
 リクエストを上流に送る前に、ハブはプロンプトとツール結果の中にある API キーやトークン（OpenAI、Anthropic、
-Google、AWS、GitHub、Slack、Stripe、JWT、秘密鍵、`.env` の高エントロピーなシークレット、9AIHub のキー、ハブに
+Google、AWS、GitHub、Slack、Stripe、JWT、秘密鍵、`.env` の高エントロピーなシークレット、9Hub のキー、ハブに
 保存されたすべてのプロバイダーキーの完全一致）を `[REDACTED:openai_key:3f2a]` のような安定したプレースホルダーに
 置き換えます。モデルがプレースホルダーを書き戻したとき（たとえばエージェントが `.env` を書くとき）は、ツールへ
 返す途中で本来の値に戻します。ストリーミングでも同じです。対応表はそのリクエストの間しか存在しません。ルート理由
@@ -296,12 +298,12 @@ Google、AWS、GitHub、Slack、Stripe、JWT、秘密鍵、`.env` の高エン�
 
 ### Prove：*あなたの*仕事をこなせる最安のモデル
 
-ベンチマークはあなたのコードベースについてほとんど何も語りません。`9aihub prove scan` は git の履歴をたどって
+ベンチマークはあなたのコードベースについてほとんど何も語りません。`9hub prove scan` は git の履歴をたどって
 コードとテストを一緒に変更したコミットを選び、使い捨てのコピーで 1 つずつ確認します。コミットのテストが親では
 失敗し、そのコミットでは通ること（不安定なテストを除くため 2 回ずつ）。費用はかからず、コードはどこにも送られ
-ません。`9aihub prove run --models a/x,b/y --dry-run` は計画とカタログ価格による費用見積もりを表示します。本番の
+ません。`9hub prove run --models a/x,b/y --dry-run` は計画とカタログ価格による費用見積もりを表示します。本番の
 実行では、各モデルが同じ組み込みハーネスでハブ経由でタスクをやり直し（モデルのコマンドはネットワークなしの
-Docker または bubblewrap サンドボックスで実行）、各試行はコミットの元のテストで採点されます。`9aihub prove report`
+Docker または bubblewrap サンドボックスで実行）、各試行はコミットの元のテストで採点されます。`9hub prove report`
 はモデルごとに合格率（95% 区間付き）、解けたタスクあたりの費用、所要時間の中央値を表示します。
 
 **本番の実行は費用がかかり、指定したモデルにコードを送るため、デフォルトでオフです。** `[prove] allow_paid = true`、
@@ -357,10 +359,10 @@ OpenAI 互換 API、`429` 時の OpenRouter）、オンにした場合の OpenRo
 `/v1/models` にも載り、ハブキーのモデル許可リストはそのターゲットにも適用されます。
 
 ```sh
-9aihub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
+9hub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
 ```
 
-**Combos** ページ（ドラッグで並べ替え、どのターゲットが応答するかテスト）か `9aihub combo add|list|rm|test` で
+**Combos** ページ（ドラッグで並べ替え、どのターゲットが応答するかテスト）か `9hub combo add|list|rm|test` で
 管理します。詳細：[docs/combos.md](../../docs/combos.md)。
 
 <a id="free-model--price-updates"></a>
@@ -373,7 +375,7 @@ OpenAI 互換 API、`429` 時の OpenRouter）、オンにした場合の OpenRo
 Ed25519 署名を検証し、古いファイルや大きすぎるファイルを拒否し、オフライン時は最後の正常なコピーを使い続けます。
 更新するのはデータだけで、使用中のプロバイダーのエンドポイントや認証方式は変えず、自分のプロバイダーファイルが
 常に優先されます。リクエストは匿名です（ID なし、テレメトリなし）。`[catalog] auto_update = false` でオフにでき、
-**Settings → Model catalog** と `9aihub catalog status|update` でバージョンの確認や **Check now** ができます。
+**Settings → Model catalog** と `9hub catalog status|update` でバージョンの確認や **Check now** ができます。
 確認が動くのはカタログの公開鍵を含むビルドだけで、メンテナーが公開鍵を公開するまで
 （[メンテナー向け設定](../../docs/catalog.md#maintainer-setup-one-time)）、ハブはリクエストを送らずバイナリ内蔵の
 データを使います。詳細：[docs/catalog.md](../../docs/catalog.md)。
@@ -395,10 +397,10 @@ Ed25519 署名を検証し、古いファイルや大きすぎるファイルを
 
 ### Web ダッシュボードと閲覧専用の共有
 
-`9aihub serve` は `http://127.0.0.1:31391/` でダッシュボードも提供します。`9aihub share` は
+`9hub serve` は `http://127.0.0.1:31391/` でダッシュボードも提供します。`9hub share` は
 スマートフォンや別のコンピューター向けの**閲覧専用リンク**を表示します。ライブのフロー、使用量、プロバイダーの状態は見えますが、
 キー、プロンプト、設定は見えません。`--tunnel cloudflare` または `--tunnel tailscale` を付けると別のネットワークから
-アクセスできます（インストール済みのツールを使い、何も同梱しません）。`9aihub share --revoke` でいつでも取り消せます。
+アクセスできます（インストール済みのツールを使い、何も同梱しません）。`9hub share --revoke` でいつでも取り消せます。
 詳細：[docs/remote-dashboard.md](../../docs/remote-dashboard.md)。
 
 <a id="remote-access-accounts-and-hub-keys"></a>
@@ -434,22 +436,22 @@ Cloudflare API トークンを貼り付け、ゾーンとサブドメインを�
 です（管理者が再度有効にできます）。
 
 ```sh
-git clone https://github.com/modoro-digital/9AiHub.git && cd 9AiHub/deploy
+git clone https://github.com/9eco/9hub.git && cd 9hub/deploy
 cp .env.example .env                                  # HUB_DOMAIN=hub.example.com
-mkdir -p secrets && openssl rand -hex 32 > secrets/9aihub_secrets_key
-sudo chown 10001:10001 secrets/9aihub_secrets_key && sudo chmod 400 secrets/9aihub_secrets_key
-docker compose up -d                                  # 9AIHub + Caddy (automatic HTTPS)
-docker compose exec 9aihub 9aihub user add admin --owner
+mkdir -p secrets && openssl rand -hex 32 > secrets/9hub_secrets_key
+sudo chown 10001:10001 secrets/9hub_secrets_key && sudo chmod 400 secrets/9hub_secrets_key
+docker compose up -d                                  # 9Hub + Caddy (automatic HTTPS)
+docker compose exec 9hub 9hub user add admin --owner
 ```
 
-compose ファイルは `ghcr.io/modoro-digital/9aihub`（linux/amd64 と linux/arm64）を取得します。バージョンを固定
-するには `deploy/.env` に `NINEAIHUB_VERSION=0.3.0` を書きます。イメージはリリースワークフローが push するので、
+compose ファイルは `ghcr.io/9eco/9hub`（linux/amd64 と linux/arm64）を取得します。バージョンを固定
+するには `deploy/.env` に `NINEHUB_VERSION=0.4.0` を書きます。イメージはリリースワークフローが push するので、
 リリースのファイルより少し遅れて公開されます。このチェックアウトからビルドする場合は
 `deploy/docker-compose.yml` の `build:` 行のコメントを外してください。
 
 あとは `https://hub.example.com` でサインインします。Docker なしなら、任意の TLS リバースプロキシの背後で
-`9aihub serve --server --public-url https://hub.example.com` を
-[`deploy/9aihub.service`](../../deploy/9aihub.service) の systemd ユニットと一緒に使います。バックアップ、
+`9hub serve --server --public-url https://hub.example.com` を
+[`deploy/9hub.service`](../../deploy/9hub.service) の systemd ユニットと一緒に使います。バックアップ、
 アップグレード、鍵のローテーション、ファイアウォール：[docs/server-mode.md](../../docs/server-mode.md)。
 
 <a id="supported-tools"></a>
@@ -458,19 +460,19 @@ compose ファイルは `ghcr.io/modoro-digital/9aihub`（linux/amd64 と linux/
 
 | クライアント | セットアップ | 方法 |
 |---|---|---|
-| **Claude Code** | 自動 + モデルマッピング | `~/.claude/settings.json` に `ANTHROPIC_BASE_URL` と `ANTHROPIC_AUTH_TOKEN` を設定します。Opus / Sonnet / Haiku のティア、サブエージェント、起動時のモデルを任意の 9AIHub ターゲットにマッピングすることもできます（`9aihub connect claude-code --map opus=hub/best --map haiku=hub/cheap`）。 |
-| **OpenCode** | 自動 + モデルマッピング | `~/.config/opencode/opencode.json` に `9aihub` プロバイダー（`@ai-sdk/openai-compatible`）、`model`、必要に応じて `small_model` を追加します。 |
+| **Claude Code** | 自動 + モデルマッピング | `~/.claude/settings.json` に `ANTHROPIC_BASE_URL` と `ANTHROPIC_AUTH_TOKEN` を設定します。Opus / Sonnet / Haiku のティア、サブエージェント、起動時のモデルを任意の 9Hub ターゲットにマッピングすることもできます（`9hub connect claude-code --map opus=hub/best --map haiku=hub/cheap`）。 |
+| **OpenCode** | 自動 + モデルマッピング | `~/.config/opencode/opencode.json` に `9hub` プロバイダー（`@ai-sdk/openai-compatible`）、`model`、必要に応じて `small_model` を追加します。 |
 | **Qwen Code** | 自動 + モデルマッピング | `~/.qwen/settings.json` に `modelProviders.openai` エントリを追加し、OpenAI 認証タイプを選んで `model.name` を設定します。 |
-| **Factory Droid** | 自動 + モデルマッピング | `~/.factory/settings.json` の `customModels` に最大 3 つの `9AIHub · <model>` エントリを追加します。 |
-| **DeepSeek Harness** | 自動 | `~/.dsh/.env` に `DEEPSEEK_BASE_URL` と `DEEPSEEK_API_KEY` を設定します（`9aihub connect dsh`）。DeepSeek ルートは Anthropic Messages を使います。`deepseek-*` は `model_map` で割り当てます。 |
+| **Factory Droid** | 自動 + モデルマッピング | `~/.factory/settings.json` の `customModels` に最大 3 つの `9Hub · <model>` エントリを追加します。 |
+| **DeepSeek Harness** | 自動 | `~/.dsh/.env` に `DEEPSEEK_BASE_URL` と `DEEPSEEK_API_KEY` を設定します（`9hub connect dsh`）。DeepSeek ルートは Anthropic Messages を使います。`deepseek-*` は `model_map` で割り当てます。 |
 | **Cline**、**Roo Code**、**Kilo Code** | 手動 | OpenAI Compatible プロバイダーで base URL を `http://127.0.0.1:31391/v1`、キーを `sk-hub-…` にします。これらの拡張機能は設定をエディタのストレージに保存するため、こちらからは書き込めません。 |
 | **Continue** | 手動 | `~/.continue/config.yaml` に `apiBase` 付きの `provider: openai` モデルを追加します。 |
 | **Zed** | 手動 | Zed の設定の `language_models.openai_compatible`。キーは Agent Panel で入力します。 |
 | **Crush**、**Goose**、**Aider** | 手動 | カスタム completions プロバイダー（`crushrc`）、`OPENAI_HOST` 付きの OpenAI プロバイダー（`goose configure`）、または `openai-api-base` + `openai/<model>`（aider）。 |
-| **Codex CLI** | 自動 + モデルマッピング | `~/.codex/config.toml` に `wire_api = "responses"` の `[model_providers.9aihub]` プロバイダーと、`model_provider`、`model` を追加します。Codex は 9AIHub の OpenAI **Responses API**（`/v1/responses`）と通信し、任意のプロバイダーへルーティングされます。 |
-| **Cursor** | 非対応 | Cursor はカスタムエンドポイントを自社サーバーから呼び出すため、`127.0.0.1` 上のハブには到達できません。9AIHub をインターネットに公開することはサポート外で、推奨もしません。 |
+| **Codex CLI** | 自動 + モデルマッピング | `~/.codex/config.toml` に `wire_api = "responses"` の `[model_providers.9hub]` プロバイダーと、`model_provider`、`model` を追加します。Codex は 9Hub の OpenAI **Responses API**（`/v1/responses`）と通信し、任意のプロバイダーへルーティングされます。 |
+| **Cursor** | 非対応 | Cursor はカスタムエンドポイントを自社サーバーから呼び出すため、`127.0.0.1` 上のハブには到達できません。9Hub をインターネットに公開することはサポート外で、推奨もしません。 |
 
-`connect` は元のファイルを一度だけバックアップし（`<file>.9aihub.bak`）、アトミックに書き込み、解析できないファイルには
+`connect` は元のファイルを一度だけバックアップし（`<file>.9hub.bak`）、アトミックに書き込み、解析できないファイルには
 手を付けず、変更内容を正確に記録するので、`disconnect` はその部分だけを元に戻します。
 クライアントごとの詳細と出典：[docs/clients.md](../../docs/clients.md)。
 
@@ -504,16 +506,16 @@ OpenAI Chat Completions、OpenAI Responses API（ステートレス）、Anthrop
 
 `config.toml` は初回起動時に、新しいローカルキーと組み込みプロファイル付きで作成されます。
 
-| OS | 設定（`config.toml`、`providers/`） | データ（`9aihub.db`） |
+| OS | 設定（`config.toml`、`providers/`） | データ（`9hub.db`） |
 |---|---|---|
-| Linux | `~/.config/9aihub/` | `~/.local/share/9aihub/` |
-| macOS | `~/Library/Application Support/9aihub/` | 同じ |
-| Windows | `%APPDATA%\9aihub\` | 同じ |
+| Linux | `~/.config/9hub/` | `~/.local/share/9hub/` |
+| macOS | `~/Library/Application Support/9hub/` | 同じ |
+| Windows | `%APPDATA%\9hub\` | 同じ |
 
 | 環境変数 | 効果 |
 |---|---|
-| `NINEAIHUB_HOME` | すべて（設定、プロバイダー、データベース、シークレットファイル）をこの 1 つのディレクトリに置く |
-| `NINEAIHUB_SECRETS=file` | API キーを OS のキーチェーンではなくパーミッション `0600` の `secrets.json` に保存（ヘッドレスサーバー、CI 向け） |
+| `NINEHUB_HOME` | すべて（設定、プロバイダー、データベース、シークレットファイル）をこの 1 つのディレクトリに置く |
+| `NINEHUB_SECRETS=file` | API キーを OS のキーチェーンではなくパーミッション `0600` の `secrets.json` に保存（ヘッドレスサーバー、CI 向け） |
 
 ```toml
 host = "127.0.0.1"
@@ -565,13 +567,13 @@ exempt_tools = []
   応答しないため、トンネル経由では到達できません。ツールの設定が漏れても、プロバイダーキーの読み取りや転送先の変更には使えません。
 - **キーはエンドポイントに紐づく。** アカウントの base URL を別ホストに変える場合は、API キーの再入力が必要です。
 - **キーは OS のキーチェーンに保存**（macOS Keychain、Windows Credential Manager、Linux の Secret Service）。
-  キーチェーンが使えない場合はパーミッション `0600` のファイルに保存し、9AIHub が警告します。初回使用時に選ばれた
+  キーチェーンが使えない場合はパーミッション `0600` のファイルに保存し、9Hub が警告します。初回使用時に選ばれた
   バックエンドは記憶されるので、キーチェーンの可用性が変わってもキーが「消える」ことはありません。キーが SQLite や
   ログに入ることはありません。
 - **ログはメタデータのみ。** 台帳に保存するのはモデル、トークン、コスト、レイテンシ、ステータス、ルーティング理由で、
   プロンプトや応答は保存しません。上流のエラーテキストは 300 文字までに切り詰め、キーらしきものは伏せ字にします。
 - **閲覧専用の共有はオプトイン。** ビューアートークン（`sk-hub-view-…`）は `/view/api/*` 上の伏せ字済みメタデータを
-  読めるだけで、レート制限があり、`9aihub share --revoke` で取り消せます。
+  読めるだけで、レート制限があり、`9hub share --revoke` で取り消せます。
 - **チャットはあなたのマシンに残る。** デスクトップアプリの Chat 画面は、会話をアプリのローカル IndexedDB にのみ保存します。
   会話はチャット相手のプロバイダーには送られますが、ハブのログに書かれたり閲覧用リンクで共有されたりすることはありません。
   会話を削除すれば完全に消えます。
@@ -584,9 +586,9 @@ exempt_tools = []
 - **公開アクセスはオプトインで、匿名にはならない。** 公開ホスト名では、ダッシュボードにはアカウント
   （`Secure; HttpOnly; SameSite=Strict` の Cookie、CSRF トークン、サインインのレート制限とロックアウト）、
   `/v1/*` にはハブキーが必要です。管理トークンはそこでは拒否されます。
-- **テレメトリなし。** 9AIHub が通信するのは設定したプロバイダーだけで、アナリティクスもクラッシュレポートも
+- **テレメトリなし。** 9Hub が通信するのは設定したプロバイダーだけで、アナリティクスもクラッシュレポートも
   ありません。唯一の例外はオフにできる[モデルカタログ](../../docs/catalog.md)の確認で、1 日 1 回、GitHub 上の
-  公開された署名付きファイルを匿名で `GET` します（識別子なし、送るのは `User-Agent: 9aihub/<version>` のみ）。
+  公開された署名付きファイルを匿名で `GET` します（識別子なし、送るのは `User-Agent: 9hub/<version>` のみ）。
   `[catalog] auto_update = false` でオフにできます。
 
 脆弱性を見つけた場合は [SECURITY.md](../../SECURITY.md) を参照してください。
@@ -595,7 +597,7 @@ exempt_tools = []
 
 ## サブスクリプションと利用規約
 
-9AIHub は**サブスクリプションの OAuth トークン（Claude Pro/Max、ChatGPT Plus など）を読み取らず、保存せず、
+9Hub は**サブスクリプションの OAuth トークン（Claude Pro/Max、ChatGPT Plus など）を読み取らず、保存せず、
 プロキシもしません**。各プロバイダーの**公式 API キー**で動作します。
 
 消費者向けサブスクリプションは、ベンダー自身のアプリ向けにライセンスされています。たとえば Anthropic は、
@@ -609,14 +611,14 @@ exempt_tools = []
 ### CLI Bridge（実験的、オプトイン）
 
 *CLI Bridge* は、**自分でインストールした改変なしの公式 CLI**（Claude Code の `claude -p`、`codex exec`、
-Gemini CLI）を実行します。サインインはベンダー自身のフローで行います。9AIHub は空の一時フォルダーで CLI を
+Gemini CLI）を実行します。サインインはベンダー自身のフローで行います。9Hub は空の一時フォルダーで CLI を
 サブプロセスとして起動するだけで、CLI 自身のツールはオフまたは制限されます。CLI の認証情報ファイルを読むことは
 ありません。
 
 ```sh
 claude login                      # the vendor's own sign-in, once
-9aihub bridge test claude-cli
-9aihub bridge enable claude-cli   # then use hub/subscription or claude-cli/default
+9hub bridge test claude-cli
+9hub bridge enable claude-cli   # then use hub/subscription or claude-cli/default
 ```
 
 知っておきたい制約：テキストのみ（クライアントのツールを含むリクエストはデフォルトで bridge を使いません）、リクエスト
@@ -638,14 +640,14 @@ claude login                      # the vendor's own sign-in, once
 
 ## よくある質問
 
-### 9AIHub は無料でオープンソースですか？
+### 9Hub は無料でオープンソースですか？
 
-はい。コードは MIT ライセンスで GitHub にあります。9AIHub 自体は無料です。自分の API キーで使った分を
+はい。コードは MIT ライセンスで GitHub にあります。9Hub 自体は無料です。自分の API キーで使った分を
 プロバイダーに直接支払うか、無料枠（Cohere、NVIDIA NIM）や Ollama のローカルモデルを使います。
 
 ### 選んだプロバイダー以外にプロンプトが送られることはありますか？
 
-いいえ。間に 9AIHub のサーバーはありません。ルーターはあなたのマシンで動き、`127.0.0.1` にバインドし、
+いいえ。間に 9Hub のサーバーはありません。ルーターはあなたのマシンで動き、`127.0.0.1` にバインドし、
 各リクエストをプロファイルが選んだプロバイダーに直接送ります。テレメトリはなく、台帳に保存するのはメタデータだけで、
 プロンプトや応答は保存しません。クラウドのプロバイダーに送るプロンプトは、プロバイダーが読む必要があるので当然
 マシンの外に出ますが、その中の API キーやトークンは先に [Secret Shield](../../docs/secret-shield.md) がマスク
@@ -655,13 +657,13 @@ claude login                      # the vendor's own sign-in, once
 ### どのツールが使えますか？
 
 Claude Code、Codex CLI、OpenCode、Qwen Code、Factory Droid、DeepSeek Harness は自動で接続できます。Cline、Roo Code、
-Kilo Code、Continue、Zed、Crush、Goose、Aider は、9AIHub が表示する手順に沿って少し手作業が必要です。
+Kilo Code、Continue、Zed、Crush、Goose、Aider は、9Hub が表示する手順に沿って少し手作業が必要です。
 OpenAI Chat Completions、OpenAI Responses API、Anthropic Messages を話すツールなら他のものも動きます。
 Cursor は自社サーバーからカスタムエンドポイントを呼ぶため使えません。[対応ツール](#supported-tools)を参照。
 
 ### Claude や ChatGPT のサブスクリプションは使えますか？
 
-そのトークンを通しては使えません。9AIHub は公式の API キーで動き、サブスクリプションの OAuth トークンを読んだり、
+そのトークンを通しては使えません。9Hub は公式の API キーで動き、サブスクリプションの OAuth トークンを読んだり、
 保存したり、プロキシしたりすることはありません。実験的でオプトインの [CLI Bridge](#cli-bridge-experimental-opt-in)
 は、代わりに自分でインストールした公式 CLI を動かします。それ以外は API キー、無料枠、ローカルモデルを使って
 ください。[サブスクリプションと利用規約](#subscriptions--terms-of-service)を参照。

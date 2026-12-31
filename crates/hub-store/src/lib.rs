@@ -11,6 +11,7 @@ pub mod analytics;
 pub mod catalog;
 pub mod decision;
 mod fsutil;
+mod legacy;
 pub mod protect;
 pub mod prove;
 pub mod quota;
@@ -25,6 +26,7 @@ pub use accounts::{
 pub use analytics::{BreakdownRow, Dimension, Insight, Insights, RouteStat, SeriesPoint};
 pub use catalog::{CatalogConfig, CATALOG_AUTO_UPDATE_ENV};
 pub use decision::{DecisionConfig, DecisionProvider, DECISION_KEY_ID};
+pub use legacy::adopt_legacy_env;
 pub use protect::{BlockStatus, GuardConfig, GuardMode, ShieldConfig, ShieldMode};
 pub use prove::{ProveAttempt, ProveConfig, ProveRun, ProveTask};
 pub use quota::{AccountUsage, ManualLimits, QuotaConfig, QuotaWindows};
@@ -62,7 +64,8 @@ pub enum StoreError {
 
 pub type Result<T> = std::result::Result<T, StoreError>;
 
-/// Filesystem layout. `NINEAIHUB_HOME` overrides everything (single dir).
+/// Filesystem layout. `NINEHUB_HOME` overrides everything (single dir).
+/// Files from before the rename (9AIHub) keep being used where they are.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Paths {
     pub config_dir: PathBuf,
@@ -74,38 +77,38 @@ pub struct Paths {
 }
 
 impl Paths {
-    /// OS defaults (via `dirs`) or `NINEAIHUB_HOME`.
+    /// OS defaults (via `dirs`) or `NINEHUB_HOME`.
     pub fn resolve() -> Self {
-        if let Some(home) = std::env::var_os("NINEAIHUB_HOME").filter(|v| !v.is_empty()) {
+        if let Some(home) = std::env::var_os("NINEHUB_HOME").filter(|v| !v.is_empty()) {
             return Self::under(Path::new(&home));
         }
         let fallback = || {
             dirs::home_dir()
-                .map(|h| h.join(".9aihub"))
-                .unwrap_or_else(|| PathBuf::from(".9aihub"))
+                .map(|h| h.join(".9hub"))
+                .unwrap_or_else(|| PathBuf::from(".9hub"))
         };
         let config_dir = dirs::config_dir()
-            .map(|d| d.join("9aihub"))
+            .map(|d| legacy::dir(&d))
             .unwrap_or_else(fallback);
         let data_dir = dirs::data_dir()
-            .map(|d| d.join("9aihub"))
+            .map(|d| legacy::dir(&d))
             .unwrap_or_else(fallback);
         Self {
             config_file: config_dir.join("config.toml"),
             providers_dir: config_dir.join("providers"),
             secrets_file: config_dir.join("secrets.json"),
-            db_file: data_dir.join("9aihub.db"),
+            db_file: legacy::db_file(&data_dir),
             config_dir,
             data_dir,
         }
     }
-    /// All files under one root (used by tests and NINEAIHUB_HOME).
+    /// All files under one root (used by tests and NINEHUB_HOME).
     pub fn under(root: &Path) -> Self {
         Self {
             config_dir: root.to_path_buf(),
             data_dir: root.to_path_buf(),
             config_file: root.join("config.toml"),
-            db_file: root.join("9aihub.db"),
+            db_file: legacy::db_file(root),
             providers_dir: root.join("providers"),
             secrets_file: root.join("secrets.json"),
         }
@@ -135,7 +138,7 @@ pub struct Config {
     /// Keep request logs this many days.
     pub retention_days: u32,
     /// Read-only viewer token for `/view/api/*` (`sk-hub-view-...`). Absent
-    /// (sharing off) until `9aihub share` or the desktop toggle creates one.
+    /// (sharing off) until `9hub share` or the desktop toggle creates one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub viewer_token: Option<String>,
     /// Extra `Host` names (e.g. a tunnel hostname) accepted for the viewer
@@ -606,7 +609,7 @@ pub struct Store {
 }
 
 /// API-key storage. Prefers the OS keychain; falls back to a 0600 JSON file
-/// (headless Linux without Secret Service) or when `NINEAIHUB_SECRETS=file`.
+/// (headless Linux without Secret Service) or when `NINEHUB_SECRETS=file`.
 /// The backend chosen on first use is recorded next to `secrets.json`
 /// (`secrets-backend`) and reused on later runs; a secret missing from the
 /// chosen backend is looked up in the other one and migrated.

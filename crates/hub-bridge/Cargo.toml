@@ -1,6 +1,6 @@
 [package]
 name = "hub-bridge"
-description = "CLI Bridge: run the user's official vendor CLIs as 9AIHub providers (ADR-009)"
+description = "CLI Bridge: run the user's official vendor CLIs as 9Hub providers (ADR-009)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

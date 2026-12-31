@@ -1,13 +1,13 @@
 [package]
-name = "nineaihub"
-description = "9AIHub — one local endpoint for every AI coding tool"
+name = "ninehub"
+description = "9Hub — one local endpoint for every AI coding tool"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
 [[bin]]
-name = "9aihub"
+name = "9hub"
 path = "src/main.rs"
 
 [features]

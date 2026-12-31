@@ -32,7 +32,7 @@ pub const CF_TOKEN_ID: &str = "cloudflare-api-token";
 /// Secret-store id of the named tunnel's run token.
 pub const TUNNEL_TOKEN_ID: &str = "cloudflare-tunnel-token";
 
-pub const CLOUDFLARED_HINT: &str = "cloudflared is not installed (9AIHub never downloads it). Install it, then start public access again:
+pub const CLOUDFLARED_HINT: &str = "cloudflared is not installed (9Hub never downloads it). Install it, then start public access again:
   macOS    brew install cloudflared
   Windows  winget install --id Cloudflare.cloudflared
   Linux    https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/";
@@ -675,6 +675,6 @@ mod tests {
 
     #[test]
     fn path_lookup_misses_unknown_tools() {
-        assert!(find_on_path("definitely-not-a-9aihub-tool").is_none());
+        assert!(find_on_path("definitely-not-a-9hub-tool").is_none());
     }
 }

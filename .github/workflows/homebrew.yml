@@ -1,13 +1,13 @@
 name: Homebrew
 
-# Keeps the Homebrew formula for the `9aihub` CLI working and publishes it to the tap
-# repository modoro-digital/homebrew-tap.
+# Keeps the Homebrew formula for the `9hub` CLI working and publishes it to the tap
+# repository 9eco/homebrew-tap.
 #
 # - pull_request: lints, audits, installs and tests the formula in packaging/homebrew/tap on
 #   macOS and Linux.
 # - release published / workflow_dispatch / called from release.yml: renders the formula for
 #   the release and pushes it to the tap. Needs the repository secret HOMEBREW_TAP_TOKEN, a
-#   fine-grained token with "Contents: read and write" on modoro-digital/homebrew-tap. Without
+#   fine-grained token with "Contents: read and write" on 9eco/homebrew-tap. Without
 #   it the job prints a notice and does nothing.
 
 on:
@@ -36,7 +36,7 @@ permissions:
   contents: read
 
 env:
-  TAP_REPO: modoro-digital/homebrew-tap
+  TAP_REPO: 9eco/homebrew-tap
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_ANALYTICS: 1
   HOMEBREW_NO_ENV_HINTS: 1
@@ -62,38 +62,38 @@ jobs:
 
       - name: Rendered formula is up to date
         run: |
-          version="$(sed -n 's|.*/releases/download/v\([^/]*\)/.*|\1|p' packaging/homebrew/tap/Formula/nineaihub.rb | head -n 1)"
-          scripts/update-homebrew-formula.sh "v$version" -o /tmp/nineaihub.rb
-          diff -u packaging/homebrew/tap/Formula/nineaihub.rb /tmp/nineaihub.rb
+          version="$(sed -n 's|.*/releases/download/v\([^/]*\)/.*|\1|p' packaging/homebrew/tap/Formula/ninehub.rb | head -n 1)"
+          scripts/update-homebrew-formula.sh "v$version" -o /tmp/ninehub.rb
+          diff -u packaging/homebrew/tap/Formula/ninehub.rb /tmp/ninehub.rb
 
       - name: Install the tap locally
         run: |
           brew --version
-          tap="$(brew --repository)/Library/Taps/modoro-digital/homebrew-tap"
+          tap="$(brew --repository)/Library/Taps/9eco/homebrew-tap"
           mkdir -p "$tap"
           cp -R packaging/homebrew/tap/. "$tap/"
           git -C "$tap" init -q
           git -C "$tap" add -A
           git -C "$tap" -c user.name=ci -c user.email=ci@example.invalid commit -qm "tap"
-          brew trust modoro-digital/tap || echo "this Homebrew has no brew trust; continuing"
+          brew trust 9eco/tap || echo "this Homebrew has no brew trust; continuing"
 
       - name: brew style
-        run: brew style modoro-digital/tap
+        run: brew style 9eco/tap
 
       - name: brew audit
-        run: brew audit --strict --online --formula modoro-digital/tap/nineaihub
+        run: brew audit --strict --online --formula 9eco/tap/ninehub
 
-      - name: brew install (through the 9aihub alias)
-        run: brew install modoro-digital/tap/9aihub
+      - name: brew install (through the 9hub alias)
+        run: brew install 9eco/tap/9hub
 
       - name: brew test
         run: |
-          brew test modoro-digital/tap/nineaihub
-          9aihub --version
-          9aihub --help >/dev/null
+          brew test 9eco/tap/ninehub
+          9hub --version
+          9hub --help >/dev/null
 
       - name: brew uninstall
-        run: brew uninstall nineaihub
+        run: brew uninstall ninehub
 
   publish:
     name: Update the tap
@@ -145,9 +145,9 @@ jobs:
       - name: Render and push the formula
         if: steps.gate.outputs.go == 'true'
         run: |
-          src/scripts/update-homebrew-formula.sh "$TAG" -o tap/Formula/nineaihub.rb
+          src/scripts/update-homebrew-formula.sh "$TAG" -o tap/Formula/ninehub.rb
           mkdir -p tap/Aliases
-          ln -sfn ../Formula/nineaihub.rb tap/Aliases/9aihub
+          ln -sfn ../Formula/ninehub.rb tap/Aliases/9hub
           cp src/packaging/homebrew/tap/README.md tap/README.md
           cd tap
           git add -A
@@ -156,6 +156,6 @@ jobs:
           fi
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -m "nineaihub ${TAG#v}"
+              commit -m "ninehub ${TAG#v}"
           git push
-          echo "::notice title=Homebrew tap updated::$TAP_REPO now has nineaihub ${TAG#v}."
+          echo "::notice title=Homebrew tap updated::$TAP_REPO now has ninehub ${TAG#v}."

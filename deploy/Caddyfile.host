@@ -1,4 +1,4 @@
-# Caddy on the same host as the systemd service (deploy/9aihub.service):
+# Caddy on the same host as the systemd service (deploy/9hub.service):
 #   sudo cp Caddyfile.host /etc/caddy/Caddyfile   # then edit the host name
 #   sudo systemctl reload caddy
 hub.example.com {

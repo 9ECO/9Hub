@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/brand/logo-b-lockup-dark-bg.png">
-  <img alt="9AIHub" src="../../docs/images/brand/logo-b-lockup-light-bg.png" width="360">
+  <img alt="9Hub" src="../../docs/images/brand/logo-b-lockup-light-bg.png" width="360">
 </picture>
 
 **Bộ định tuyến AI bạn thật sự có thể chạy ở công ty.**
@@ -12,29 +12,31 @@
 Một file nhị phân native ~15 MB, an toàn bộ nhớ, chỉ khoảng 26 MB RAM khi rảnh. Không cần Node, không cần Docker.<br>
 Fallback thông minh, nhiều key cho một nhà cung cấp, định tuyến giải thích được, và bớt token lãng phí cho output công cụ rườm rà.
 
-[![CI](https://github.com/modoro-digital/9AiHub/actions/workflows/ci.yml/badge.svg)](https://github.com/modoro-digital/9AiHub/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/modoro-digital/9AiHub?include_prereleases&sort=semver)](https://github.com/modoro-digital/9AiHub/releases)
-[![Downloads](https://img.shields.io/github/downloads/modoro-digital/9AiHub/total)](https://github.com/modoro-digital/9AiHub/releases)
+[![CI](https://github.com/9eco/9hub/actions/workflows/ci.yml/badge.svg)](https://github.com/9eco/9hub/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/9eco/9hub?include_prereleases&sort=semver)](https://github.com/9eco/9hub/releases)
+[![Downloads](https://img.shields.io/github/downloads/9eco/9hub/total)](https://github.com/9eco/9hub/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Platforms](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)](https://github.com/modoro-digital/9AiHub/releases)
-[![GitHub stars](https://img.shields.io/github/stars/modoro-digital/9AiHub?style=social)](https://github.com/modoro-digital/9AiHub/stargazers)
+[![Platforms](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey)](https://github.com/9eco/9hub/releases)
+[![GitHub stars](https://img.shields.io/github/stars/9eco/9hub?style=social)](https://github.com/9eco/9hub/stargazers)
 
 [Bắt đầu nhanh](#quick-start) · [Tính năng](#features) · [Team / VPS](#run-it-for-your-team-vps--docker) · [Công cụ hỗ trợ](#supported-tools) · [Nhà cung cấp](#providers) · [FAQ](#faq) · [Changelog](../../CHANGELOG.md)
 
 [🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · 🇻🇳 **Tiếng Việt** · [🇮🇩 Bahasa Indonesia](README.id.md)
 
-![Ứng dụng desktop 9AIHub: tổng quan](../../docs/images/overview.png)
+![Ứng dụng desktop 9Hub: tổng quan](../../docs/images/overview.png)
 
 </div>
 
 > [!NOTE]
 > Bản dịch này có thể chậm hơn README tiếng Anh, vốn là bản gốc chuẩn. Mọi cải thiện qua pull request đều được hoan nghênh.
 
-> **Trạng thái: v0.3.** Router, CLI, ứng dụng desktop và chế độ máy chủ đã chạy trọn luồng với API key
+> Đến v0.3, 9Hub có tên là **9AIHub**. Cài đặt, key và lịch sử của bạn được giữ nguyên: xem [cách nâng cấp](../getting-started.md#upgrading-from-9aihub).
+>
+> **Trạng thái: v0.4.** Router, CLI, ứng dụng desktop và chế độ máy chủ đã chạy trọn luồng với API key
 > từ 118 nhà cung cấp (cộng các server cục bộ) và 13 công cụ lập trình. Đây là phần mềm còn sớm: sẽ có
 > chỗ chưa mượt và cấu hình có thể thay đổi trước bản 1.0.
-> Báo lỗi và góp ý xin gửi vào [Issues](https://github.com/modoro-digital/9AiHub/issues).
+> Báo lỗi và góp ý xin gửi vào [Issues](https://github.com/9eco/9hub/issues).
 
 **Mới trong v0.3.0:** [118 nhà cung cấp và `hub/free`](#code-for-free) ·
 [tài khoản, hub key và tên miền riêng](#remote-access-accounts-and-hub-keys) ·
@@ -46,17 +48,17 @@ Fallback thông minh, nhiều key cho một nhà cung cấp, định tuyến gi�
 
 ---
 
-<a id="why-9aihub"></a>
+<a id="why-9hub"></a>
 
-## Vì sao cần 9AIHub
+## Vì sao cần 9Hub
 
 Bạn dùng Claude Code ở một terminal, OpenCode ở terminal khác, Cline trong editor. Công cụ nào cũng
 đòi key riêng, base URL riêng, file cấu hình riêng. Một key dính rate limit là agent đứng hình.
 Muốn biết tổng chi phí thì phải mở năm cái dashboard.
 
-| Vấn đề | 9AIHub giải quyết thế nào |
+| Vấn đề | 9Hub giải quyết thế nào |
 |---|---|
-| Mỗi công cụ phải cấu hình riêng | `9aihub connect claude-code` tự ghi cấu hình cho bạn, có sao lưu. `9aihub disconnect` trả lại như cũ. |
+| Mỗi công cụ phải cấu hình riêng | `9hub connect claude-code` tự ghi cấu hình cho bạn, có sao lưu. `9hub disconnect` trả lại như cũ. |
 | Một lỗi 429 là agent dừng | **Profile** tự fallback qua các tier và nhà cung cấp trước khi byte đầu tiên tới công cụ của bạn. |
 | "Sao nó lại chọn model *đó*?" | Mỗi request đều ghi lại **lý do** được định tuyến tới đâu: ứng viên nào bị bỏ qua và vì sao. |
 | Nhiều key cho cùng một nhà cung cấp | Xoay vòng **nhiều tài khoản** với thời gian nghỉ riêng cho từng key. Key bị rate limit thì nghỉ, các key khác vẫn chạy. |
@@ -72,7 +74,7 @@ cài đặt bằng một lệnh, định tuyến giải thích được và chi 
 ## Cách hoạt động
 
 ```
-  Claude Code ─┐                    ┌───────────────── 9aihub (127.0.0.1:31391) ─────────────────┐
+  Claude Code ─┐                    ┌───────────────── 9hub (127.0.0.1:31391) ─────────────────┐
   OpenCode    ─┤  OpenAI Chat or    │                                                             │
   Cline       ─┼─ Anthropic ───────▶│  decode ─▶ Squeeze ─▶ Router ─▶ translate ─▶ upstream call   │
   Qwen Code   ─┤  Messages          │   (IR)    (tool output)  │       (wire format)              │
@@ -87,7 +89,7 @@ cài đặt bằng một lệnh, định tuyến giải thích được và chi 
 ```
 
 1. Công cụ của bạn gửi một request OpenAI Chat Completions, OpenAI Responses hoặc Anthropic Messages bình thường.
-2. 9AIHub giải mã nó về một định dạng nội bộ chung, Squeeze các kết quả công cụ, rồi chọn danh sách
+2. 9Hub giải mã nó về một định dạng nội bộ chung, Squeeze các kết quả công cụ, rồi chọn danh sách
    ứng viên có thứ tự từ profile của bạn.
 3. Nó dịch request sang wire format của nhà cung cấp (OpenAI, Anthropic hoặc Gemini), stream câu trả lời
    về theo đúng định dạng *của công cụ bạn dùng*, và ghi metadata vào một sổ cái SQLite cục bộ.
@@ -100,19 +102,19 @@ cài đặt bằng một lệnh, định tuyến giải thích được và chi 
 
 ```bash
 # From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
+cargo install --locked --git https://github.com/9eco/9hub ninehub
 ```
 
 - **File nhị phân dựng sẵn** cho Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) và Windows (x86_64)
-  được đính kèm ở mỗi [GitHub Release](https://github.com/modoro-digital/9AiHub/releases), kèm checksum SHA-256.
+  được đính kèm ở mỗi [GitHub Release](https://github.com/9eco/9hub/releases), kèm checksum SHA-256.
 - **Bộ cài ứng dụng desktop** (`.dmg`, `.msi`/`.exe`, `.AppImage`/`.deb`) nằm trên cùng trang release.
   Hiện chưa được ký số.
 - **Homebrew** (macOS và Linux, CLI có sẵn dashboard):
-  `brew install modoro-digital/tap/9aihub`, rồi `9aihub serve` hoặc `brew services start nineaihub`.
+  `brew install 9eco/tap/9hub`, rồi `9hub serve` hoặc `brew services start ninehub`.
   Nếu brew báo tap không tồn tại nghĩa là tap chưa được phát hành: tạm thời dùng file nhị phân dựng sẵn.
   Ứng dụng desktop chưa có cask vì chưa được ký số và notarize
   ([chi tiết](../../docs/getting-started.md#homebrew)).
-- **Docker** (chế độ máy chủ, cho hub dùng chung của team): `docker pull ghcr.io/modoro-digital/9aihub:0.3.0`,
+- **Docker** (chế độ máy chủ, cho hub dùng chung của team): `docker pull ghcr.io/9eco/9hub:0.4.0`,
   hoặc file compose có HTTPS tự động ở phần [Chạy cho cả team](#run-it-for-your-team-vps--docker).
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -122,12 +124,12 @@ cargo install --locked --git https://github.com/modoro-digital/9AiHub nineaihub
 Bản desktop chưa được ký mã (code-signed), nên hệ điều hành sẽ cảnh báo trong lần mở đầu tiên.
 Nếu muốn chắc chắn file là của chúng tôi, hãy đối chiếu checksum SHA-256 trên trang release trước.
 
-- **macOS:** mở file `.dmg`, kéo 9AIHub vào Applications rồi mở thử một lần, macOS sẽ chặn.
+- **macOS:** mở file `.dmg`, kéo 9Hub vào Applications rồi mở thử một lần, macOS sẽ chặn.
   Vào **System Settings → Privacy & Security**, kéo xuống, bấm **Open Anyway** rồi xác nhận.
   (Từ macOS 15 Sequoia, cách chuột phải → Open không còn dùng được cho ứng dụng chưa ký số.)
-  Nếu macOS báo ứng dụng "is damaged", chạy `xattr -dr com.apple.quarantine /Applications/9AIHub.app` một lần.
+  Nếu macOS báo ứng dụng "is damaged", chạy `xattr -dr com.apple.quarantine /Applications/9Hub.app` một lần.
 - **Windows:** SmartScreen hiện "Windows protected your PC". Bấm **More info**, rồi **Run anyway**.
-- **Linux:** `chmod +x 9AIHub_*.AppImage` rồi chạy, hoặc cài gói `.deb`.
+- **Linux:** `chmod +x 9Hub_*.AppImage` rồi chạy, hoặc cài gói `.deb`.
 
 Không muốn chạy ứng dụng chưa ký số? Hãy dùng CLI (`cargo install` ở trên) và mở dashboard
 trong trình duyệt tại `http://127.0.0.1:31391/`.
@@ -135,12 +137,12 @@ trong trình duyệt tại `http://127.0.0.1:31391/`.
 ### 2. Chạy, thêm key, kết nối công cụ
 
 ```bash
-9aihub                                          # start the router on http://127.0.0.1:31391
-echo "$ANTHROPIC_API_KEY" | 9aihub add-key anthropic   # key is read from stdin, stored in your OS keychain
-9aihub connect claude-code                      # point Claude Code at 9AIHub (backup + reversible)
+9hub                                          # start the router on http://127.0.0.1:31391
+echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
+9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
 
-Khởi động lại `claude`, chạy `/status`, bạn sẽ thấy base URL của 9AIHub. Vậy là xong.
+Khởi động lại `claude`, chạy `/status`, bạn sẽ thấy base URL của 9Hub. Vậy là xong.
 Thêm các key khác (`openai`, `gemini`, `openrouter`, `deepseek`) và profile mặc định `hub/balanced`
 sẽ dùng chúng làm phương án dự phòng.
 
@@ -152,19 +154,19 @@ Hướng dẫn đầy đủ: [docs/getting-started.md](../../docs/getting-starte
 
 | Lệnh | Tác dụng |
 |---|---|
-| `9aihub` / `9aihub serve [--host H] [--port P]` | Chạy router (lệnh mặc định) |
-| `9aihub connect <client>` | Cấu hình một client để dùng 9AIHub (client tự động), hoặc in ra từng bước thủ công |
-| `9aihub disconnect <client>` | Chỉ gỡ những gì 9AIHub đã ghi và khôi phục giá trị bị ghi đè |
-| `9aihub clients` | Liệt kê các client được hỗ trợ: đã phát hiện, đã kết nối, tự động hay thủ công |
-| `9aihub status` | Cho biết router có đang chạy không, địa chỉ và số liệu hôm nay |
-| `9aihub key [--show]` | In client key cục bộ `sk-hub-…` của bạn (bị che trừ khi có `--show`) |
-| `9aihub key create\|list\|revoke` | Hub key (`sk-hub-u-…`) có giới hạn token, chi phí, tần suất và model |
-| `9aihub user add\|list\|disable\|enable\|delete\|reset-password` | Tài khoản cho dashboard web (owner + tài khoản thường) |
-| `9aihub public setup\|status\|stop` | Truy cập công khai qua tên miền riêng bằng Cloudflare Tunnel (mặc định tắt) |
-| `9aihub add-key <provider> [--label L] [--base-url URL]` | Thêm tài khoản nhà cung cấp; key được đọc từ stdin (hoặc hỏi trực tiếp) |
-| `9aihub providers` | Liệt kê nhà cung cấp và các tài khoản bạn đã cấu hình |
-| `9aihub prove scan\|tasks\|run\|report` | Prove: chạy lại chính các commit của bạn trên nhiều model, chấm bằng test của bạn (`scan` và `run --dry-run` miễn phí) |
-| `9aihub doctor [--network]` | Kiểm tra cấu hình, cổng, cơ sở dữ liệu, secret và thiết lập client; `--network` còn gửi một request thử nhỏ cho mỗi tài khoản |
+| `9hub` / `9hub serve [--host H] [--port P]` | Chạy router (lệnh mặc định) |
+| `9hub connect <client>` | Cấu hình một client để dùng 9Hub (client tự động), hoặc in ra từng bước thủ công |
+| `9hub disconnect <client>` | Chỉ gỡ những gì 9Hub đã ghi và khôi phục giá trị bị ghi đè |
+| `9hub clients` | Liệt kê các client được hỗ trợ: đã phát hiện, đã kết nối, tự động hay thủ công |
+| `9hub status` | Cho biết router có đang chạy không, địa chỉ và số liệu hôm nay |
+| `9hub key [--show]` | In client key cục bộ `sk-hub-…` của bạn (bị che trừ khi có `--show`) |
+| `9hub key create\|list\|revoke` | Hub key (`sk-hub-u-…`) có giới hạn token, chi phí, tần suất và model |
+| `9hub user add\|list\|disable\|enable\|delete\|reset-password` | Tài khoản cho dashboard web (owner + tài khoản thường) |
+| `9hub public setup\|status\|stop` | Truy cập công khai qua tên miền riêng bằng Cloudflare Tunnel (mặc định tắt) |
+| `9hub add-key <provider> [--label L] [--base-url URL]` | Thêm tài khoản nhà cung cấp; key được đọc từ stdin (hoặc hỏi trực tiếp) |
+| `9hub providers` | Liệt kê nhà cung cấp và các tài khoản bạn đã cấu hình |
+| `9hub prove scan\|tasks\|run\|report` | Prove: chạy lại chính các commit của bạn trên nhiều model, chấm bằng test của bạn (`scan` và `run --dry-run` miễn phí) |
+| `9hub doctor [--network]` | Kiểm tra cấu hình, cổng, cơ sở dữ liệu, secret và thiết lập client; `--network` còn gửi một request thử nhỏ cho mỗi tài khoản |
 
 <a id="features"></a>
 
@@ -172,7 +174,7 @@ Hướng dẫn đầy đủ: [docs/getting-started.md](../../docs/getting-starte
 
 ### Profile: chọn chiến lược, không phải chọn model
 
-Gửi tên model `hub/<profile>` và 9AIHub sẽ duyệt lần lượt các tier của profile đó. Trong một tier,
+Gửi tên model `hub/<profile>` và 9Hub sẽ duyệt lần lượt các tier của profile đó. Trong một tier,
 các target được thử theo thứ tự, và các tài khoản của mỗi nhà cung cấp được xoay vòng round-robin. Gửi
 tên cụ thể (`anthropic/claude-sonnet-5-5`, hoặc chỉ `claude-sonnet-5-5`) để bỏ qua profile.
 
@@ -227,9 +229,9 @@ token gói thuê bao):
 | SambaNova, Requesty | [cloud.sambanova.ai](https://cloud.sambanova.ai), [app.requesty.ai](https://app.requesty.ai) | GPT-OSS 120B / Gemma 4 31B, hạn mức ngày nhỏ |
 
 ```bash
-9aihub add-key nvidia        # paste the key when prompted; repeat for each provider
-9aihub add-key gemini
-9aihub connect claude-code --map opus=hub/free --map sonnet=hub/free --map haiku=hub/free
+9hub add-key nvidia        # paste the key when prompted; repeat for each provider
+9hub add-key gemini
+9hub connect claude-code --map opus=hub/free --map sonnet=hub/free --map haiku=hub/free
 ```
 
 Bộ lọc **Providers → Free tier** trong ứng dụng desktop liệt kê mọi free tier kèm giới hạn và link đăng ký.
@@ -275,10 +277,10 @@ Chi tiết: [docs/profiles-and-routing.md](../../docs/profiles-and-routing.md#se
 Đôi khi agent bị kẹt: cùng một tool call, cùng tham số, cùng kết quả, lặp đi lặp lại, hoặc một session đốt
 token vượt xa mọi tác vụ bình thường. Hub theo dõi từng session của agent (chỉ dùng hash, trong bộ nhớ):
 lặp lại lượt giống hệt nhau (mặc định 6 lần), hơn 120 request một phút, hoặc hơn 50 M token / $20 trong một
-session. Lần đầu nó **cảnh báo** (ghi chú trong route, `x-9aihub-guard: warn`, dashboard); nếu vòng lặp vẫn
+session. Lần đầu nó **cảnh báo** (ghi chú trong route, `x-9hub-guard: warn`, dashboard); nếu vòng lặp vẫn
 tiếp diễn thì nó **chặn** session trong 10 phút với thông báo lỗi rõ ràng theo đúng định dạng của công cụ.
 Request bị chặn không bao giờ tới nhà cung cấp. Mở lại từ bảng Guard trên dashboard hoặc bằng
-`9aihub guard resume <id>`; hub key có thể mang giới hạn session riêng.
+`9hub guard resume <id>`; hub key có thể mang giới hạn session riêng.
 Chi tiết: [docs/runaway-guard.md](../../docs/runaway-guard.md).
 
 <a id="secret-shield-keys-never-leave-your-machine"></a>
@@ -287,7 +289,7 @@ Chi tiết: [docs/runaway-guard.md](../../docs/runaway-guard.md).
 
 Trước khi request đi lên upstream, hub che các API key và token tìm thấy trong prompt và kết quả tool
 (OpenAI, Anthropic, Google, AWS, GitHub, Slack, Stripe, JWT, private key, secret entropy cao trong `.env`,
-key 9AIHub, và mọi key nhà cung cấp lưu trong hub theo khớp chính xác) bằng placeholder ổn định như
+key 9Hub, và mọi key nhà cung cấp lưu trong hub theo khớp chính xác) bằng placeholder ổn định như
 `[REDACTED:openai_key:3f2a]`. Khi model viết lại placeholder (ví dụ agent đang ghi file `.env` của bạn),
 hub khôi phục giá trị thật trên đường trả về công cụ, kể cả khi stream. Bảng ánh xạ chỉ sống trong một
 request. Route reason ghi `shield: masked 2 secrets`; dashboard chỉ đếm loại, không bao giờ hiện giá trị.
@@ -298,13 +300,13 @@ Chi tiết: [docs/secret-shield.md](../../docs/secret-shield.md).
 
 ### Prove: model rẻ nhất làm được việc *của bạn*
 
-Benchmark nói rất ít về codebase của bạn. `9aihub prove scan` duyệt lịch sử git, chọn các commit sửa code và
+Benchmark nói rất ít về codebase của bạn. `9hub prove scan` duyệt lịch sử git, chọn các commit sửa code và
 test cùng lúc, rồi kiểm tra từng commit trong một bản sao dùng xong bỏ: test của commit phải fail trên commit
 cha và pass trên chính commit đó (chạy hai lần để loại test chập chờn). Bước này không tốn tiền và không gửi
-code đi đâu. `9aihub prove run --models a/x,b/y --dry-run` in kế hoạch và ước tính chi phí theo giá trong
+code đi đâu. `9hub prove run --models a/x,b/y --dry-run` in kế hoạch và ước tính chi phí theo giá trong
 catalog. Một lần chạy thật sẽ cho mọi model làm lại các task qua hub với cùng một harness có sẵn (lệnh của
 model chạy trong sandbox Docker hoặc bubblewrap, không có mạng), chấm từng lần thử bằng test gốc của commit,
-và `9aihub prove report` hiện tỉ lệ pass với khoảng tin cậy 95%, chi phí mỗi task giải được và thời gian trung vị
+và `9hub prove report` hiện tỉ lệ pass với khoảng tin cậy 95%, chi phí mỗi task giải được và thời gian trung vị
 theo model.
 
 **Lần chạy thật tốn tiền và gửi code của bạn tới các model bạn liệt kê, nên mặc định bị tắt.** Cần
@@ -361,11 +363,11 @@ với chiến lược fallback, round-robin có trọng số hoặc rẻ nhất 
 xuất hiện trong `/v1/models`, và allowlist model của hub key cũng áp dụng cho các target của nó.
 
 ```sh
-9aihub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
+9hub combo add my-coder anthropic/claude-sonnet-5-5 openai/gpt-6.2-sol
 ```
 
 Quản lý combo trên trang **Combos** (kéo thả để đổi thứ tự, thử xem target nào trả lời) hoặc bằng
-`9aihub combo add|list|rm|test`. Chi tiết: [docs/combos.md](../../docs/combos.md).
+`9hub combo add|list|rm|test`. Chi tiết: [docs/combos.md](../../docs/combos.md).
 
 <a id="free-model--price-updates"></a>
 
@@ -377,7 +379,7 @@ Router khác bán tính năng này theo gói thuê bao; ở đây nó miễn ph�
 chữ ký Ed25519, từ chối file cũ hơn hoặc quá lớn, và giữ bản tốt gần nhất khi offline. Nó chỉ cập nhật dữ liệu:
 không bao giờ đổi endpoint hay cách xác thực của nhà cung cấp bạn đang dùng, và file provider của riêng bạn luôn
 được ưu tiên. Request ẩn danh (không id, không telemetry). Tắt bằng `[catalog] auto_update = false`, hoặc xem
-phiên bản và bấm **Check now** ở **Settings → Model catalog** và trong `9aihub catalog status|update`. Việc kiểm tra
+phiên bản và bấm **Check now** ở **Settings → Model catalog** và trong `9hub catalog status|update`. Việc kiểm tra
 chỉ chạy trong bản build có public key của catalog; tới khi maintainer phát hành key đó
 ([thiết lập cho maintainer](../../docs/catalog.md#maintainer-setup-one-time)), hub không gửi request nào và dùng
 dữ liệu có sẵn trong file nhị phân. Chi tiết: [docs/catalog.md](../../docs/catalog.md).
@@ -399,11 +401,11 @@ Chi tiết: [docs/desktop.md](../../docs/desktop.md).
 
 ### Dashboard web và chia sẻ chỉ-xem
 
-`9aihub serve` cũng phục vụ dashboard tại `http://127.0.0.1:31391/`. `9aihub share` in ra một
+`9hub serve` cũng phục vụ dashboard tại `http://127.0.0.1:31391/`. `9hub share` in ra một
 **đường link chỉ-xem** cho điện thoại hoặc máy khác: luồng trực tiếp, mức sử dụng và tình trạng nhà cung cấp, nhưng
 không có key, prompt hay cài đặt. Thêm `--tunnel cloudflare` hoặc `--tunnel tailscale` để truy cập từ
 mạng khác (dùng công cụ bạn đã cài sẵn; không đóng gói kèm gì cả). Thu hồi bất cứ lúc nào bằng
-`9aihub share --revoke`. Chi tiết: [docs/remote-dashboard.md](../../docs/remote-dashboard.md).
+`9hub share --revoke`. Chi tiết: [docs/remote-dashboard.md](../../docs/remote-dashboard.md).
 
 <a id="remote-access-accounts-and-hub-keys"></a>
 
@@ -436,21 +438,21 @@ Trên máy chủ, `hub/free` bỏ qua key dùng thử của NVIDIA NIM và Coher
 tự đánh giá, không phải cho hub dùng chung của công ty (admin có thể bật lại).
 
 ```sh
-git clone https://github.com/modoro-digital/9AiHub.git && cd 9AiHub/deploy
+git clone https://github.com/9eco/9hub.git && cd 9hub/deploy
 cp .env.example .env                                  # HUB_DOMAIN=hub.example.com
-mkdir -p secrets && openssl rand -hex 32 > secrets/9aihub_secrets_key
-sudo chown 10001:10001 secrets/9aihub_secrets_key && sudo chmod 400 secrets/9aihub_secrets_key
-docker compose up -d                                  # 9AIHub + Caddy (automatic HTTPS)
-docker compose exec 9aihub 9aihub user add admin --owner
+mkdir -p secrets && openssl rand -hex 32 > secrets/9hub_secrets_key
+sudo chown 10001:10001 secrets/9hub_secrets_key && sudo chmod 400 secrets/9hub_secrets_key
+docker compose up -d                                  # 9Hub + Caddy (automatic HTTPS)
+docker compose exec 9hub 9hub user add admin --owner
 ```
 
-File compose kéo image `ghcr.io/modoro-digital/9aihub` (linux/amd64 và linux/arm64; ghim phiên bản bằng
-`NINEAIHUB_VERSION=0.3.0` trong `deploy/.env`). Image do workflow release đẩy lên, nên xuất hiện muộn hơn các file
+File compose kéo image `ghcr.io/9eco/9hub` (linux/amd64 và linux/arm64; ghim phiên bản bằng
+`NINEHUB_VERSION=0.4.0` trong `deploy/.env`). Image do workflow release đẩy lên, nên xuất hiện muộn hơn các file
 release một chút. Muốn tự build từ mã nguồn, bỏ comment dòng `build:` trong `deploy/docker-compose.yml`.
 
-Sau đó đăng nhập tại `https://hub.example.com`. Không dùng Docker: `9aihub serve --server --public-url
+Sau đó đăng nhập tại `https://hub.example.com`. Không dùng Docker: `9hub serve --server --public-url
 https://hub.example.com` sau bất kỳ reverse proxy TLS nào, với unit systemd trong
-[`deploy/9aihub.service`](../../deploy/9aihub.service). Sao lưu, nâng cấp, xoay key và tường lửa:
+[`deploy/9hub.service`](../../deploy/9hub.service). Sao lưu, nâng cấp, xoay key và tường lửa:
 [docs/server-mode.md](../../docs/server-mode.md).
 
 <a id="supported-tools"></a>
@@ -459,19 +461,19 @@ https://hub.example.com` sau bất kỳ reverse proxy TLS nào, với unit syste
 
 | Client | Thiết lập | Cách làm |
 |---|---|---|
-| **Claude Code** | Tự động + ánh xạ model | Đặt `ANTHROPIC_BASE_URL` và `ANTHROPIC_AUTH_TOKEN` trong `~/.claude/settings.json`. Có thể ánh xạ các tier Opus / Sonnet / Haiku, subagent và model khởi động sang bất kỳ target nào của 9AIHub (`9aihub connect claude-code --map opus=hub/best --map haiku=hub/cheap`). |
-| **OpenCode** | Tự động + ánh xạ model | Thêm provider `9aihub` (`@ai-sdk/openai-compatible`), `model` và tùy chọn `small_model` vào `~/.config/opencode/opencode.json`. |
+| **Claude Code** | Tự động + ánh xạ model | Đặt `ANTHROPIC_BASE_URL` và `ANTHROPIC_AUTH_TOKEN` trong `~/.claude/settings.json`. Có thể ánh xạ các tier Opus / Sonnet / Haiku, subagent và model khởi động sang bất kỳ target nào của 9Hub (`9hub connect claude-code --map opus=hub/best --map haiku=hub/cheap`). |
+| **OpenCode** | Tự động + ánh xạ model | Thêm provider `9hub` (`@ai-sdk/openai-compatible`), `model` và tùy chọn `small_model` vào `~/.config/opencode/opencode.json`. |
 | **Qwen Code** | Tự động + ánh xạ model | Thêm mục `modelProviders.openai`, chọn kiểu xác thực OpenAI và đặt `model.name` trong `~/.qwen/settings.json`. |
-| **Factory Droid** | Tự động + ánh xạ model | Thêm tối đa ba mục `9AIHub · <model>` vào `customModels` trong `~/.factory/settings.json`. |
-| **DeepSeek Harness** | Tự động | Đặt `DEEPSEEK_BASE_URL` và `DEEPSEEK_API_KEY` trong `~/.dsh/.env` (`9aihub connect dsh`). Route DeepSeek của nó dùng Anthropic Messages; ánh xạ `deepseek-*` bằng `model_map`. |
+| **Factory Droid** | Tự động + ánh xạ model | Thêm tối đa ba mục `9Hub · <model>` vào `customModels` trong `~/.factory/settings.json`. |
+| **DeepSeek Harness** | Tự động | Đặt `DEEPSEEK_BASE_URL` và `DEEPSEEK_API_KEY` trong `~/.dsh/.env` (`9hub connect dsh`). Route DeepSeek của nó dùng Anthropic Messages; ánh xạ `deepseek-*` bằng `model_map`. |
 | **Cline**, **Roo Code**, **Kilo Code** | Thủ công | Provider OpenAI Compatible với base URL `http://127.0.0.1:31391/v1` và key `sk-hub-…` của bạn. Các extension này lưu cài đặt trong bộ nhớ của editor nên chúng tôi không ghi vào được. |
 | **Continue** | Thủ công | Một model `provider: openai` có `apiBase` trong `~/.continue/config.yaml`. |
 | **Zed** | Thủ công | `language_models.openai_compatible` trong cài đặt của Zed; key nhập ở Agent Panel. |
 | **Crush**, **Goose**, **Aider** | Thủ công | Provider completions tùy chỉnh (`crushrc`), provider OpenAI với `OPENAI_HOST` (`goose configure`), hoặc `openai-api-base` + `openai/<model>` (aider). |
-| **Codex CLI** | Tự động + ánh xạ model | Thêm provider `[model_providers.9aihub]` với `wire_api = "responses"` cùng `model_provider` và `model` vào `~/.codex/config.toml`. Codex nói chuyện với **Responses API** của OpenAI trên 9AIHub (`/v1/responses`), từ đó định tuyến tới bất kỳ nhà cung cấp nào. |
-| **Cursor** | Không hỗ trợ | Cursor gọi endpoint tùy chỉnh từ máy chủ của chính họ, nên hub trên `127.0.0.1` không thể truy cập từ Cursor. Việc mở 9AIHub ra internet không được hỗ trợ và cũng không được khuyến nghị. |
+| **Codex CLI** | Tự động + ánh xạ model | Thêm provider `[model_providers.9hub]` với `wire_api = "responses"` cùng `model_provider` và `model` vào `~/.codex/config.toml`. Codex nói chuyện với **Responses API** của OpenAI trên 9Hub (`/v1/responses`), từ đó định tuyến tới bất kỳ nhà cung cấp nào. |
+| **Cursor** | Không hỗ trợ | Cursor gọi endpoint tùy chỉnh từ máy chủ của chính họ, nên hub trên `127.0.0.1` không thể truy cập từ Cursor. Việc mở 9Hub ra internet không được hỗ trợ và cũng không được khuyến nghị. |
 
-`connect` sao lưu file gốc một lần (`<file>.9aihub.bak`), ghi theo kiểu nguyên tử, từ chối đụng vào
+`connect` sao lưu file gốc một lần (`<file>.9hub.bak`), ghi theo kiểu nguyên tử, từ chối đụng vào
 file nó không parse được, và ghi lại chính xác những gì đã thay đổi để `disconnect` chỉ khôi phục đúng phần đó.
 Chi tiết và nguồn tham khảo cho từng client: [docs/clients.md](../../docs/clients.md).
 
@@ -506,16 +508,16 @@ built-in. Xem [docs/adding-a-provider.md](../../docs/adding-a-provider.md).
 
 `config.toml` được tạo ở lần chạy đầu tiên, kèm một key cục bộ mới và các profile built-in.
 
-| Hệ điều hành | Cấu hình (`config.toml`, `providers/`) | Dữ liệu (`9aihub.db`) |
+| Hệ điều hành | Cấu hình (`config.toml`, `providers/`) | Dữ liệu (`9hub.db`) |
 |---|---|---|
-| Linux | `~/.config/9aihub/` | `~/.local/share/9aihub/` |
-| macOS | `~/Library/Application Support/9aihub/` | như bên trái |
-| Windows | `%APPDATA%\9aihub\` | như bên trái |
+| Linux | `~/.config/9hub/` | `~/.local/share/9hub/` |
+| macOS | `~/Library/Application Support/9hub/` | như bên trái |
+| Windows | `%APPDATA%\9hub\` | như bên trái |
 
 | Biến môi trường | Tác dụng |
 |---|---|
-| `NINEAIHUB_HOME` | Đặt mọi thứ (cấu hình, provider, cơ sở dữ liệu, file secret) vào đúng một thư mục này |
-| `NINEAIHUB_SECRETS=file` | Lưu API key trong file `secrets.json` quyền `0600` thay vì keychain của hệ điều hành (máy chủ headless, CI) |
+| `NINEHUB_HOME` | Đặt mọi thứ (cấu hình, provider, cơ sở dữ liệu, file secret) vào đúng một thư mục này |
+| `NINEHUB_SECRETS=file` | Lưu API key trong file `secrets.json` quyền `0600` thay vì keychain của hệ điều hành (máy chủ headless, CI) |
 
 ```toml
 host = "127.0.0.1"
@@ -569,14 +571,14 @@ Danh sách `profiles` sẽ thay thế các profile built-in, nên hãy giữ l�
 - **Key gắn chặt với endpoint của nó.** Đổi base URL của một tài khoản sang host khác thì phải
   nhập lại API key.
 - **Key nằm trong keychain của hệ điều hành** (macOS Keychain, Windows Credential Manager, Secret Service trên Linux).
-  Nếu không có keychain, key được lưu vào file quyền `0600` và 9AIHub sẽ cảnh báo bạn. Backend được chọn ở
+  Nếu không có keychain, key được lưu vào file quyền `0600` và 9Hub sẽ cảnh báo bạn. Backend được chọn ở
   lần dùng đầu tiên sẽ được ghi nhớ, nên key không "biến mất" khi tình trạng keychain thay đổi. Key không bao giờ
   đi vào SQLite hay log.
 - **Log chỉ có metadata.** Sổ cái lưu model, token, chi phí, độ trễ, trạng thái và lý do định tuyến,
   không lưu prompt hay câu trả lời. Nội dung lỗi từ upstream bị cắt còn 300 ký tự và mọi thứ trông
   giống key đều bị che.
 - **Chia sẻ chỉ-xem phải tự bật.** Viewer token (`sk-hub-view-…`) chỉ đọc được metadata đã che
-  trên `/view/api/*`, bị giới hạn tần suất và được thu hồi bằng `9aihub share --revoke`.
+  trên `/view/api/*`, bị giới hạn tần suất và được thu hồi bằng `9hub share --revoke`.
 - **Chat ở lại trên máy bạn.** Màn hình Chat của ứng dụng desktop chỉ giữ hội thoại trong IndexedDB
   cục bộ của ứng dụng. Chúng được gửi tới nhà cung cấp mà bạn đang chat cùng, không bao giờ được ghi vào log
   của hub hay chia sẻ qua link chỉ-xem. Xóa hội thoại là mất hẳn.
@@ -589,10 +591,10 @@ Danh sách `profiles` sẽ thay thế các profile built-in, nên hãy giữ l�
 - **Truy cập công khai phải tự bật và không bao giờ ẩn danh.** Trên host công khai, dashboard cần tài khoản
   (cookie `Secure; HttpOnly; SameSite=Strict`, CSRF token, giới hạn tần suất đăng nhập và khóa tạm) và `/v1/*`
   cần hub key. Admin token bị từ chối ở đó.
-- **Không telemetry.** 9AIHub chỉ nói chuyện với các nhà cung cấp bạn cấu hình: không analytics, không báo cáo
+- **Không telemetry.** 9Hub chỉ nói chuyện với các nhà cung cấp bạn cấu hình: không analytics, không báo cáo
   crash. Ngoại lệ duy nhất là việc kiểm tra [catalog model](../../docs/catalog.md) (có thể tắt): mỗi ngày một
   `GET` ẩn danh tới một file công khai có chữ ký trên GitHub (không định danh, chỉ có
-  `User-Agent: 9aihub/<version>`). Tắt bằng `[catalog] auto_update = false`.
+  `User-Agent: 9hub/<version>`). Tắt bằng `[catalog] auto_update = false`.
 
 Phát hiện lỗ hổng? Xem [SECURITY.md](../../SECURITY.md).
 
@@ -600,7 +602,7 @@ Phát hiện lỗ hổng? Xem [SECURITY.md](../../SECURITY.md).
 
 ## Gói thuê bao & Điều khoản dịch vụ
 
-9AIHub **không bao giờ đọc, lưu hay proxy OAuth token của gói thuê bao** (Claude Pro/Max, ChatGPT Plus
+9Hub **không bao giờ đọc, lưu hay proxy OAuth token của gói thuê bao** (Claude Pro/Max, ChatGPT Plus
 và tương tự). Nó làm việc với **API key chính thức** của từng nhà cung cấp.
 
 Gói thuê bao cá nhân được cấp phép cho ứng dụng của chính nhà cung cấp. Ví dụ, Anthropic không cho phép
@@ -614,14 +616,14 @@ Cho token thuê bao đi qua proxy sẽ đặt tài khoản của bạn vào rủ
 ### CLI Bridge (thử nghiệm, phải tự bật)
 
 *CLI Bridge* chạy **CLI chính thức do bạn tự cài, không chỉnh sửa** (Claude Code `claude -p`, `codex exec`,
-Gemini CLI), đăng nhập bằng luồng của chính nhà cung cấp. 9AIHub chỉ khởi chạy CLI như một tiến trình con,
+Gemini CLI), đăng nhập bằng luồng của chính nhà cung cấp. 9Hub chỉ khởi chạy CLI như một tiến trình con,
 trong một thư mục tạm trống, với công cụ riêng của CLI bị tắt hoặc giới hạn. Nó không bao giờ đọc file
 thông tin đăng nhập của CLI.
 
 ```sh
 claude login                      # the vendor's own sign-in, once
-9aihub bridge test claude-cli
-9aihub bridge enable claude-cli   # then use hub/subscription or claude-cli/default
+9hub bridge test claude-cli
+9hub bridge enable claude-cli   # then use hub/subscription or claude-cli/default
 ```
 
 Giới hạn cần biết: chỉ text (request có tool của client mặc định bỏ qua bridge), mỗi request mất vài giây khởi
@@ -643,15 +645,15 @@ Ngoài phạm vi: nhà cung cấp "miễn phí" kiểu cào web, chặn bắt MI
 
 ## Câu hỏi thường gặp
 
-### 9AIHub có miễn phí và mã nguồn mở không?
+### 9Hub có miễn phí và mã nguồn mở không?
 
-Có. Mã nguồn theo giấy phép MIT và nằm trên GitHub. Bản thân 9AIHub không tốn đồng nào: bạn trả tiền
+Có. Mã nguồn theo giấy phép MIT và nằm trên GitHub. Bản thân 9Hub không tốn đồng nào: bạn trả tiền
 trực tiếp cho nhà cung cấp theo mức dùng bằng API key của mình, hoặc dùng free tier (xem
 [Code miễn phí](#code-for-free)) và model cục bộ qua Ollama.
 
 ### Nó có gửi prompt của tôi đi đâu khác ngoài nhà cung cấp tôi chọn không?
 
-Không. Không có máy chủ 9AIHub nào đứng giữa. Router chạy trên máy bạn, bind vào `127.0.0.1`
+Không. Không có máy chủ 9Hub nào đứng giữa. Router chạy trên máy bạn, bind vào `127.0.0.1`
 và gửi thẳng từng request tới nhà cung cấp mà profile của bạn chọn. Không có telemetry, và sổ cái chỉ
 lưu metadata, không bao giờ lưu prompt hay câu trả lời. Prompt gửi tới nhà cung cấp cloud thì đương nhiên
 rời khỏi máy bạn, vì nhà cung cấp phải đọc nó, nhưng API key và token trong đó đã được
@@ -661,14 +663,14 @@ Xem [Quyền riêng tư & bảo mật](#privacy--security).
 ### Những công cụ nào dùng được?
 
 Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid và DeepSeek Harness kết nối tự động. Cline, Roo Code,
-Kilo Code, Continue, Zed, Crush, Goose và Aider cần vài bước thủ công mà 9AIHub in sẵn cho bạn.
+Kilo Code, Continue, Zed, Crush, Goose và Aider cần vài bước thủ công mà 9Hub in sẵn cho bạn.
 Mọi công cụ khác nói được OpenAI Chat Completions, OpenAI Responses API hoặc Anthropic Messages cũng chạy.
 Riêng Cursor thì không, vì nó gọi endpoint tùy chỉnh từ máy chủ của họ.
 Xem [Công cụ được hỗ trợ](#supported-tools).
 
 ### Tôi có dùng được gói thuê bao Claude hay ChatGPT không?
 
-Không qua token của gói. 9AIHub làm việc với API key chính thức và không bao giờ đọc, lưu hay proxy OAuth token
+Không qua token của gói. 9Hub làm việc với API key chính thức và không bao giờ đọc, lưu hay proxy OAuth token
 của gói thuê bao. [CLI Bridge](#cli-bridge-experimental-opt-in) (thử nghiệm, phải tự bật) thay vào đó điều khiển
 CLI chính thức do bạn tự cài. Ngoài ra hãy dùng API key, free tier hoặc model cục bộ.
 Xem [Gói thuê bao & Điều khoản dịch vụ](#subscriptions--terms-of-service).

@@ -172,7 +172,7 @@ pub fn otpauth_uri(secret_b32: &str, username: &str) -> String {
             .collect::<String>()
     };
     format!(
-        "otpauth://totp/9AIHub:{}?secret={secret_b32}&issuer=9AIHub&algorithm=SHA1&digits=6&period=30",
+        "otpauth://totp/9Hub:{}?secret={secret_b32}&issuer=9Hub&algorithm=SHA1&digits=6&period=30",
         enc(username)
     )
 }
@@ -227,6 +227,6 @@ mod tests {
             sha256_hex("abc"),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
-        assert!(otpauth_uri("ABC", "a b").starts_with("otpauth://totp/9AIHub:a%20b?secret=ABC"));
+        assert!(otpauth_uri("ABC", "a b").starts_with("otpauth://totp/9Hub:a%20b?secret=ABC"));
     }
 }

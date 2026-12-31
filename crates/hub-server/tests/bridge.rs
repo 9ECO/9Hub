@@ -52,7 +52,7 @@ fn ran(dir: &Path) -> usize {
 
 /// Start a hub whose config.toml has `extra` appended (e.g. `[bridges.claude-cli]`).
 async fn hub_with(extra: &str) -> Hub {
-    std::env::set_var("NINEAIHUB_SECRETS", "file");
+    std::env::set_var("NINEHUB_SECRETS", "file");
     let dir = tempfile::tempdir().expect("tempdir");
     std::fs::write(dir.path().join("config.toml"), extra).unwrap();
     let handle = start(ServerOptions {
@@ -214,7 +214,7 @@ async fn enable_via_api_then_serve_stream_and_json_at_zero_cost() {
                           "messages": [{"role": "user", "content": "hi"}]}))
         .await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-route"], "claude-cli/default");
+    assert_eq!(r.headers()["x-9hub-route"], "claude-cli/default");
     let v: Value = r.json().await.unwrap();
     assert_eq!(text_of(&v), "Hello from Claude");
     assert_eq!(v["usage"]["output_tokens"], 5);
@@ -250,7 +250,7 @@ async fn auth_error_is_credential_with_login_hint_and_falls_back() {
     bridge_then_api(&hub, "claude-cli", &mock).await;
     let r = hub.anthropic(msg(false)).await;
     assert_eq!(r.status(), 200);
-    assert_eq!(r.headers()["x-9aihub-attempts"], "2");
+    assert_eq!(r.headers()["x-9hub-attempts"], "2");
     assert_eq!(text_of(&r.json().await.unwrap()), "from api");
     let logs = hub.logs(1).await;
     let reason = logs[0]["route_reason"].as_str().unwrap();

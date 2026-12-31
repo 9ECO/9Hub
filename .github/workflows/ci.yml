@@ -18,7 +18,7 @@ env:
   CARGO_INCREMENTAL: 0
   RUST_BACKTRACE: 1
   # Tests must never touch a real keychain or the developer's config.
-  NINEAIHUB_SECRETS: file
+  NINEHUB_SECRETS: file
 
 jobs:
   rust:

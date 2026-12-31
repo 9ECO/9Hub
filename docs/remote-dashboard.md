@@ -1,6 +1,6 @@
 # Remote dashboard: watch your hub from a phone or another computer
 
-9AIHub serves its dashboard in the browser, and it can give you a **read-only link** to open it from
+9Hub serves its dashboard in the browser, and it can give you a **read-only link** to open it from
 your phone, a laptop or a teammate's machine. People with the link can watch the traffic. They can't
 change anything, and they never see keys, prompts or replies.
 
@@ -14,11 +14,11 @@ Sharing is **off by default**. It stays off until you turn it on.
 ## Quick start
 
 ```sh
-9aihub serve                       # in one terminal
-9aihub share                       # creates the viewer token and prints the link
+9hub serve                       # in one terminal
+9hub share                       # creates the viewer token and prints the link
 ```
 
-`9aihub share` prints something like:
+`9hub share` prints something like:
 
 ```
 Read-only dashboard links (anyone with a link can watch usage; nothing can be changed):
@@ -37,14 +37,14 @@ rotate it or revoke it.
 
 Use [public access](remote-access.md): your own domain through a Cloudflare Tunnel (or a quick
 `trycloudflare.com` address), with accounts for the dashboard and hub keys for the API.
-`9aihub share --tunnel cloudflare` now starts a quick public-access tunnel, and the dashboard there
+`9hub share --tunnel cloudflare` now starts a quick public-access tunnel, and the dashboard there
 asks for a sign-in. It no longer prints a view-only link, because those links don't work through tunnels.
 
 On your local network, a view-only link works when the hub listens on a LAN address
-(`host = "0.0.0.0"` in `config.toml`, plus the address in `NINEAIHUB_ALLOWED_HOSTS`). Record
-other names the LAN uses with `9aihub share --host <name>`.
+(`host = "0.0.0.0"` in `config.toml`, plus the address in `NINEHUB_ALLOWED_HOSTS`). Record
+other names the LAN uses with `9hub share --host <name>`.
 
-`9aihub share --tunnel tailscale` still prints the `tailscale serve` command. Tailscale Serve adds
+`9hub share --tunnel tailscale` still prints the `tailscale serve` command. Tailscale Serve adds
 forwarding headers, though, so the hub treats those requests as remote: everybody signs in, and the
 tailnet name is served only while public access is on.
 
@@ -52,8 +52,8 @@ tailnet name is served only while public access is on.
 
 | Command | Effect |
 |---|---|
-| `9aihub share --rotate` | Creates a new token. Old links stop working at once. |
-| `9aihub share --revoke` | Deletes the token and forgets the view hosts. Every link stops working, and sharing is off. |
+| `9hub share --rotate` | Creates a new token. Old links stop working at once. |
+| `9hub share --revoke` | Deletes the token and forgets the view hosts. Every link stops working, and sharing is off. |
 | Settings → Share dashboard | The same actions from the desktop app (`POST`/`DELETE /api/share`). |
 
 If the hub is running, the CLI applies these changes through the admin API, so they take effect
@@ -84,7 +84,7 @@ There are three secrets, and each works only on its own routes:
 - **Separate API.** The viewer API (`/view/api/*`) only has `GET` endpoints, and every response is
   redacted on the server. Neither the admin token nor the proxy key works there, and the viewer
   token doesn't work on `/api/*` or `/v1/*`.
-- **Host allowlist.** Extra host names (`view_hosts` in `config.toml`, `NINEAIHUB_VIEW_HOSTS`, the
+- **Host allowlist.** Extra host names (`view_hosts` in `config.toml`, `NINEHUB_VIEW_HOSTS`, the
   public host name) pass the allowlist only while public access is on, and requests on them count as
   public: sign-in or a hub key is required, and `/view/*` answers `403`. Other host names get `421`,
   which defends against DNS rebinding.
@@ -98,19 +98,19 @@ There are three secrets, and each works only on its own routes:
   `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`. Viewer API responses also
   carry `Cache-Control: no-store`.
 - **Admin access in the browser** works only on the hub's own computer. Open
-  `http://127.0.0.1:31391/` and paste the admin token (`9aihub key --show`).
+  `http://127.0.0.1:31391/` and paste the admin token (`9hub key --show`).
 
 ## Where the web UI comes from
 
-Release builds of the `9aihub` CLI embed the dashboard: the `embed-ui` cargo feature compiles
+Release builds of the `9hub` CLI embed the dashboard: the `embed-ui` cargo feature compiles
 `apps/desktop/dist` into the binary. To build it yourself:
 
 ```sh
 pnpm -C apps/desktop install && pnpm -C apps/desktop build
-cargo build --release -p nineaihub --features embed-ui
+cargo build --release -p ninehub --features embed-ui
 ```
 
 Without the feature, or without a built `dist`, the binary works the same but serves no UI at `/`.
-The build only prints a warning. `NINEAIHUB_UI_DIR=/path/to/dist` serves a UI from disk, and it
+The build only prints a warning. `NINEHUB_UI_DIR=/path/to/dist` serves a UI from disk, and it
 always takes precedence over the embedded copy. The desktop app's hub embeds the UI too, so links
 created from the desktop app work the same way.

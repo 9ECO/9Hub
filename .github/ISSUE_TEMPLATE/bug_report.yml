@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in 9AIHub doesn't work as expected
+description: Something in 9Hub doesn't work as expected
 labels: ["bug", "triage"]
 body:
   - type: markdown
@@ -19,7 +19,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. `9aihub connect claude-code`
+        1. `9hub connect claude-code`
         2. Run `claude` and ask …
         3. See error …
     validations:
@@ -64,13 +64,13 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: "`9aihub doctor` output"
+      label: "`9hub doctor` output"
       render: text
   - type: input
     id: version
     attributes:
-      label: 9AIHub version
-      placeholder: "9aihub --version, or the desktop app's Settings page"
+      label: 9Hub version
+      placeholder: "9hub --version, or the desktop app's Settings page"
     validations:
       required: true
   - type: dropdown
