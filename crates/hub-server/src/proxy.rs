@@ -190,6 +190,31 @@ struct Failure {
     overloaded: bool,
 }
 
+/// A non-2xx upstream answer, kept so it can be returned to the client unchanged.
+struct UpstreamError {
+    status: u16,
+    raw: Vec<u8>,
+    ctype: String,
+    msg: String,
+    logged: String,
+    /// The upstream speaks the client's format: the body can be passed through.
+    same_wire: bool,
+}
+
+impl UpstreamError {
+    fn into_response(self, fmt: WireFormat) -> Response {
+        let code = StatusCode::from_u16(self.status).unwrap_or(StatusCode::BAD_REQUEST);
+        if !self.same_wire {
+            return (code, Json(encode_error(fmt, self.status, &self.msg))).into_response();
+        }
+        let mut r = (code, Body::from(self.raw)).into_response();
+        if let Ok(v) = HeaderValue::from_str(&self.ctype) {
+            r.headers_mut().insert(header::CONTENT_TYPE, v);
+        }
+        r
+    }
+}
+
 /// A mid-stream upstream failure.
 struct StreamErr {
     message: String,
@@ -504,6 +529,7 @@ fn class_label(c: ErrorClass) -> &'static str {
         ErrorClass::Credential => "credential",
         ErrorClass::RateLimit => "rate limited",
         ErrorClass::Transient => "transient",
+        ErrorClass::ModelUnavailable => "model unavailable",
         ErrorClass::ContextOverflow => "context overflow",
         ErrorClass::Request => "request error",
     }
@@ -747,17 +773,25 @@ pub(crate) async fn handle(
             if matches!(f.error, RouteError::AllUnavailable(_)) && !f.cooling.is_empty() {
                 // Every candidate is cooling down locally. A transient cooldown is a
                 // ranking signal, not a block, when nothing else exists: try the
-                // soonest one once. Pure rate limits → 429 + Retry-After.
+                // soonest one once. Rate limits → 429 + Retry-After. Only unavailable
+                // models left → ask again, so the client sees the provider's own error.
                 if let Some(c) = f.cooling.iter().find(|c| c.class == ErrorClass::Transient) {
                     vec![c.attempt.clone()]
-                } else {
-                    let soonest = f.cooling[0].remaining;
+                } else if let Some(soonest) = f
+                    .cooling
+                    .iter()
+                    .filter(|c| c.class == ErrorClass::RateLimit)
+                    .map(|c| c.remaining)
+                    .min()
+                {
                     let msg = format!(
                         "all candidates are rate limited; retry in {}s ({})",
                         soonest.as_secs() + u64::from(soonest.subsec_nanos() > 0),
                         f.error
                     );
                     return ctx.fail_with(429, &msg, Some(soonest));
+                } else {
+                    vec![f.cooling[0].attempt.clone()]
                 }
             } else {
                 let e = f.error;
@@ -802,6 +836,8 @@ async fn run_attempts(
     let fmt = ctx.fmt;
     let warning = ctx.warning();
     let mut failures: Vec<Failure> = Vec::new();
+    // Last "model unavailable" answer, returned as is when no candidate did better.
+    let mut unavailable: Option<(Attempt, usize, UpstreamError)> = None;
 
     let registry = st.registry();
     let approx_input = req.approx_input_tokens();
@@ -967,6 +1003,7 @@ async fn run_attempts(
             let logged = util::scrub(&msg);
             let raw_text = String::from_utf8_lossy(&raw);
             let class = classify(status, &raw_text);
+            let overloaded = status == 529 || raw_text.contains("overloaded_error");
             report_failure(
                 &st,
                 a,
@@ -981,29 +1018,31 @@ async fn run_attempts(
                 "upstream error"
             );
             let summary = format!("{who}: HTTP {status} {} ({logged})", class_label(class));
+            let upstream_error = UpstreamError {
+                status,
+                raw,
+                ctype,
+                msg,
+                logged,
+                same_wire: provider.wire == fmt,
+            };
             if class.should_fallback() {
                 failures.push(Failure {
                     summary,
                     class,
                     retry_after,
-                    overloaded: status == 529 || raw_text.contains("overloaded_error"),
+                    overloaded,
                 });
+                if class == ErrorClass::ModelUnavailable {
+                    unavailable = Some((a.clone(), n, upstream_error));
+                }
                 continue;
             }
             // Request-at-fault: return the real upstream error, no fallback.
             ctx.set_attempt(a, n);
             ctx.log.route_reason = explain(&a.reason, &failures);
-            ctx.finish(status, Some(logged));
-            let code = StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST);
-            let mut out = if provider.wire == fmt {
-                let mut r = (code, Body::from(raw)).into_response();
-                if let Ok(v) = HeaderValue::from_str(&ctype) {
-                    r.headers_mut().insert(header::CONTENT_TYPE, v);
-                }
-                r
-            } else {
-                (code, Json(encode_error(fmt, status, &msg))).into_response()
-            };
+            ctx.finish(status, Some(upstream_error.logged.clone()));
+            let mut out = upstream_error.into_response(fmt);
             route_headers(&mut out, a, n);
             return out;
         }
@@ -1123,12 +1162,32 @@ async fn run_attempts(
     }
 
     // Every attempt failed (or was skipped).
-    let all_quota = !failures.is_empty()
-        && failures
+    // No provider serves the model: the provider's own error is the useful answer.
+    if failures
+        .iter()
+        .all(|f| f.class == ErrorClass::ModelUnavailable)
+    {
+        if let Some((a, n, e)) = unavailable {
+            failures.pop();
+            ctx.set_attempt(&a, n);
+            ctx.log.route_reason = explain(&a.reason, &failures);
+            ctx.finish(e.status, Some(e.logged.clone()));
+            let mut out = e.into_response(fmt);
+            route_headers(&mut out, &a, n);
+            return out;
+        }
+    }
+    // Unavailable models say nothing about when to retry, so the others decide the status.
+    let retryable: Vec<&Failure> = failures
+        .iter()
+        .filter(|f| f.class != ErrorClass::ModelUnavailable)
+        .collect();
+    let all_quota = !retryable.is_empty()
+        && retryable
             .iter()
             .all(|f| matches!(f.class, ErrorClass::Credential | ErrorClass::RateLimit));
-    let overloaded = failures.iter().any(|f| f.overloaded)
-        && failures
+    let overloaded = retryable.iter().any(|f| f.overloaded)
+        && retryable
             .iter()
             .all(|f| matches!(f.class, ErrorClass::Transient | ErrorClass::RateLimit));
     let status = if all_quota {

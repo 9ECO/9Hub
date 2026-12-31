@@ -387,6 +387,66 @@ async fn all_attempts_failing_returns_503_in_client_format() {
 }
 
 #[tokio::test]
+async fn unavailable_model_falls_back_and_keeps_the_key() {
+    let hub = hub().await;
+    let oa = MockServer::start().await;
+    let an = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(404).set_body_json(json!({"error": {
+            "message": "The model `gpt-6-luna` does not exist", "code": "model_not_found"}})))
+        .expect(1)
+        .mount(&oa)
+        .await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(anthropic_message("saved")))
+        .expect(2)
+        .mount(&an)
+        .await;
+    hub.add_account("openai", "A", &oa).await;
+    hub.add_account("anthropic", "B", &an).await;
+    let r = hub
+        .set_profiles(
+            json!({"default_profile": "t", "profiles": [{"id": "t", "description": "test",
+            "tiers": [{"name": "one", "targets": ["openai/gpt-6-luna"]},
+                      {"name": "two", "targets": ["anthropic/claude-haiku-5-5"]}]}]}),
+        )
+        .await;
+    assert!(r.status().is_success(), "{}", r.text().await.unwrap());
+    // The second request skips the unavailable model (the 404 mock expects one call).
+    for attempts in ["2", "1"] {
+        let r = hub
+            .openai(json!({"model": "hub/t", "messages": [{"role": "user", "content": "hi"}]}))
+            .await;
+        assert_eq!(r.status(), 200);
+        assert_eq!(r.headers()["x-9aihub-attempts"], attempts);
+    }
+    hub.handle.shutdown().await;
+}
+
+#[tokio::test]
+async fn unavailable_model_without_alternative_returns_the_upstream_error() {
+    let hub = hub().await;
+    let a = MockServer::start().await;
+    let err = json!({"error": {"message": "no such model", "code": "model_not_found"}});
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(404).set_body_json(err.clone()))
+        .expect(2)
+        .mount(&a)
+        .await;
+    hub.add_account("openai", "A", &a).await;
+    // Also while the model is cooling down: never a misleading 429 or 503.
+    for _ in 0..2 {
+        let r = hub
+            .openai(json!({"model": "openai/gpt-6-luna",
+                           "messages": [{"role": "user", "content": "hi"}]}))
+            .await;
+        assert_eq!(r.status(), 404);
+        assert_eq!(r.json::<Value>().await.unwrap(), err);
+    }
+    hub.handle.shutdown().await;
+}
+
+#[tokio::test]
 async fn all_rate_limited_returns_429() {
     let hub = hub().await;
     let a = MockServer::start().await;

@@ -168,9 +168,10 @@ and reports it back to the router:
 
 | Class | Triggered by | Effect on the account | Try next candidate? |
 |---|---|---|---|
-| `credential` | 401, 402, 403; 429 or any 4xx whose body mentions quota/credit (`insufficient_quota`, `credit balance`, …) | Whole key cools down **10 min**, or **60 min** for quota/credit/402 problems | Yes |
+| `credential` | 401, 402, 403 (unless the 403 refuses one model); 429 or any 4xx whose body mentions quota/credit (`insufficient_quota`, `credit balance`, …) | Whole key cools down **10 min**, or **60 min** for quota/credit/402 problems | Yes |
 | `rate_limit` | 429 without quota text | That key + model cools down: `Retry-After` if sent (capped at 1 h), else exponential backoff 2 s, 4 s, 8 s … capped at **4 min** | Yes |
-| `transient` | 5xx, 529 overloaded, 408, timeouts, connection errors | That key + model: backoff 5 s, 10 s … capped at **60 s** (or `Retry-After` if longer) | Yes |
+| `transient` | 5xx, 529 overloaded, 408, timeouts, connection errors; a 4xx whose body reports capacity (`concurrency limit`, `overloaded`, …) | That key + model: backoff 5 s, 10 s … capped at **60 s** (or `Retry-After` if longer) | Yes |
+| `model_unavailable` | 404 that names the model, 410, a 4xx such as `model_not_found` or `model_decommissioned`, a 403 that refuses access to one model | That key + model cools down **10 min**; the key keeps serving its other models | Yes. If no candidate has the model, the provider's error is returned unchanged. |
 | `context_overflow` | 400/413/422 (or 5xx) whose body says the prompt exceeds the context window | **None.** The key is fine. | Yes (automatic reroute to a larger-context model is planned) |
 | `request` | Any other 4xx: your request is invalid | **None** | **No.** The upstream error is returned to the client unchanged. |
 

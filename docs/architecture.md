@@ -59,7 +59,7 @@ Failure modes:
   do no I/O. The router takes `now: Instant` as a parameter. All of it is table- and golden-tested.
 - **Data-driven providers.** A provider is a TOML file ([ADR-002](../.10x/adrs/002-declarative-provider-registry.md)).
   Rust code exists per *wire format*, not per provider.
-- **Two-class errors.** Credential/rate-limit/transient problems cool down a key; request problems
+- **Two-class errors.** Credential, rate-limit, transient and model-unavailable problems cool down a key (or that key + model); request problems
   never do and are returned verbatim ([ADR-003](../.10x/adrs/003-routing-profiles-and-error-classes.md)).
 - **One UI, two hosts.** The desktop app uses the HTTP admin API, not Tauri IPC, so it can be served
   headless later ([ADR-004](../.10x/adrs/004-desktop-tauri-embedded-server.md)).
