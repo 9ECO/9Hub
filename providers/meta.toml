@@ -7,8 +7,8 @@
 # and has no separate write price, so cache_write_per_mtok equals the input price.
 # Meta publishes no output limit for Muse Wonder and Muse Spark, so max_output is left out there.
 # The -contributor models were removed from the API on 2026-12-16.
-# Quirks: Chat Completions answers 400 to `stop` (the hub leaves it out), `logprobs` and n > 1;
-# reasoning cannot be turned off.
+# Quirks: Chat Completions answers 400 to `stop`, `logprobs`, n > 1 and a few more; the hub
+# leaves them out (MUSE_REJECTS in hub-translate). Reasoning cannot be turned off.
 id = "meta"
 name = "Meta Model API"
 wire = "openai-chat"

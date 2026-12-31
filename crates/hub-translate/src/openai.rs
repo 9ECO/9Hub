@@ -225,10 +225,22 @@ fn is_reasoning_model(model: &str) -> bool {
             || model.starts_with("gpt-5"))
 }
 
-/// Muse models on the Meta Model API answer 400 to `stop`
-/// (<https://dev.meta.ai/docs/protocols/chat-completions>). Gateways use `vendor/model` ids and
-/// are left alone.
-fn rejects_stop(model: &str) -> bool {
+/// Fields that Muse models on the Meta Model API answer with a 400
+/// (<https://dev.meta.ai/docs/protocols/chat-completions>).
+const MUSE_REJECTS: &[&str] = &[
+    "stop",
+    "n",
+    "logprobs",
+    "top_logprobs",
+    "logit_bias",
+    "prediction",
+    "modalities",
+    "audio",
+    "web_search_options",
+];
+
+/// Muse on Meta's own API. Gateways use `vendor/model` ids and are left alone.
+fn is_muse(model: &str) -> bool {
     model.starts_with("muse-")
 }
 
@@ -265,7 +277,7 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
             body.insert("top_p".into(), crate::util::f32_json(p));
         }
     }
-    if !req.stop.is_empty() && !rejects_stop(upstream_model) {
+    if !req.stop.is_empty() {
         body.insert("stop".into(), json!(req.stop));
     }
     if req.stream {
@@ -308,6 +320,9 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
         }
     }
     merge_extra(&mut body, req, WireFormat::OpenaiChat);
+    if is_muse(upstream_model) {
+        body.retain(|k, _| !MUSE_REJECTS.contains(&k.as_str()));
+    }
     Ok(Value::Object(body))
 }
 
