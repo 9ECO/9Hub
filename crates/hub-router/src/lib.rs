@@ -324,7 +324,8 @@ pub struct CoolingCandidate {
     pub attempt: Attempt,
     /// Time until the cooldown expires.
     pub remaining: Duration,
-    /// [`ErrorClass::RateLimit`] or [`ErrorClass::Transient`].
+    /// [`ErrorClass::RateLimit`], [`ErrorClass::Transient`] or
+    /// [`ErrorClass::ModelUnavailable`].
     pub class: ErrorClass,
 }
 
@@ -353,12 +354,15 @@ pub enum RouteError {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ErrorClass {
-    /// 401/403/402: key invalid, revoked, or out of credit → long cooldown on the account.
+    /// 401/402/403: key invalid, revoked, or out of credit → long cooldown on the account.
     Credential,
     /// 429 / quota / rate-limit text → backoff cooldown on account+model.
     RateLimit,
     /// 5xx, 529 overloaded, timeouts, connection errors → short cooldown, try next.
     Transient,
+    /// The provider does not serve this model to this key (retired, renamed, unknown, or
+    /// no access) → cooldown on account+model only, try next.
+    ModelUnavailable,
     /// Context window exceeded → no cooldown; try a candidate with larger context.
     ContextOverflow,
     /// Other 4xx caused by the request itself → no cooldown, return error to client.
@@ -391,6 +395,44 @@ const QUOTA_PHRASES: &[&str] = &[
     "insufficient balance",
 ];
 
+/// 4xx texts that say this provider cannot serve the *model*. Kept narrow: a client
+/// mistake must stay [`ErrorClass::Request`].
+const MODEL_GONE_PHRASES: &[&str] = &[
+    "model_not_found",
+    "model_decommissioned",
+    "has been decommissioned",
+    "model not found",
+    "model not exist",
+    "model does not exist",
+    "unknown model",
+    "no such model",
+    "is not a valid model",
+    "invalid model:",
+    "invalid model name",
+    "no endpoints found",
+    "unavailable for free",
+];
+
+/// 403 texts that refuse one model rather than the key.
+const MODEL_ACCESS_PHRASES: &[&str] = &[
+    "model_not_found",
+    "access to model",
+    "access to the model",
+    "access to this model",
+    "access this model",
+    "access the model",
+    "not allowed to sample from this model",
+];
+
+/// Capacity problems that some providers report as a 4xx.
+const CAPACITY_PHRASES: &[&str] = &[
+    "concurrency limit",
+    "at capacity",
+    "overloaded",
+    "temporarily unavailable",
+    "try again later",
+];
+
 fn contains_any(haystack_lower: &str, needles: &[&str]) -> bool {
     needles.iter().any(|n| haystack_lower.contains(n))
 }
@@ -401,6 +443,7 @@ pub fn classify(status: u16, body: &str) -> ErrorClass {
     let overflow = contains_any(&body, CONTEXT_PHRASES);
     let quota = contains_any(&body, QUOTA_PHRASES);
     match status {
+        403 if !quota && contains_any(&body, MODEL_ACCESS_PHRASES) => ErrorClass::ModelUnavailable,
         401..=403 => ErrorClass::Credential,
         429 if quota => ErrorClass::Credential,
         429 => ErrorClass::RateLimit,
@@ -409,6 +452,12 @@ pub fn classify(status: u16, body: &str) -> ErrorClass {
         400 | 413 | 422 if overflow => ErrorClass::ContextOverflow,
         // e.g. Anthropic returns 400 "credit balance is too low".
         400..=499 if quota => ErrorClass::Credential,
+        400..=499 if contains_any(&body, CAPACITY_PHRASES) => ErrorClass::Transient,
+        410 => ErrorClass::ModelUnavailable,
+        // The hub picks the endpoint, so a 404 that names the model is about the route
+        // (Anthropic: "model: x"; Gemini: "models/x is not found").
+        404 if body.contains("model") => ErrorClass::ModelUnavailable,
+        400..=499 if contains_any(&body, MODEL_GONE_PHRASES) => ErrorClass::ModelUnavailable,
         400..=499 => ErrorClass::Request,
         _ => ErrorClass::Transient,
     }
@@ -509,19 +558,20 @@ const TRANSIENT_BASE: Duration = Duration::from_secs(5);
 const TRANSIENT_CAP: Duration = Duration::from_secs(60);
 const CREDENTIAL_COOLDOWN: Duration = Duration::from_secs(10 * 60);
 const QUOTA_COOLDOWN: Duration = Duration::from_secs(60 * 60);
+const MODEL_UNAVAILABLE_COOLDOWN: Duration = Duration::from_secs(10 * 60);
 const LAST_ERROR_MAX_CHARS: usize = 300;
 
 #[derive(Debug, Default)]
 struct Health {
     /// Whole-account cooldown (credential problems).
     account_until: Option<Instant>,
-    /// Per-model cooldowns (rate limits, transient errors).
+    /// Per-model cooldowns (rate limits, transient errors, unavailable models).
     model_until: HashMap<String, Instant>,
     /// Consecutive rate-limit failures per model (drives exponential backoff).
     rate_streak: HashMap<String, u32>,
     /// Consecutive transient failures per model.
     transient_streak: HashMap<String, u32>,
-    /// Why each model is cooling down (RateLimit or Transient).
+    /// Why each model is cooling down (RateLimit, Transient or ModelUnavailable).
     model_class: HashMap<String, ErrorClass>,
     last_error: Option<String>,
     ewma: Option<f64>,
@@ -1390,6 +1440,12 @@ impl Router {
                         h.model_class.insert(model.clone(), ErrorClass::Transient);
                         h.model_until.insert(model, now + delay);
                     }
+                    ErrorClass::ModelUnavailable => {
+                        h.model_class
+                            .insert(model.clone(), ErrorClass::ModelUnavailable);
+                        h.model_until
+                            .insert(model, now + MODEL_UNAVAILABLE_COOLDOWN);
+                    }
                     ErrorClass::Credential => {
                         let lower = message.to_ascii_lowercase();
                         let delay = if lower.contains("402") || contains_any(&lower, QUOTA_PHRASES)
@@ -2101,6 +2157,28 @@ mod tests {
     }
 
     #[test]
+    fn unavailable_model_cools_only_that_model() {
+        let r = router();
+        let now = Instant::now();
+        let plan = r.plan(&req("hub/main"), now).expect("plan");
+        let bad = &plan[0];
+        r.report(bad, &fail(ErrorClass::ModelUnavailable, None), now);
+        let again = r.plan(&req("hub/main"), now).expect("plan");
+        assert!(!again
+            .iter()
+            .any(|a| a.account_id == bad.account_id && a.model == bad.model));
+        // The same key still serves its other models.
+        let other = r.plan(&req("alpha/alpha-small"), now).expect("plan");
+        assert!(other.iter().any(|a| a.account_id == bad.account_id));
+        // And the model comes back after the cooldown.
+        let later = now + MODEL_UNAVAILABLE_COOLDOWN + Duration::from_secs(1);
+        let back = r.plan(&req("hub/main"), later).expect("plan");
+        assert!(back
+            .iter()
+            .any(|a| a.account_id == bad.account_id && a.model == bad.model));
+    }
+
+    #[test]
     fn credential_cooldown_blocks_whole_account() {
         let r = router();
         let now = Instant::now();
@@ -2586,7 +2664,36 @@ mod tests {
             (422, "Maximum Context exceeded", ContextOverflow),
             (413, "payload too large", Request),
             (400, "invalid tool schema", Request),
-            (404, "model not found", Request),
+            (404, "model not found", ModelUnavailable),
+            (
+                404,
+                r#"{"type":"error","error":{"type":"not_found_error","message":"model: claude-x"}}"#,
+                ModelUnavailable,
+            ),
+            (
+                404,
+                "models/gemini-x is not found for API version v1beta",
+                ModelUnavailable,
+            ),
+            (404, "File not found: file_123", Request),
+            (404, "", Request),
+            (410, "gone", ModelUnavailable),
+            (400, "x/y is not a valid model ID", ModelUnavailable),
+            (400, r#"{"code":"model_decommissioned"}"#, ModelUnavailable),
+            (
+                403,
+                "Project `p` does not have access to model `gpt-x`",
+                ModelUnavailable,
+            ),
+            (403, "insufficient credits to access this model", Credential),
+            (401, "no access to model", Credential),
+            (
+                400,
+                "Model 'glm-x' is at its concurrency limit (8)",
+                Transient,
+            ),
+            (400, "temperature is not supported with this model", Request),
+            (400, "tool 'x' does not exist", Request),
             (422, "unprocessable", Request),
         ];
         for (status, body, want) in cases {

@@ -33,6 +33,14 @@ configuration.
   (no network, reads a downloaded file). See [docs/model-radar.md](docs/model-radar.md) and
   [ADR-020](.10x/adrs/020-model-radar.md).
 
+### Fixed
+
+- **Fallback when a model is gone or full**: a retired, renamed or unknown model (404, 410,
+  `model_not_found`, `model_decommissioned`, …) and capacity errors sent as a 4xx now move to the
+  next candidate instead of ending the request. A 403 that refuses one model cools down that model
+  for the key, not the whole key. If no candidate has the model, the provider's own error is
+  still returned unchanged.
+
 ## [0.3.0] - 2026-12-24
 
 The team and free-tier release. Highlights:
