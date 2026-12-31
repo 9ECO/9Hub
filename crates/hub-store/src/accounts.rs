@@ -116,11 +116,14 @@ pub struct KeyUsage {
     pub input_tokens: u64,
     pub output_tokens: u64,
     pub cost_usd: f64,
+    /// Prompt-cache reads and writes (not part of `input_tokens`).
+    pub cache_tokens: u64,
 }
 
 impl KeyUsage {
+    /// Tokens counted towards a key's token limits: everything the provider processed.
     pub fn tokens(&self) -> u64 {
-        self.input_tokens + self.output_tokens
+        self.input_tokens + self.cache_tokens + self.output_tokens
     }
 }
 
@@ -211,6 +214,7 @@ fn row_to_usage(r: &Row<'_>, off: usize) -> rusqlite::Result<KeyUsage> {
         input_tokens: to_u64(r.get::<_, Option<i64>>(off + 2)?.unwrap_or(0)),
         output_tokens: to_u64(r.get::<_, Option<i64>>(off + 3)?.unwrap_or(0)),
         cost_usd: r.get::<_, Option<f64>>(off + 4)?.unwrap_or(0.0),
+        cache_tokens: to_u64(r.get::<_, Option<i64>>(off + 5)?.unwrap_or(0)),
     })
 }
 
@@ -219,7 +223,8 @@ fn to_i64(v: u64) -> i64 {
 }
 
 const USAGE_COLS: &str =
-    "SUM(requests), SUM(errors), SUM(input_tokens), SUM(output_tokens), SUM(cost_usd)";
+    "SUM(requests), SUM(errors), SUM(input_tokens), SUM(output_tokens), SUM(cost_usd), \
+     SUM(cache_tokens)";
 
 impl Store {
     // ------------------------------------------------------------- users

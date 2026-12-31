@@ -75,3 +75,7 @@ export const CLIENT_LABELS: Record<string, string> = {
   "deepseek-harness": "DeepSeek Harness",
 };
 export const clientLabel = (c: string | null | undefined) => (c ? (CLIENT_LABELS[c] ?? c) : "Unknown");
+
+/** Tokens counted towards a hub key's token limits (input + prompt cache + output). */
+export const keyTokens = (u: { input_tokens: number; output_tokens: number; cache_tokens?: number }) =>
+  u.input_tokens + (u.cache_tokens ?? 0) + u.output_tokens;

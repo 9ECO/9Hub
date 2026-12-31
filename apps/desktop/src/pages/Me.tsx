@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { currentSession } from "@/lib/connection";
 import { qk, useMyKeys, useMyUsage } from "@/lib/queries";
 import type { MyUsage, TotpSetup } from "@/lib/types";
-import { fmtCompact, fmtInt, fmtUsd } from "@/lib/format";
+import { fmtCompact, fmtInt, fmtUsd, keyTokens } from "@/lib/format";
 import { navigate } from "@/lib/router";
 import { useRole } from "@/lib/session";
 import { Badge, Button, Card, CardHeader, CopyButton, EmptyState, ErrorState, Field, Input, PageHeader, Segmented, Skeleton } from "@/components/ui/primitives";
@@ -110,13 +110,13 @@ export function MePage() {
 
 function UsageSummary({ data, loading }: { data?: MyUsage; loading: boolean }) {
   const t = data?.total;
-  const max = Math.max(1, ...(data?.series ?? []).map((d) => d.usage.input_tokens + d.usage.output_tokens));
+  const max = Math.max(1, ...(data?.series ?? []).map((d) => keyTokens(d.usage)));
   return (
     <Card className="overflow-hidden">
       <div className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
         {[
           { label: "Requests", value: t ? fmtInt(t.requests) : "", sub: t ? `${fmtInt(t.errors)} errors` : "" },
-          { label: "Input tokens", value: t ? fmtCompact(t.input_tokens) : "", sub: "" },
+          { label: "Input tokens", value: t ? fmtCompact(t.input_tokens) : "", sub: t?.cache_tokens ? `+ ${fmtCompact(t.cache_tokens)} cached` : "" },
           { label: "Output tokens", value: t ? fmtCompact(t.output_tokens) : "", sub: "" },
           { label: "Spent", value: t ? fmtUsd(t.cost_usd) : "", sub: "at provider list prices" },
         ].map((s) => (
@@ -136,7 +136,7 @@ function UsageSummary({ data, loading }: { data?: MyUsage; loading: boolean }) {
       <div className="border-t border-line px-4 pt-4 pb-3">
         <div className="flex h-24 items-end gap-[3px]" role="img" aria-label="Tokens per day">
           {(data?.series ?? []).map((d) => {
-            const v = d.usage.input_tokens + d.usage.output_tokens;
+            const v = keyTokens(d.usage);
             return (
               <div
                 key={d.day}

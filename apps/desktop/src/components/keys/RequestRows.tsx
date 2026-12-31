@@ -28,7 +28,7 @@ export function RequestRows({ rows, empty = "No requests yet." }: { rows: Reques
               <td className="px-2 py-1.5">
                 <StatusCode code={r.status} />
               </td>
-              <td className="px-2 py-1.5 text-right text-muted tabular">{fmtCompact(r.input_tokens + r.output_tokens)}</td>
+              <td className="px-2 py-1.5 text-right text-muted tabular">{fmtCompact(r.input_tokens + r.cache_read_tokens + r.cache_write_tokens + r.output_tokens)}</td>
               <td className="px-2 py-1.5 text-right text-muted tabular">{fmtUsd(r.cost_usd, { precise: true })}</td>
               <td className="px-4 py-1.5 text-right text-faint tabular">{fmtMs(r.latency_ms)}</td>
             </tr>

@@ -140,6 +140,13 @@ daily token limit of 500000 reached for 9Hub key 'alice · laptop' (used 500212)
 - **Token limits are enforced before the request goes upstream.** Each request reserves its
   estimated size (prompt + `max_tokens`, capped at 32k), and the reservation is replaced by the real
   usage when the request ends. Concurrent requests therefore can't push a key far past its token limit.
+- **Token limits count every token the provider processes**: input, prompt-cache reads and writes, and
+  output. Coding agents resend most of the conversation from the cache on each turn, so set limits with
+  that in mind, or use a spend limit, which prices cached tokens at the cache rate.
+- **Leaving early still counts.** If the client disconnects before the provider reports usage, the hub
+  estimates it (prompt size plus the text already streamed, 4 bytes per token) and marks the request
+  "usage estimated". Reasoning that a provider bills but doesn't stream can't be seen, so it is missing
+  from the estimate.
 - **Spend limits** are checked against recorded spend, because the price is known only afterwards.
   Requests already in flight can overshoot a spend cap by their own cost.
 - The key is shown **once**. The hub stores only its SHA-256 hash and a short prefix for display.

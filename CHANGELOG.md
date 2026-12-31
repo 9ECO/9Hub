@@ -77,6 +77,11 @@ configuration.
   next candidate instead of ending the request. A 403 that refuses one model cools down that model
   for the key, not the whole key. If no candidate has the model, the provider's own error is
   still returned unchanged.
+- **Hub-key token limits count prompt-cache tokens** (reads and writes), as the Runaway Guard already
+  did. Counting starts with the upgrade; past usage is not recalculated. **Keys used by coding agents
+  reach their token limits much sooner: review `daily_tokens` and `monthly_tokens`.**
+- **Disconnecting no longer avoids key limits and budgets.** When the client leaves before the provider
+  reports usage, the hub records an estimate instead of zero.
 
 ## [0.3.0] - 2026-12-24
 
