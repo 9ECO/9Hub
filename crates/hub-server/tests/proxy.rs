@@ -418,7 +418,7 @@ async fn unavailable_model_falls_back_and_keeps_the_key() {
             .openai(json!({"model": "hub/t", "messages": [{"role": "user", "content": "hi"}]}))
             .await;
         assert_eq!(r.status(), 200);
-        assert_eq!(r.headers()["x-9aihub-attempts"], attempts);
+        assert_eq!(r.headers()["x-9hub-attempts"], attempts);
     }
     hub.handle.shutdown().await;
 }
