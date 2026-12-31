@@ -101,8 +101,20 @@ penyiapan dengan satu perintah, routing yang bisa dijelaskan, dan biaya yang ter
 ### 1. Instalasi
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+Tidak punya Node.js? Gunakan installer:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - **Binary siap pakai** untuk Linux (x86_64, aarch64), macOS (Intel, Apple Silicon), dan Windows (x86_64)
@@ -137,7 +149,7 @@ di browser pada `http://127.0.0.1:31391/`.
 ### 2. Jalankan, tambahkan key, hubungkan tool Anda
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -154,7 +166,9 @@ Panduan lengkap: [docs/getting-started.md](../../docs/getting-started.md).
 
 | Perintah | Fungsinya |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | Menjalankan router (perintah default) |
+| `9hub` / `9hub open [--no-browser]` | Membuka aplikasi web dalam keadaan sudah masuk; menjalankan hub di latar belakang bila perlu |
+| `9hub stop` | Menghentikan hub |
+| `9hub serve [--host H] [--port P]` | Menjalankan router di terminal ini (service, container, debugging) |
 | `9hub connect <client>` | Mengonfigurasi client agar memakai 9Hub (client otomatis), atau mencetak langkah manual yang persis |
 | `9hub disconnect <client>` | Hanya menghapus yang ditulis 9Hub dan memulihkan nilai yang tertimpa |
 | `9hub clients` | Menampilkan client yang didukung: terdeteksi, terhubung, otomatis atau manual |

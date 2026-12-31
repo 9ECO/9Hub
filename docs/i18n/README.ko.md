@@ -101,8 +101,20 @@
 ### 1. 설치
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+Node.js가 없다면 설치 스크립트를 사용하세요:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - Linux(x86_64, aarch64), macOS(Intel, Apple Silicon), Windows(x86_64)용 **사전 빌드 바이너리**가
@@ -136,7 +148,7 @@ cargo install --locked --git https://github.com/9eco/9hub ninehub
 ### 2. 실행하고, 키를 추가하고, 도구를 연결
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -153,7 +165,9 @@ echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, s
 
 | 명령 | 하는 일 |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | 라우터 실행(기본 명령) |
+| `9hub` / `9hub open [--no-browser]` | 로그인된 상태로 웹 앱 열기. 필요하면 허브를 백그라운드에서 시작 |
+| `9hub stop` | 허브 중지 |
+| `9hub serve [--host H] [--port P]` | 이 터미널에서 라우터 실행 (서비스, 컨테이너, 디버깅) |
 | `9hub connect <client>` | 클라이언트가 9Hub를 쓰도록 설정(자동 클라이언트)하거나, 정확한 수동 절차를 출력 |
 | `9hub disconnect <client>` | 9Hub가 쓴 부분만 제거하고 덮어쓴 값을 복원 |
 | `9hub clients` | 지원 클라이언트 목록: 감지됨, 연결됨, 자동 또는 수동 |

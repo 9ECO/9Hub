@@ -101,8 +101,20 @@ es configurar con un comando, un enrutamiento que puedes explicar y costes que p
 ### 1. Instalación
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+¿Sin Node.js? Usa el instalador:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - **Binarios precompilados** para Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) y Windows (x86_64),
@@ -137,7 +149,7 @@ en tu navegador en `http://127.0.0.1:31391/`.
 ### 2. Ejecútalo, añade una clave, conecta tu herramienta
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -154,7 +166,9 @@ Guía completa: [docs/getting-started.md](../../docs/getting-started.md).
 
 | Comando | Qué hace |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | Ejecuta el router (comando por defecto) |
+| `9hub` / `9hub open [--no-browser]` | Abre la aplicación web con la sesión iniciada; arranca el hub en segundo plano si hace falta |
+| `9hub stop` | Detiene el hub |
+| `9hub serve [--host H] [--port P]` | Ejecuta el router en esta terminal (servicios, contenedores, depuración) |
 | `9hub connect <client>` | Configura un cliente para usar 9Hub (clientes automáticos) o imprime los pasos manuales exactos |
 | `9hub disconnect <client>` | Quita solo lo que escribió 9Hub y restaura los valores sobrescritos |
 | `9hub clients` | Lista los clientes compatibles: detectados, conectados, automáticos o manuales |

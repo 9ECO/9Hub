@@ -19,6 +19,7 @@ mod decision;
 mod events;
 mod guard;
 mod keys;
+mod local_web;
 mod proxy;
 mod public;
 mod quota;
@@ -114,9 +115,13 @@ impl ServerHandle {
         let _ = self.join.await;
     }
 
-    /// Run until Ctrl-C / SIGTERM, then shut down gracefully.
+    /// Run until Ctrl-C / SIGTERM or `9hub stop`, then shut down gracefully.
     pub async fn run_until_signal(self) {
-        shutdown_signal().await;
+        self.state.local_web.set_stoppable();
+        tokio::select! {
+            _ = shutdown_signal() => {},
+            _ = self.state.wait_shutdown() => {},
+        }
         tracing::info!("shutting down");
         self.shutdown().await;
     }
@@ -598,6 +603,9 @@ pub fn build_app(state: Arc<AppState>) -> AxumRouter {
         .route("/api/public/quick", post(public::quick))
         .route("/api/public/start", post(public::start))
         .route("/api/public/stop", post(public::stop))
+        // The 9hub command on this computer (ADR-022).
+        .route("/api/signin-code", post(local_web::signin_code))
+        .route("/api/shutdown", post(local_web::shutdown))
         // Any signed-in account: its own data only.
         .route("/api/me", get(accounts::me_get))
         .route("/api/me/keys", get(keys::my_keys))
@@ -613,6 +621,7 @@ pub fn build_app(state: Arc<AppState>) -> AxumRouter {
     let auth_routes = AxumRouter::new()
         .route("/auth/login", post(accounts::login))
         .route("/auth/login/totp", post(accounts::login_totp))
+        .route("/auth/local", post(local_web::redeem))
         .route("/auth/logout", post(accounts::logout))
         .route("/auth/session", get(accounts::session));
 

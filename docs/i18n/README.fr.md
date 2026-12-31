@@ -101,8 +101,20 @@ une installation en une commande, un routage que vous pouvez expliquer et des co
 ### 1. Installation
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+Pas de Node.js ? Utilisez l'installateur :
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - Des **binaires précompilés** pour Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) et Windows (x86_64)
@@ -137,7 +149,7 @@ dans votre navigateur à l'adresse `http://127.0.0.1:31391/`.
 ### 2. Lancez-le, ajoutez une clé, connectez votre outil
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -154,7 +166,9 @@ Guide complet : [docs/getting-started.md](../../docs/getting-started.md).
 
 | Commande | Rôle |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | Lance le routeur (commande par défaut) |
+| `9hub` / `9hub open [--no-browser]` | Ouvre l'application web, déjà connecté ; démarre le hub en arrière-plan si besoin |
+| `9hub stop` | Arrête le hub |
+| `9hub serve [--host H] [--port P]` | Exécute le routeur dans ce terminal (services, conteneurs, débogage) |
 | `9hub connect <client>` | Configure un client pour utiliser 9Hub (clients automatiques), ou affiche les étapes manuelles exactes |
 | `9hub disconnect <client>` | Retire uniquement ce que 9Hub a écrit et restaure les valeurs écrasées |
 | `9hub clients` | Liste les clients pris en charge : détectés, connectés, automatiques ou manuels |

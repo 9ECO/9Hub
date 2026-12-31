@@ -72,6 +72,8 @@ pub fn action_for(method: &Method, path: &str) -> (String, Option<String>) {
         ("POST", ["guard", _, "resume"]) => "guard.resume",
         ("POST", ["me", "password"]) => "me.password",
         ("POST", ["me", "totp", ..]) => "me.totp",
+        ("POST", ["signin-code"]) => "web.open",
+        ("POST", ["shutdown"]) => "hub.stop",
         ("PUT", ["settings"]) => "config.settings",
         ("PUT", ["profiles"]) => "config.profiles",
         (_, ["providers", ..]) | (_, ["accounts", ..]) | (_, ["custom-providers", ..]) => {

@@ -24,15 +24,15 @@ Smart fallback, multi-account keys, explainable routing, and fewer tokens spent 
 
 🇬🇧 **English** · [🇨🇳 简体中文](docs/i18n/README.zh-CN.md) · [🇯🇵 日本語](docs/i18n/README.ja.md) · [🇰🇷 한국어](docs/i18n/README.ko.md) · [🇪🇸 Español](docs/i18n/README.es.md) · [🇧🇷 Português (Brasil)](docs/i18n/README.pt-BR.md) · [🇷🇺 Русский](docs/i18n/README.ru.md) · [🇩🇪 Deutsch](docs/i18n/README.de.md) · [🇫🇷 Français](docs/i18n/README.fr.md) · [🇻🇳 Tiếng Việt](docs/i18n/README.vi.md) · [🇮🇩 Bahasa Indonesia](docs/i18n/README.id.md)
 
-![9Hub desktop app: overview](docs/images/overview.png)
+![9Hub web app: overview](docs/images/overview.png)
 
 </div>
 
 > 9Hub was called **9AIHub** until v0.3. Your settings, keys and history carry over: see [upgrading](docs/getting-started.md#upgrading-from-9aihub).
 >
-> **v0.4.0, the first release named 9Hub, is not out yet.** Until it is, the Docker image, the `9hub-*` downloads and Homebrew do not work; build from source with `cargo install` below, or use [v0.3.0](https://github.com/9eco/9hub/releases/tag/v0.3.0), whose command is `9aihub`.
+> **v0.4.0, the first release named 9Hub, is not out yet.** Until it is, `npx 9hub`, the install scripts, the Docker image, the `9hub-*` downloads and Homebrew do not work; build from source with `cargo install` below, or use [v0.3.0](https://github.com/9eco/9hub/releases/tag/v0.3.0), whose command is `9aihub`.
 >
-> **Status: v0.4.** Router, CLI, desktop app and server mode work end to end with API keys from
+> **Status: v0.4.** Router, CLI, web app, desktop app and server mode work end to end with API keys from
 > 118 providers (plus local servers) and 13 coding tools. It is early software: expect rough edges
 > and possible config changes before 1.0.
 > Bugs and ideas are welcome in [Issues](https://github.com/9eco/9hub/issues).
@@ -95,16 +95,36 @@ is setup in one command, routing you can explain, and costs you can see.
 ### 1. Install
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
 ```
+
+No Node.js? Use the installer instead:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
+```
+
+The web app opens in your browser at `http://127.0.0.1:31391/`, already signed in. Everything runs on
+your computer. The installer checks SHA-256 sums and needs no administrator rights.
+
+Other ways to install:
 
 - **Prebuilt binaries** for Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) and Windows (x86_64)
   are attached to each [GitHub Release](https://github.com/9eco/9hub/releases), with SHA-256 sums.
+- **From source** (Rust 1.85+; router and CLI only, without the web app):
+  `cargo install --locked --git https://github.com/9eco/9hub ninehub`. On Debian/Ubuntu first run
+  `sudo apt-get install pkg-config libdbus-1-dev`.
 - **Desktop app** installers (`.dmg`, `.msi`/`.exe`, `.AppImage`/`.deb`) are on the same release page.
   They are unsigned for now.
 - **Homebrew** (macOS and Linux, CLI with the dashboard built in):
-  `brew install 9eco/tap/9hub`, then `9hub serve` or `brew services start ninehub`.
+  `brew install 9eco/tap/9hub`, then `9hub`, or `brew services start ninehub` to also start at login.
   If brew reports that the tap does not exist, it has not been published yet: use the prebuilt
   binaries meanwhile. The desktop app has no cask yet because it is not signed or notarized, and
   Homebrew does not accept casks that fail macOS Gatekeeper checks
@@ -124,13 +144,12 @@ Verify the SHA-256 sum from the release page first if you want to be sure the fi
 - **Windows:** SmartScreen shows "Windows protected your PC". Click **More info**, then **Run anyway**.
 - **Linux:** `chmod +x 9Hub_*.AppImage` and run it, or install the `.deb`.
 
-Prefer not to run unsigned apps? Use the CLI (Homebrew or `cargo install` above) and open the dashboard
-in your browser at `http://127.0.0.1:31391/`.
+Prefer not to run unsigned apps? Use the web app: it has the same screens.
 
 ### 2. Run it, add a key, connect your tool
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -139,13 +158,18 @@ Restart `claude`, run `/status`, and you should see the 9Hub base URL. That's it
 Add more keys (`openai`, `gemini`, `openrouter`, `deepseek`) and the default `hub/balanced` profile
 starts using them as fallbacks.
 
+Adding keys and connecting tools works in the web app too (**Providers** and **Connect tools**).
+The hub keeps running in the background until `9hub stop` or a restart of your computer.
+
 Full walkthrough: [docs/getting-started.md](docs/getting-started.md).
 
 ### CLI at a glance
 
 | Command | What it does |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | Run the router (default command) |
+| `9hub` / `9hub open [--no-browser]` | Open the web app, signed in; starts the hub in the background if needed |
+| `9hub stop` | Stop the hub |
+| `9hub serve [--host H] [--port P]` | Run the router in this terminal (services, containers, debugging) |
 | `9hub connect <client>` | Configure a client to use 9Hub (auto clients), or print exact manual steps |
 | `9hub disconnect <client>` | Remove only what 9Hub wrote and restore overwritten values |
 | `9hub clients` | List supported clients: detected, connected, auto or manual |
@@ -383,19 +407,25 @@ A daily [model radar](docs/model-radar.md) compares the provider files with mode
 Set `daily_budget_usd` on any tier. Once today's spend on that tier reaches the cap, the tier is
 skipped (and the route reason says so) until the next day.
 
-### Desktop app
+### Web app
 
-A Tauri 2 tray app (React + TypeScript) with the router running in-process: overview, live request
-stream with route reasons, providers and keys, profiles, one-click client connect, settings,
-and a ⌘K command palette. Closing the window keeps the router running in the tray.
+Type `9hub` and the web app opens in your browser: overview, live request stream with route reasons,
+chat, providers and keys, profiles, usage, one-click client connect, settings, and a ⌘K command
+palette. It is built into the `9hub` binary and served only on your computer unless you turn on
+[public access](#remote-access-accounts-and-hub-keys).
 
 ![Live requests](docs/images/live.png)
 
+### Desktop app (optional)
+
+The same screens in a Tauri 2 tray app with the router running in-process. Closing the window keeps
+the router running in the tray.
+
 Details: [docs/desktop.md](docs/desktop.md).
 
-### Web dashboard and read-only sharing
+### Sharing the web app read-only
 
-`9hub serve` also serves the dashboard at `http://127.0.0.1:31391/`. `9hub share` prints a
+`9hub share` prints a
 **view-only link** for another device on your network: live flow, usage and provider health, but no
 keys, prompts or settings. Revoke it any time with `9hub share --revoke`.
 Details: [docs/remote-dashboard.md](docs/remote-dashboard.md).
@@ -818,7 +848,7 @@ leaves your machine.
 
 Not yet. Your OS will warn you the first time you open them; follow
 [Opening the unsigned desktop app](#opening-the-unsigned-desktop-app), check the SHA-256 sum, or use
-the CLI and the browser dashboard instead.
+the web app in your browser instead.
 
 ## Contributing
 

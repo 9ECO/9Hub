@@ -511,7 +511,7 @@ async fn running_cfg(paths: &Paths) -> Result<hub_store::Config> {
     let cfg = load_config(paths)?;
     if !server_running(&cfg).await {
         bail!(
-            "9Hub is not running at {}. Start it first (`9hub serve`); the hub runs cloudflared itself",
+            "9Hub is not running at {}. Start it first (`9hub`); the hub runs cloudflared itself",
             local_base_url(&cfg)
         );
     }

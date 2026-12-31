@@ -34,9 +34,13 @@ function storage(kind: "session" | "local"): Storage | null {
   }
 }
 
+/** One-time code from a `9hub` link, until `redeemSigninCode()` uses it. */
+let signinCode: string | null = null;
+
 /**
  * Move tokens out of the address bar once, at startup:
  *  - `#/…?view=<viewer token>` (the share link) → sessionStorage.
+ *  - `#/…?signin=<one-time code>` (opened by `9hub`) → redeemed in `restoreSession()`.
  *  - `?token=<admin token>` (legacy, localhost only) → localStorage.
  * The fragment never reaches the server or tunnel logs; stripping it keeps it
  * out of browser history and screenshots too.
@@ -48,9 +52,12 @@ function captureUrlTokens() {
   const [route, query = ""] = url.hash.replace(/^#/, "").split("?");
   const hp = new URLSearchParams(query);
   const view = hp.get("view");
-  if (view) {
-    storage("session")?.setItem(VIEW_KEY, view.trim());
+  const code = hp.get("signin");
+  if (view || code) {
+    if (view) storage("session")?.setItem(VIEW_KEY, view.trim());
+    signinCode = code;
     hp.delete("view");
+    hp.delete("signin");
     const rest = hp.toString();
     url.hash = `${route || "/"}${rest ? `?${rest}` : ""}`;
     changed = true;
@@ -94,6 +101,36 @@ export function currentRole(): Role | null {
   if (IS_MOCK) return mockWantsLogin() && !storage("local")?.getItem(ADMIN_KEY) ? null : "admin";
   if (storage("local")?.getItem(ADMIN_KEY) && isLocalOrigin()) return "admin";
   return null;
+}
+
+let redeeming: Promise<string | null> | null = null;
+
+/**
+ * Swap the one-time code from a `9hub` link for the admin token (ADR-022).
+ * Resolves to an error message, or null when signed in or when there is no code.
+ */
+export function redeemSigninCode(): Promise<string | null> {
+  redeeming ??= (async () => {
+    if (!signinCode || IS_MOCK) return null;
+    const body = JSON.stringify({ code: signinCode });
+    signinCode = null;
+    try {
+      const res = await fetch(`${browserBase()}/auth/local`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+      const j = (await res.json().catch(() => ({}))) as { admin_token?: string; error?: string };
+      if (!res.ok || !j.admin_token) return j.error ?? `The hub answered ${res.status}.`;
+      storage("session")?.removeItem(VIEW_KEY);
+      storage("local")?.setItem(ADMIN_KEY, j.admin_token);
+      cached = null;
+      return null;
+    } catch {
+      return "Can’t reach the hub. Run 9hub again.";
+    }
+  })();
+  return redeeming;
 }
 
 /**

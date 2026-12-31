@@ -101,8 +101,20 @@ base URL、専用の設定ファイルを求めてきます。キーがひとつ
 ### 1. インストール
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+Node.js がない場合はインストーラーを使います:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - Linux（x86_64、aarch64）、macOS（Intel、Apple Silicon）、Windows（x86_64）向けの**ビルド済みバイナリ**を、
@@ -136,7 +148,7 @@ cargo install --locked --git https://github.com/9eco/9hub ninehub
 ### 2. 起動、キーの追加、ツールの接続
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -153,7 +165,9 @@ echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, s
 
 | コマンド | 内容 |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | ルーターを起動（デフォルトのコマンド） |
+| `9hub` / `9hub open [--no-browser]` | Web アプリをサインイン済みで開く。必要ならハブをバックグラウンドで起動 |
+| `9hub stop` | ハブを停止 |
+| `9hub serve [--host H] [--port P]` | このターミナルでルーターを実行(サービス、コンテナ、デバッグ用) |
 | `9hub connect <client>` | クライアントを 9Hub 向けに設定（自動クライアント）、または正確な手動手順を表示 |
 | `9hub disconnect <client>` | 9Hub が書き込んだ部分だけを削除し、上書きした値を復元 |
 | `9hub clients` | 対応クライアントを一覧表示：検出済み、接続済み、自動か手動か |

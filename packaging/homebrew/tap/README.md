@@ -27,7 +27,7 @@ brew trust --formula 9eco/tap/ninehub
 ## Run
 
 ```bash
-9hub serve                     # dashboard at http://127.0.0.1:31391/
+9hub                           # start the hub and open the web app
 brew services start ninehub    # or: run in the background and start at login
 9hub doctor                    # check the setup
 ```

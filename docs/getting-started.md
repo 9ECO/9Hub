@@ -4,7 +4,33 @@ From install to your first routed request in about two minutes.
 
 ## 1. Install
 
-**From source** (Rust 1.85 or newer):
+**npm** (Node 18 or newer; macOS, Windows, Linux with glibc):
+
+```bash
+npx 9hub               # try it without installing
+npm install -g 9hub    # install or update the 9hub command
+```
+
+**Installer** (no Node needed). It installs for your user only, checks the download's SHA-256 sum and
+adds `9hub` to your `PATH`. Run it again to update.
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
+```
+
+The options (version, folder, no `PATH` change, no start) are listed at the top of
+[install.sh](../install.sh) and [install.ps1](../install.ps1). To uninstall, run `9hub stop` and delete
+`~/.local/bin/9hub`, or `%LOCALAPPDATA%\Programs\9hub` on Windows. With npm on Windows, run `9hub stop`
+before you update: Windows does not replace a running program.
+
+**From source** (Rust 1.85 or newer; router and CLI only, the
+[web app needs one more step](remote-dashboard.md#where-the-web-ui-comes-from)):
 
 ```bash
 cargo install --locked --git https://github.com/9eco/9hub ninehub
@@ -50,7 +76,7 @@ prebuilt binaries above meanwhile.
   formula. To use short names (`brew upgrade ninehub`, `brew services ...`), run
   `brew trust --formula 9eco/tap/ninehub` once.
 - Run it in the background and at login with `brew services start ninehub` (logs in
-  `$(brew --prefix)/var/log/9hub.log`), or in a terminal with `9hub serve`.
+  `$(brew --prefix)/var/log/9hub.log`), or just type `9hub`.
 - Update with `brew update && brew upgrade ninehub`.
 
 **Why there is no cask for the desktop app:** the `.dmg` is not signed with an Apple Developer ID
@@ -60,11 +86,20 @@ cask in our own tap would still download a quarantined app that macOS blocks, so
 nothing over the `.dmg` on the release page. A cask will follow once the app is signed and
 notarized.
 
-## 2. Start the router
+## 2. Open the web app
 
 ```bash
-9hub            # same as `9hub serve`
+9hub            # same as `9hub open`
 ```
+
+This starts the hub in the background and opens the web app in your browser, signed in through a link
+that works once. Type `9hub` again whenever you want the web app back. Over SSH or without a desktop it
+prints the link instead.
+
+- `9hub stop` stops the hub. It also stops when your computer restarts, so run `9hub` after that.
+- `9hub serve` runs the router in the terminal instead, with its log on screen. Services, containers
+  and scripts should use it. (Plain `9hub` does the same when it is not run in a terminal.)
+- The background log is `hub.log` in the data folder.
 
 On first run 9Hub creates `config.toml` (see [configuration.md](configuration.md)) with a random
 local client key (`sk-hub-…`) and the built-in profiles, then listens on `http://127.0.0.1:31391`.
@@ -130,7 +165,7 @@ Undo at any time:
 ## Upgrading from 9AIHub
 
 9AIHub was renamed to 9Hub in v0.4.0, and the command is now `9hub`. Install the new version, stop
-the old one, and start `9hub serve` or the 9Hub app.
+the old one, and start `9hub` or the 9Hub app.
 
 - **Settings, keys, usage history and chats carry over.** 9Hub keeps using an existing `9aihub`
   config and data folder where it is. Only new installs create a `9hub` folder.

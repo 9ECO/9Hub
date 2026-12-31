@@ -1,0 +1,66 @@
+name: npm
+
+# Publishes the `9hub` npm packages (packaging/npm) for a published release, from its binaries.
+#
+# Uses npm trusted publishing (OIDC): no npm token is stored here. npm only allows that for
+# packages that already exist, so the first version is published by hand; see
+# packaging/npm/MAINTAINERS.md. Then set the repository variable NPM_PUBLISH to `true`.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published release tag, e.g. v0.4.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Should we publish?
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENABLED: ${{ vars.NPM_PUBLISH }}
+        run: |
+          skip() { echo "::notice title=npm not updated::$1"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          [ "$ENABLED" = true ] || skip "Repository variable NPM_PUBLISH is not 'true'. Set up npm first: packaging/npm/MAINTAINERS.md."
+          draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
+          [ "$draft" = false ] || skip "Release $TAG is a draft. Publishing it runs this workflow again."
+          # `release: published` can fire before release.yml has uploaded the files; release.yml
+          # starts this workflow again once they are there.
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx SHA256SUMS.txt \
+            || skip "Release $TAG has no files yet. The Release workflow starts this again."
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Build and publish
+        if: steps.gate.outputs.go == 'true'
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          npm install -g npm@12
+          node packaging/npm/build.mjs "$TAG" --out npm-out
+          packaging/npm/publish.sh npm-out

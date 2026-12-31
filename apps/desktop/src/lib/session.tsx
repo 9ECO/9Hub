@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Role } from "./types";
-import { restoreSession, signOut, UNAUTHORIZED_EVENT } from "./connection";
+import { redeemSigninCode, restoreSession, signOut, UNAUTHORIZED_EVENT } from "./connection";
 import { LoginScreen } from "@/components/LoginScreen";
 
 const RoleContext = createContext<Role>("admin");
@@ -22,7 +22,13 @@ export function SessionGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    void restoreSession().then((r) => alive && setRole(r));
+    void (async () => {
+      const failed = await redeemSigninCode();
+      const r = await restoreSession();
+      if (!alive) return;
+      if (failed) setReason(failed);
+      setRole(r);
+    })();
     return () => {
       alive = false;
     };

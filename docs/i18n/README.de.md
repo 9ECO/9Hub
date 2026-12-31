@@ -101,8 +101,20 @@ um Einrichtung mit einem Befehl, Routing, das Sie erklären können, und Kosten,
 ### 1. Installation
 
 ```bash
-# From source (Rust 1.85+; on Debian/Ubuntu first: sudo apt-get install pkg-config libdbus-1-dev)
-cargo install --locked --git https://github.com/9eco/9hub ninehub
+npx 9hub               # try it: starts the hub and opens the web app
+npm install -g 9hub    # keep it: from then on, just type 9hub
+```
+
+Kein Node.js? Dann den Installer verwenden:
+
+```bash
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/9eco/9hub/main/install.sh | sh
+```
+
+```bat
+:: Windows (Command Prompt or PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9eco/9hub/main/install.ps1 | iex"
 ```
 
 - **Vorgefertigte Binaries** für Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) und Windows (x86_64)
@@ -137,7 +149,7 @@ im Browser unter `http://127.0.0.1:31391/`.
 ### 2. Starten, Key hinzufügen, Tool verbinden
 
 ```bash
-9hub                                          # start the router on http://127.0.0.1:31391
+9hub                                          # start the hub and open the web app
 echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, stored in your OS keychain
 9hub connect claude-code                      # point Claude Code at 9Hub (backup + reversible)
 ```
@@ -154,7 +166,9 @@ Vollständige Anleitung: [docs/getting-started.md](../../docs/getting-started.md
 
 | Befehl | Was er tut |
 |---|---|
-| `9hub` / `9hub serve [--host H] [--port P]` | Startet den Router (Standardbefehl) |
+| `9hub` / `9hub open [--no-browser]` | Öffnet die Web-App, bereits angemeldet; startet den Hub bei Bedarf im Hintergrund |
+| `9hub stop` | Stoppt den Hub |
+| `9hub serve [--host H] [--port P]` | Router in diesem Terminal ausführen (Dienste, Container, Fehlersuche) |
 | `9hub connect <client>` | Konfiguriert einen Client für 9Hub (automatische Clients) oder gibt die genauen manuellen Schritte aus |
 | `9hub disconnect <client>` | Entfernt nur, was 9Hub geschrieben hat, und stellt überschriebene Werte wieder her |
 | `9hub clients` | Listet unterstützte Clients: erkannt, verbunden, automatisch oder manuell |
