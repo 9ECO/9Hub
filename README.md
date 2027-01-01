@@ -203,7 +203,7 @@ instead (`anthropic/claude-sonnet-5-6`, or just `claude-sonnet-5-6`) to bypass p
 
 | Tier | Targets |
 |---|---|
-| primary | Claude Sonnet 5.6, Claude Sonnet 5.5, GPT-6.2 Sol, Gemini Helium (direct, then via OpenRouter) |
+| primary | Claude Sonnet 5.6, Claude Sonnet 5.5, GPT-6.2 Sol, Gemini Helium (direct, then via OpenRouter), Muse Spark 1.3 (direct) |
 | cheap | DeepSeek V4 Pro, DeepSeek V4.1 Flash (direct, then OpenRouter), Gemini 3.8 Flash, Claude Haiku 5.5, GPT-6 Luna, … |
 | local | Ollama `qwen3-coder`, `qwen3.5` |
 
@@ -582,7 +582,7 @@ Full list with ids, tiers, model counts and free tiers:
 | LMDeploy (local) | `lmdeploy` | local | `openai-chat` | 0 | Local | Open catalog; port 23333 |
 | LocalAI (local) | `localai` | local | `openai-chat` | 0 | Local | Open catalog; port 8080 |
 | LongCat (Meituan) | `longcat` | cheap | `openai-chat` | 2 | | Open catalog; LongCat-2.6 Flash Preview unpriced |
-| Meta Model API | `meta` | paid | `openai-chat` | 3 | | Muse models; catalog prices |
+| Meta Model API | `meta` | paid | `openai-chat` | 6 | | Muse Wonder, Spark and Ember |
 | MiniMax | `minimax` | cheap | `anthropic-messages` | 4 | | Anthropic-compatible endpoint |
 | MiniMax (China) | `minimax-cn` | cheap | `anthropic-messages` | 2 | | Anthropic-compatible endpoint; China platform; catalog prices |
 | Mistral AI | `mistral` | paid | `openai-chat` | 4 | | |

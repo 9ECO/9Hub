@@ -225,6 +225,25 @@ fn is_reasoning_model(model: &str) -> bool {
             || model.starts_with("gpt-5"))
 }
 
+/// Fields that Muse models on the Meta Model API answer with a 400
+/// (<https://dev.meta.ai/docs/protocols/chat-completions>).
+const MUSE_REJECTS: &[&str] = &[
+    "stop",
+    "n",
+    "logprobs",
+    "top_logprobs",
+    "logit_bias",
+    "prediction",
+    "modalities",
+    "audio",
+    "web_search_options",
+];
+
+/// Muse on Meta's own API. Gateways use `vendor/model` ids and are left alone.
+fn is_muse(model: &str) -> bool {
+    model.starts_with("muse-")
+}
+
 pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<Value> {
     let mut body = Map::new();
     body.insert("model".into(), json!(upstream_model));
@@ -301,6 +320,9 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
         }
     }
     merge_extra(&mut body, req, WireFormat::OpenaiChat);
+    if is_muse(upstream_model) {
+        body.retain(|k, _| !MUSE_REJECTS.contains(&k.as_str()));
+    }
     Ok(Value::Object(body))
 }
 

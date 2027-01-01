@@ -224,7 +224,7 @@ Four profiles ship: `hub/best`, `hub/balanced` (default), `hub/cheap` and `hub/f
 
 | Tier | Targets (in order) |
 |---|---|
-| `primary` | `anthropic/claude-sonnet-5-6`, `anthropic/claude-sonnet-5-5`, `openai/gpt-6.2-sol`, `gemini/gemini-helium`, `openrouter/anthropic/claude-sonnet-5.6`, `openrouter/anthropic/claude-sonnet-5.5`, `openrouter/openai/gpt-6.2-sol`, `openrouter/google/gemini-helium` |
+| `primary` | `anthropic/claude-sonnet-5-6`, `anthropic/claude-sonnet-5-5`, `openai/gpt-6.2-sol`, `gemini/gemini-helium`, `meta/muse-spark-1.3`, `openrouter/anthropic/claude-sonnet-5.6`, `openrouter/anthropic/claude-sonnet-5.5`, `openrouter/openai/gpt-6.2-sol`, `openrouter/google/gemini-helium` |
 | `cheap` | `deepseek/deepseek-v4-pro`, `deepseek/deepseek-flash`, `openrouter/deepseek/deepseek-v4-pro-0813`, `openrouter/deepseek/deepseek-v4.1-flash-1214`, `gemini/gemini-3.8-flash`, `anthropic/claude-haiku-5-5`, `openai/gpt-6-luna`, `openrouter/anthropic/claude-haiku-5.5`, `openrouter/openai/gpt-6-luna` |
 | `local` | `ollama/qwen3-coder`, `ollama/qwen3.5` |
 
