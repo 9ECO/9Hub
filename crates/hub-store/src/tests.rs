@@ -1078,12 +1078,44 @@ fn migration_v2_to_v3_keeps_data_and_adds_tables() {
     s.insert_request(&l).unwrap();
     let usage = s.key_usage_since_day(&store::local_day(t)).unwrap();
     assert_eq!(usage["key_1"].requests, 1);
-    assert_eq!(usage["key_1"].tokens(), 1050);
+    // 1000 input + 50 output + 3 cache reads + 4 cache writes.
+    assert_eq!(usage["key_1"].cache_tokens, 7);
+    assert_eq!(usage["key_1"].tokens(), 1057);
     let v: i64 = rusqlite::Connection::open(&db)
         .unwrap()
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .unwrap();
     assert_eq!(v, store::MIGRATIONS.len() as i64);
+}
+
+#[test]
+fn migration_v7_counts_cache_tokens_from_the_upgrade_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("v6.db");
+    let t = now_ms();
+    let day = store::local_day(t);
+    {
+        let conn = rusqlite::Connection::open(&db).unwrap();
+        for m in &store::MIGRATIONS[..6] {
+            conn.execute_batch(m).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 6).unwrap();
+        conn.execute(
+            "INSERT INTO requests (id, ts_ms, day, client_format, requested_model, status, stream,
+                                   latency_ms, input_tokens, cache_read_tokens, key_id)
+             VALUES ('a', ?1, ?2, 'openai-chat', 'm', 200, 0, 1, 500, 9000, 'key_1')",
+            rusqlite::params![t, day],
+        )
+        .unwrap();
+    }
+    let s = Store::open(&db).unwrap();
+    assert_eq!(s.key_usage_since_day(&day).unwrap()["key_1"].tokens(), 500);
+    // Same hour: the old row is updated in place.
+    let mut l = log("b", t, "openai", 200, 0.5);
+    l.key_id = Some("key_1".into());
+    s.insert_request(&l).unwrap();
+    let u = s.key_usage_since_day(&day).unwrap()["key_1"];
+    assert_eq!((u.requests, u.tokens()), (2, 500 + 1057));
 }
 
 #[test]

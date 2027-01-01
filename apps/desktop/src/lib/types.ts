@@ -604,6 +604,8 @@ export interface KeyUsage {
   input_tokens: number;
   output_tokens: number;
   cost_usd: number;
+  /** Prompt-cache reads + writes; missing from hubs up to 0.4.1. */
+  cache_tokens?: number;
 }
 
 /** `GET /api/keys` row: a hub-issued key (`sk-hub-u-…`); the token itself is never returned. */

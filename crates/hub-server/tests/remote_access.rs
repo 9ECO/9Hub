@@ -908,6 +908,139 @@ async fn concurrent_requests_cannot_overshoot_a_token_limit() {
     hub.handle.shutdown().await;
 }
 
+fn usage_of<'a>(keys: &'a Value, id: &str) -> &'a Value {
+    let row = keys.as_array().unwrap().iter().find(|r| r["id"] == id);
+    &row.unwrap()["usage"]["today"]
+}
+
+#[tokio::test]
+async fn cached_tokens_count_towards_token_limits() {
+    let hub = hub().await;
+    let up = MockServer::start().await;
+    let mut answer = openai_completion("hi");
+    answer["usage"] = json!({"prompt_tokens": 900, "completion_tokens": 5, "total_tokens": 905,
+                             "prompt_tokens_details": {"cached_tokens": 890}});
+    Mock::given(method("POST"))
+        .and(path("/v1/chat/completions"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(answer))
+        .mount(&up)
+        .await;
+    hub.add_account("openai", "a", &up).await;
+    let (id, k) = hub
+        .create_key(json!({"name": "cached", "daily_tokens": 500}))
+        .await;
+    let model = "openai/gpt-6-luna";
+    let r = call(&hub, "openai", &k, model, Via::Local).await;
+    assert_eq!(r.status(), 200);
+    let r = call(&hub, "openai", &k, model, Via::Local).await;
+    assert_eq!(r.status(), 429, "905 tokens used, 890 of them cached");
+    hub.logs(2).await;
+    let keys: Value = hub.get("/api/keys").await.json().await.unwrap();
+    assert_eq!(usage_of(&keys, &id)["cache_tokens"], 890);
+    hub.handle.shutdown().await;
+}
+
+#[tokio::test]
+async fn disconnecting_does_not_dodge_the_key_limits() {
+    let hub = hub().await;
+    // Streams text, then stalls: the final usage chunk never comes.
+    let part = openai_chunk(json!({"content": "x".repeat(4000)}), Value::Null).into_bytes();
+    let steps = vec![Step::Send(part), Step::Sleep(Duration::from_secs(20))];
+    let up = scripted_upstream("text/event-stream", false, steps).await;
+    hub.add_account_url("openai", "a", &up).await;
+    let (id, k) = hub.create_key(json!({"name": "quitter"})).await;
+    let body = |stream: bool| {
+        json!({"model": "openai/gpt-6-luna", "max_tokens": 16, "stream": stream,
+               "messages": [{"role": "user", "content": "y".repeat(8000)}]})
+    };
+    let send = |stream: bool| {
+        hub.http
+            .post(hub.url("/v1/chat/completions"))
+            .bearer_auth(&k)
+            .json(&body(stream))
+    };
+
+    // Mid-stream: prompt estimate + streamed text.
+    let mut r = send(true).send().await.unwrap();
+    assert_eq!(r.status(), 200);
+    r.chunk().await.unwrap();
+    drop(r);
+    let row = &hub.logs(1).await[0];
+    assert_eq!(row["input_tokens"], 2000);
+    assert_eq!(row["output_tokens"], 1000);
+    assert!(row["cost_usd"].as_f64().unwrap() > 0.0);
+    let reason = row["route_reason"].as_str().unwrap();
+    assert!(reason.contains("usage estimated"), "{reason}");
+
+    // Before the answer: the prompt still counts.
+    let r = send(false).timeout(Duration::from_millis(500)).send().await;
+    assert!(r.is_err(), "client gave up");
+    let logs = hub.logs(2).await;
+    let row = logs.iter().find(|r| r["status"] == 499).unwrap();
+    assert_eq!(row["input_tokens"], 2000);
+    assert_eq!(row["provider"], Value::Null, "not an error of the provider");
+
+    let keys: Value = hub.get("/api/keys").await.json().await.unwrap();
+    assert_eq!(usage_of(&keys, &id)["input_tokens"], 4000);
+    hub.handle.shutdown().await;
+}
+
+#[tokio::test]
+async fn leaving_after_the_answer_keeps_the_reported_usage() {
+    let hub = hub().await;
+    // A complete answer whose connection stays open.
+    let steps = vec![
+        Step::Send(openai_chunk(json!({"content": "x".repeat(4000)}), Value::Null).into_bytes()),
+        Step::Send(
+            b"data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\
+              \"usage\":{\"prompt_tokens\":12,\"completion_tokens\":5}}\n\ndata: [DONE]\n\n"
+                .to_vec(),
+        ),
+        Step::Sleep(Duration::from_secs(20)),
+    ];
+    let up = scripted_upstream("text/event-stream", false, steps).await;
+    hub.add_account_url("openai", "a", &up).await;
+    let mut r = hub
+        .anthropic(
+            json!({"model": "openai/gpt-6-luna", "max_tokens": 16, "stream": true,
+                          "messages": [{"role": "user", "content": "hi"}]}),
+        )
+        .await;
+    let mut seen = String::new();
+    while !seen.contains("message_stop") {
+        let chunk = r.chunk().await.unwrap().expect("open stream");
+        seen.push_str(&String::from_utf8_lossy(&chunk));
+    }
+    drop(r);
+    let row = &hub.logs(1).await[0];
+    assert_eq!(row["output_tokens"], 5);
+    assert!(!row["route_reason"].as_str().unwrap().contains("estimated"));
+    hub.handle.shutdown().await;
+}
+
+#[tokio::test]
+async fn leaving_while_connecting_is_free() {
+    let hub = hub().await;
+    // Accepts TCP but never answers the TLS handshake.
+    let silent = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("https://{}", silent.local_addr().unwrap());
+    hub.add_account_url("openai", "a", &url).await;
+    let r = hub
+        .http
+        .post(hub.url("/v1/chat/completions"))
+        .bearer_auth(&hub.key)
+        .timeout(Duration::from_millis(500))
+        .json(&json!({"model": "openai/gpt-6-luna",
+                      "messages": [{"role": "user", "content": "y".repeat(8000)}]}))
+        .send()
+        .await;
+    assert!(r.is_err(), "client gave up");
+    let row = &hub.logs(1).await[0];
+    assert_eq!(row["status"], 499);
+    assert_eq!(row["input_tokens"], 0);
+    hub.handle.shutdown().await;
+}
+
 #[tokio::test]
 async fn browser_chat_uses_a_session_and_one_of_the_users_keys() {
     let hub = hub().await;

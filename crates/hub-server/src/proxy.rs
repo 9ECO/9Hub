@@ -6,6 +6,7 @@
 //! Prompt bodies and secrets are never logged.
 
 use std::convert::Infallible;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -265,7 +266,27 @@ struct Ctx {
     guard_session: Option<String>,
     /// Secret Shield restore map for this request only (ADR-015).
     restorer: Option<crate::shield::Restorer>,
+    /// Estimated prompt size, charged when the client leaves before the provider
+    /// reports usage.
+    approx_input: u64,
+    /// Attempt whose request is at the provider, once its flag is false (true = still
+    /// connecting, see [`crate::connecting`]).
+    in_flight: Option<(Attempt, Arc<AtomicBool>)>,
     done: bool,
+}
+
+/// Route-reason note on rows whose usage 9Hub estimated.
+const ESTIMATED_NOTE: &str = "usage estimated";
+
+/// Usage of an answer the client abandoned: fill in what the provider had not
+/// reported yet from the prompt estimate and the bytes already streamed (bytes / 4,
+/// as in [`ChatRequest::approx_input_tokens`]).
+fn estimate_missing(mut usage: Usage, approx_input: u64, streamed_bytes: u64) -> Usage {
+    if usage.input_tokens + usage.cache_read_tokens + usage.cache_write_tokens == 0 {
+        usage.input_tokens = approx_input;
+    }
+    usage.output_tokens = usage.output_tokens.max(streamed_bytes.div_ceil(4));
+    usage
 }
 
 impl Drop for Ctx {
@@ -275,6 +296,16 @@ impl Drop for Ctx {
         }
         if self.log.route_reason.is_empty() {
             self.log.route_reason = "client disconnected before the response started".into();
+        }
+        // Once the provider has the prompt it bills it, so the key pays for it too. The
+        // provider stays off the row: a cancel is not one of its errors.
+        let sent = self.in_flight.take();
+        if let Some((a, _)) = sent.filter(|(_, c)| !c.load(Ordering::Relaxed)) {
+            let usage = estimate_missing(Usage::default(), self.approx_input, 0);
+            self.charge(&a, &usage);
+            self.log.account_id = Some(a.account_id.clone());
+            self.notes
+                .push(format!("{ESTIMATED_NOTE} for {}/{}", a.provider, a.model));
         }
         self.finish(499, Some("client disconnected".into()));
     }
@@ -335,7 +366,10 @@ impl Ctx {
         if let Some(r) = self.key_reservation.take() {
             self.st.key_limiter.settle(
                 &r,
-                self.log.input_tokens + self.log.output_tokens,
+                self.log.input_tokens
+                    + self.log.cache_read_tokens
+                    + self.log.cache_write_tokens
+                    + self.log.output_tokens,
                 self.log.cost_usd,
                 &Calendar::now(),
             );
@@ -400,6 +434,40 @@ impl Ctx {
         }
     }
 
+    /// Count `usage` of attempt `a` towards the log row, the Runaway Guard session and
+    /// the tier budget. Returns the cost in USD. The hub key is settled in [`Ctx::finish`].
+    fn charge(&mut self, a: &Attempt, usage: &Usage) -> f64 {
+        let st = self.st.clone();
+        let cost_usage = Usage {
+            input_tokens: usage.input_tokens + usage.cache_read_tokens,
+            ..*usage
+        };
+        let registry = st.registry();
+        let on_free_tier = a.profile.as_deref() == Some(hub_router::FREE_PROFILE);
+        let cost = registry.cost_on_tier(&a.provider, &a.model, &cost_usage, on_free_tier);
+        if let Some(g) = &self.guard_session {
+            let tokens = usage.input_tokens
+                + usage.cache_read_tokens
+                + usage.cache_write_tokens
+                + usage.output_tokens;
+            st.guard.record_usage(g, tokens, cost);
+        }
+        let today = util::today();
+        match self.reservation.take() {
+            Some(r) => r.settle(cost, &today),
+            None => st.router.record_spend(a, cost, &today),
+        }
+        if registry.get(&a.provider).is_some_and(|p| p.is_bridge()) {
+            self.log.billing = Some(BILLING_SUBSCRIPTION.to_string());
+        }
+        self.log.input_tokens = usage.input_tokens;
+        self.log.output_tokens = usage.output_tokens;
+        self.log.cache_read_tokens = usage.cache_read_tokens;
+        self.log.cache_write_tokens = usage.cache_write_tokens;
+        self.log.cost_usd = cost;
+        cost
+    }
+
     /// Record a successful (or mid-stream failed) exchange.
     fn complete(
         mut self,
@@ -410,24 +478,13 @@ impl Ctx {
         note: Option<&str>,
     ) {
         let st = self.st.clone();
-        let cost_usage = Usage {
-            input_tokens: usage.input_tokens + usage.cache_read_tokens,
-            ..usage
-        };
+        let cost = self.charge(a, &usage);
         let registry = st.registry();
         let on_free_tier = a.profile.as_deref() == Some(hub_router::FREE_PROFILE);
-        let cost = registry.cost_on_tier(&a.provider, &a.model, &cost_usage, on_free_tier);
         let latency = self.started.elapsed().as_millis() as u64;
         let now = Instant::now();
         if let (None, Some(s)) = (&error, &self.session) {
             st.router.stick(s, a, now);
-        }
-        if let Some(g) = &self.guard_session {
-            let tokens = usage.input_tokens
-                + usage.cache_read_tokens
-                + usage.cache_write_tokens
-                + usage.output_tokens;
-            st.guard.record_usage(g, tokens, cost);
         }
         match &error {
             None => st.router.report(
@@ -447,14 +504,6 @@ impl Ctx {
                 now,
             ),
         }
-        let today = util::today();
-        match self.reservation.take() {
-            Some(r) => r.settle(cost, &today),
-            None => st.router.record_spend(a, cost, &today),
-        }
-        if registry.get(&a.provider).is_some_and(|p| p.is_bridge()) {
-            self.log.billing = Some(BILLING_SUBSCRIPTION.to_string());
-        }
         let input_price = registry
             .get(&a.provider)
             .and_then(|p| p.model(&a.model))
@@ -466,11 +515,6 @@ impl Ctx {
         } else {
             input_price
         };
-        self.log.input_tokens = usage.input_tokens;
-        self.log.output_tokens = usage.output_tokens;
-        self.log.cache_read_tokens = usage.cache_read_tokens;
-        self.log.cache_write_tokens = usage.cache_write_tokens;
-        self.log.cost_usd = cost;
         self.log.ttft_ms = ttft_ms;
         self.log.squeeze_saved_tokens = self.squeeze_saved;
         self.log.saved_usd = self.squeeze_saved as f64 * input_price / 1e6;
@@ -574,6 +618,8 @@ pub(crate) async fn handle(
         notes: Vec::new(),
         guard_session: None,
         restorer: None,
+        approx_input: 0,
+        in_flight: None,
         done: false,
     };
     // Headers added to whatever answer `run_attempts` produces.
@@ -841,8 +887,10 @@ async fn run_attempts(
 
     let registry = st.registry();
     let approx_input = req.approx_input_tokens();
+    ctx.approx_input = approx_input;
     for (i, a) in attempts.iter().enumerate() {
         let n = i + 1;
+        ctx.in_flight = None;
         let Some(provider) = registry.get(&a.provider) else {
             continue;
         };
@@ -975,7 +1023,9 @@ async fn run_attempts(
             rb = rb.timeout(NON_STREAM_TIMEOUT);
         }
         drop(body);
-        let resp = match rb.send().await {
+        let connecting = Arc::new(AtomicBool::new(false));
+        ctx.in_flight = Some((a.clone(), connecting.clone()));
+        let resp = match crate::connecting::track(connecting, rb.send()).await {
             Ok(r) => r,
             Err(e) => {
                 let msg = transport_message(&e);
@@ -991,6 +1041,7 @@ async fn run_attempts(
 
         let status = resp.status().as_u16();
         if !(200..300).contains(&status) {
+            ctx.in_flight = None;
             let retry_after = upstream::retry_after(resp.headers());
             let ctype = content_type(&resp);
             let ctype = if ctype.is_empty() {
@@ -1550,19 +1601,42 @@ where
 struct PumpState {
     enc: StreamEncoder,
     usage: Usage,
+    /// Bytes of text, reasoning and tool input seen so far.
+    streamed_bytes: u64,
+    /// The answer's stop event was seen.
+    stopped: bool,
     ttft_ms: Option<u64>,
     error: Option<StreamErr>,
     started: Instant,
 }
 
 impl PumpState {
+    /// The client left before upstream EOF: estimate what the provider did not report.
+    /// Returns `false` when the answer was complete and its usage is already final.
+    fn estimate_abandoned(&mut self, approx_input: u64) -> bool {
+        if self.stopped && self.usage.output_tokens > 0 {
+            return false;
+        }
+        self.usage = estimate_missing(self.usage, approx_input, self.streamed_bytes);
+        true
+    }
+
     fn frames(&mut self, evs: &[StreamEvent]) -> Vec<String> {
         let mut out = Vec::new();
         for ev in evs {
+            if let StreamEvent::TextDelta { text, .. }
+            | StreamEvent::ThinkingDelta { text, .. }
+            | StreamEvent::ToolInputDelta {
+                partial_json: text, ..
+            } = ev
+            {
+                self.streamed_bytes += text.len() as u64;
+            }
             match ev {
                 StreamEvent::Usage { usage } => {
                     self.usage.merge_max(usage);
                 }
+                StreamEvent::Stop { .. } => self.stopped = true,
                 StreamEvent::Error { message, kind } => {
                     self.error.get_or_insert_with(|| StreamErr {
                         message: util::scrub(message),
@@ -1606,6 +1680,8 @@ async fn pump(
     let mut ps = PumpState {
         enc: ctx.stream_encoder(),
         usage: Usage::default(),
+        streamed_bytes: 0,
+        stopped: false,
         ttft_ms: None,
         error: None,
         started: ctx.started,
@@ -1685,8 +1761,9 @@ async fn pump(
         // Parsing is CPU work: let other tasks run between upstream chunks.
         tokio::task::yield_now().await;
     }
-    let held = filter(Vec::new(), true);
-    if !client_gone && !send_frames(&tx, ps.frames(&held)).await {
+    // Encoded even when the client left: held-back text counts as output.
+    let held = ps.frames(&filter(Vec::new(), true));
+    if !client_gone && !send_frames(&tx, held).await {
         client_gone = true;
     }
     let recovered = recovery.as_ref().map_or(0, |r| r.recovered());
@@ -1704,6 +1781,9 @@ async fn pump(
         recovered.as_deref(),
     );
     let note = note.as_deref();
+    if client_gone && !ended && ps.estimate_abandoned(ctx.approx_input) {
+        ctx.notes.push(ESTIMATED_NOTE.into());
+    }
     let PumpState {
         usage,
         ttft_ms,
@@ -1729,6 +1809,8 @@ async fn pump_bridge(
     let mut ps = PumpState {
         enc: ctx.stream_encoder(),
         usage: Usage::default(),
+        streamed_bytes: 0,
+        stopped: false,
         ttft_ms: None,
         error: None,
         started: ctx.started,
@@ -1770,8 +1852,8 @@ async fn pump_bridge(
         }
     }
     if let Some(r) = restore.as_mut() {
-        let held = r.finish();
-        if !client_gone && !send_frames(&tx, ps.frames(&held)).await {
+        let held = ps.frames(&r.finish());
+        if !client_gone && !send_frames(&tx, held).await {
             client_gone = true;
         }
     }
@@ -1789,6 +1871,9 @@ async fn pump_bridge(
     } else {
         "subscription via official CLI"
     };
+    if client_gone && !ended && ps.estimate_abandoned(ctx.approx_input) {
+        ctx.notes.push(ESTIMATED_NOTE.into());
+    }
     let PumpState {
         usage,
         ttft_ms,

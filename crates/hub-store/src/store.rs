@@ -307,6 +307,29 @@ pub(crate) const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX IF NOT EXISTS idx_prove_attempts_run ON prove_attempts(run_id);
     "#,
+    // v7: prompt-cache tokens count towards hub-key token limits. Not backfilled: usage
+    // from before the upgrade keeps the total it was limited by at the time.
+    r#"
+    ALTER TABLE key_usage_hourly ADD COLUMN cache_tokens INTEGER NOT NULL DEFAULT 0;
+    DROP TRIGGER IF EXISTS requests_key_rollup_insert;
+    CREATE TRIGGER requests_key_rollup_insert AFTER INSERT ON requests
+    WHEN NEW.key_id IS NOT NULL BEGIN
+        INSERT INTO key_usage_hourly (key_id, hour_ms, day, requests, errors,
+                                      input_tokens, output_tokens, cost_usd, cache_tokens)
+        VALUES (
+            NEW.key_id, (NEW.ts_ms / 3600000) * 3600000, NEW.day, 1,
+            CASE WHEN NEW.status >= 400 OR NEW.error IS NOT NULL THEN 1 ELSE 0 END,
+            NEW.input_tokens, NEW.output_tokens, NEW.cost_usd,
+            NEW.cache_read_tokens + NEW.cache_write_tokens)
+        ON CONFLICT (key_id, hour_ms) DO UPDATE SET
+            requests = requests + 1,
+            errors = errors + excluded.errors,
+            input_tokens = input_tokens + excluded.input_tokens,
+            output_tokens = output_tokens + excluded.output_tokens,
+            cost_usd = cost_usd + excluded.cost_usd,
+            cache_tokens = cache_tokens + excluded.cache_tokens;
+    END;
+    "#,
 ];
 
 /// Today in the system time zone.

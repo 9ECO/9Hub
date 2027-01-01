@@ -311,11 +311,22 @@ impl ChatRequest {
         None
     }
 
-    /// Rough input size estimate (chars / 4) used for context-window checks.
+    /// Rough input size estimate (chars / 4, plus [`IMAGE_TOKENS`] per image) used for
+    /// context-window checks and hub-key limits.
     pub fn approx_input_tokens(&self) -> u64 {
+        let mut images = 0u64;
         let mut chars: usize = self.system.iter().map(|p| p.plain_text().len()).sum();
         for m in &self.messages {
             for p in &m.content {
+                images += match p {
+                    ContentPart::Image { .. } => 1,
+                    ContentPart::ToolResult { content, .. } => content
+                        .iter()
+                        .filter(|c| matches!(c, ContentPart::Image { .. }))
+                        .count()
+                        as u64,
+                    _ => 0,
+                };
                 chars += match p {
                     ContentPart::ToolUse { input, .. } => input.to_string().len(),
                     other => other.plain_text().len(),
@@ -325,9 +336,12 @@ impl ChatRequest {
         for t in &self.tools {
             chars += t.input_schema.to_string().len() + t.name.len();
         }
-        (chars as u64) / 4
+        (chars as u64) / 4 + images * IMAGE_TOKENS
     }
 }
+
+/// Tokens assumed per image: about what providers bill for a large one.
+const IMAGE_TOKENS: u64 = 1_600;
 
 /// Where the last prompt-caching breakpoint of a request sits.
 /// See [`ChatRequest::last_cache_breakpoint`].
@@ -547,5 +561,27 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(r.approx_input_tokens(), 100);
+    }
+
+    #[test]
+    fn approx_tokens_counts_images() {
+        let image = || {
+            ContentPart::image(ImageSource::Url {
+                url: "https://example.com/a.png".into(),
+            })
+        };
+        let mut m = Message::user_text("a".repeat(400));
+        m.content.push(image());
+        m.content.push(ContentPart::ToolResult {
+            tool_use_id: "t".into(),
+            content: vec![image()],
+            is_error: false,
+            cache_control: None,
+        });
+        let r = ChatRequest {
+            messages: vec![m],
+            ..Default::default()
+        };
+        assert_eq!(r.approx_input_tokens(), 100 + 2 * IMAGE_TOKENS);
     }
 }

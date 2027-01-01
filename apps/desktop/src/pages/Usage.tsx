@@ -3,7 +3,7 @@ import { Download, FileDown } from "lucide-react";
 import { useBreakdown, useStats, useUsageByKey } from "@/lib/queries";
 import { useRole } from "@/lib/session";
 import type { BreakdownRow, Dimension, Range, SeriesPoint } from "@/lib/types";
-import { fmtCompact, fmtInt, fmtMs, fmtUsd } from "@/lib/format";
+import { fmtCompact, fmtInt, fmtMs, fmtUsd, keyTokens } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button, Card, CardHeader, ErrorState, PageHeader, Segmented, Skeleton } from "@/components/ui/primitives";
 import { bucketLabel, CACHE_COLOR, pctText, RANGE_OPTIONS, rangeLong } from "@/components/overview/shared";
@@ -156,7 +156,7 @@ function KeyUsageCard({ range }: { range: Range }) {
   const q = useUsageByKey(range);
   const rows = q.data?.rows ?? [];
   if (!q.isSuccess || !rows.length) return null;
-  const max = Math.max(1, ...rows.map((r) => r.usage.input_tokens + r.usage.output_tokens));
+  const max = Math.max(1, ...rows.map((r) => keyTokens(r.usage)));
   return (
     <Card className="mt-3 overflow-hidden">
       <CardHeader title="By key" description={`Hub keys · ${rangeLong(range)}. Open a key on the Keys page for its requests.`} />
@@ -173,7 +173,7 @@ function KeyUsageCard({ range }: { range: Range }) {
           </thead>
           <tbody>
             {rows.map((r) => {
-              const t = r.usage.input_tokens + r.usage.output_tokens;
+              const t = keyTokens(r.usage);
               return (
                 <tr key={r.key_id} className={cn("border-b border-line/60 last:border-0", r.revoked && "text-faint")}>
                   <td className="px-4 py-2">

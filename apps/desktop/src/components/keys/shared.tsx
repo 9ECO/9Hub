@@ -4,7 +4,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { AlertTriangle, CalendarClock, Clock, KeyRound, ListFilter, Pencil, Trash2, UserRound } from "lucide-react";
 import type { HubKey, HubUser, NewKey } from "@/lib/types";
-import { fmtCompact, fmtInt, fmtRelative, fmtUsd } from "@/lib/format";
+import { fmtCompact, fmtInt, fmtRelative, fmtUsd, keyTokens } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Badge, Button, Card, CopyButton, Field, Input } from "@/components/ui/primitives";
 import { Dialog } from "@/components/ui/overlay";
@@ -60,8 +60,6 @@ export function UsageBar({
   );
 }
 
-const tokens = (u: { input_tokens: number; output_tokens: number }) => u.input_tokens + u.output_tokens;
-
 export function hasLimits(k: HubKey): boolean {
   return !!(k.daily_tokens || k.monthly_tokens || k.daily_usd || k.monthly_usd || k.rpm || k.models?.length);
 }
@@ -90,9 +88,9 @@ export function KeyCard({
   const mo = k.usage.month;
   const bars: ReactNode[] = [];
   if (k.daily_tokens)
-    bars.push(<UsageBar key="dt" label="Tokens today" used={tokens(t) + k.live.reserved_tokens} limit={k.daily_tokens} format={fmtCompact} hint={fmtReset(k.resets.day_ms)} />);
+    bars.push(<UsageBar key="dt" label="Tokens today" used={keyTokens(t) + k.live.reserved_tokens} limit={k.daily_tokens} format={fmtCompact} hint={fmtReset(k.resets.day_ms)} />);
   if (k.monthly_tokens)
-    bars.push(<UsageBar key="mt" label="Tokens this month" used={tokens(mo) + k.live.reserved_tokens} limit={k.monthly_tokens} format={fmtCompact} hint={fmtReset(k.resets.month_ms)} />);
+    bars.push(<UsageBar key="mt" label="Tokens this month" used={keyTokens(mo) + k.live.reserved_tokens} limit={k.monthly_tokens} format={fmtCompact} hint={fmtReset(k.resets.month_ms)} />);
   if (k.daily_usd) bars.push(<UsageBar key="du" label="Spend today" used={t.cost_usd} limit={k.daily_usd} format={(n) => fmtUsd(n)} hint={fmtReset(k.resets.day_ms)} />);
   if (k.monthly_usd)
     bars.push(<UsageBar key="mu" label="Spend this month" used={mo.cost_usd} limit={k.monthly_usd} format={(n) => fmtUsd(n)} hint={fmtReset(k.resets.month_ms)} />);
@@ -149,7 +147,7 @@ export function KeyCard({
           bars
         ) : (
           <p className="col-span-full text-[12px] text-faint">
-            No token, spend or rate limits. Today: {fmtInt(t.requests)} requests · {fmtCompact(tokens(t))} tokens · {fmtUsd(t.cost_usd)}
+            No token, spend or rate limits. Today: {fmtInt(t.requests)} requests · {fmtCompact(keyTokens(t))} tokens · {fmtUsd(t.cost_usd)}
           </p>
         )}
       </div>

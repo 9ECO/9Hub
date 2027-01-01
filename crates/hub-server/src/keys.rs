@@ -850,6 +850,7 @@ pub async fn my_usage(
         total.errors += u.errors;
         total.input_tokens += u.input_tokens;
         total.output_tokens += u.output_tokens;
+        total.cache_tokens += u.cache_tokens;
         total.cost_usd += u.cost_usd;
     }
     let recent = match st.store.recent_requests_for_keys(&ids, 50) {

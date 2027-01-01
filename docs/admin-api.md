@@ -290,7 +290,7 @@ are never returned.
 monthly_usd, rpm, models, expires_at_ms, revoked_at_ms, created_at_ms, last_used_ms,
 status: "active"|"expired"|"revoked", usage: {today: KeyUsage, month: KeyUsage},
 live: {reserved_tokens, in_flight, requests_last_minute}, resets: {day_ms, month_ms}}`. Here
-`KeyUsage = {requests, errors, input_tokens, output_tokens, cost_usd}`.
+`KeyUsage = {requests, errors, input_tokens, output_tokens, cost_usd, cache_tokens}`. Token limits count `input_tokens + cache_tokens + output_tokens`.
 
 `PublicState = {enabled, mode: "named"|"quick", hostname, zone_name, zone_id, tunnel_id,
 quick_hosts, allow_owner_key, has_api_token, owner, cloudflared (path or null),

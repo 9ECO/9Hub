@@ -7,6 +7,18 @@ configuration.
 
 ## [Unreleased]
 
+### Changed
+
+### Added
+
+### Fixed
+
+- **Hub-key token limits count prompt-cache tokens** (reads and writes), as the Runaway Guard already
+  did. Counting starts with the upgrade; past usage is not recalculated. **Keys used by coding agents
+  reach their token limits much sooner: review `daily_tokens` and `monthly_tokens`.**
+- **Disconnecting no longer avoids key limits and budgets.** When the client leaves before the provider
+  reports usage, the hub records an estimate instead of zero.
+
 ## [0.4.1] - 2027-01-01
 
 ### Fixed

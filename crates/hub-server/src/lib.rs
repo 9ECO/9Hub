@@ -13,6 +13,7 @@ mod bridge;
 pub mod catalog;
 mod cloudflare;
 mod combos;
+mod connecting;
 pub mod crypto;
 mod custom;
 mod decision;
