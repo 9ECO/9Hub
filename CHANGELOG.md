@@ -7,6 +7,12 @@ configuration.
 
 ## [Unreleased]
 
+### Changed
+
+### Added
+
+### Fixed
+
 ## [0.4.1] - 2027-01-01
 
 ### Fixed
