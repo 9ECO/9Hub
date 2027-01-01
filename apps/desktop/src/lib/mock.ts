@@ -99,7 +99,7 @@ let PROVIDERS: ProviderDef[] = [
     models: [
       m("gemini-2.5-pro", 1_048_576, 1.25, 10, ["tools", "vision", "streaming", "thinking"], "Gemini 2.5 Pro"),
       m("gemini-2.5-flash", 1_048_576, 0.3, 2.5, ["tools", "vision", "streaming"], "Gemini 2.5 Flash"),
-      m("gemini-3.8-flash", 1_048_576, 0.75, 3.75, ["tools", "vision", "streaming", "thinking"], "Gemini 3.8 Flash"),
+      m("gemini-3.8-flash", 1_048_576, 1.5, 7.5, ["tools", "vision", "streaming", "thinking"], "Gemini 3.8 Flash"),
       m("gemini-3.5-flash-lite", 1_048_576, 0.3, 2.5, ["tools", "vision", "streaming"], "Gemini 3.5 Flash-Lite"),
     ],
   },
@@ -183,7 +183,6 @@ let PROVIDERS: ProviderDef[] = [
       ["huggingface", "Hugging Face Inference Providers", "paid", "https://router.huggingface.co", [["deepseek-ai/DeepSeek-V4.1-Flash:novita", 1_000_000, 0.3, 1.2]]],
       ["deepinfra", "DeepInfra", "cheap", "https://api.deepinfra.com/v1/openai", [["deepseek-ai/DeepSeek-V4-Pro-0813", 1_048_576, 1.3, 2.6], ["tencent/Hy4-flash", 1_048_576, 0.07, 0.281]]],
       ["novita", "Novita AI", "cheap", "https://api.novita.ai/openai", [["deepseek/deepseek-v4.1-flash", 1_000_000, 0.3, 1.2], ["qwen/qwen4-35b-a3b", 1_000_000, 0.057, 0.339]]],
-      ["inception", "Inception (Mercury)", "cheap", "https://api.inceptionlabs.ai", [["mercury-3", 1_000_000, 0.1, 0.35]]],
       ["ai21", "AI21 Labs (Jamba)", "paid", "https://api.ai21.com/studio", [["jamba-large", 256_000, 2, 8], ["jamba-mini", 256_000, 0.2, 0.4]]],
       ["upstage", "Upstage (Solar)", "cheap", "https://api.upstage.ai", [["solar-pro4", 512_000, 0.3, 1.2], ["solar-mini-4-5", 512_000, 0.1, 0.4]]],
       ["scaleway", "Scaleway Generative APIs", "cheap", "https://api.scaleway.ai", [["qwen3.8-27b", 256_000, 0.6, 3.3], ["gpt-oss-120b", 128_000, 0.15, 0.6]]],
@@ -1007,7 +1006,7 @@ let catalog: CatalogStatus = {
   next_check_ms: Date.now() + 19 * 3_600_000,
   last_error: null,
   signature_ok: true,
-  providers_updated: 117,
+  providers_updated: 116,
   providers_added: 1,
   skipped: [],
 };
@@ -1115,7 +1114,7 @@ export async function mockRequest<T>(method: string, path: string, body?: unknow
 
   if (method === "GET" && p === "/api/status") {
     const st: Status = {
-      version: "0.4.0",
+      version: "0.4.1",
       host: "127.0.0.1",
       port: 31391,
       base_url: "http://127.0.0.1:31391",

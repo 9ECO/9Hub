@@ -2,6 +2,7 @@
 # verified: 2026-12-25 https://openrouter.ai/anthropic (Claude Opus 5.6, Sonnet 5.6)
 # verified: 2026-12-21 https://openrouter.ai/openai
 # verified: 2026-12-21 https://openrouter.ai/google
+# verified: 2027-01-01 https://openrouter.ai/google/gemini-4-neon
 # verified: 2026-12-21 https://openrouter.ai/deepseek
 # verified: 2026-12-21 https://openrouter.ai/collections/free-models
 # verified: 2026-12-21 https://openrouter.ai/docs/faq (free model limits)
@@ -112,6 +113,15 @@ name = "Gemini 4 Carbon (OpenRouter)"
 context = 1050000
 input_per_mtok = 4.0
 output_per_mtok = 20.0
+caps = ["tools", "vision", "streaming", "thinking"]
+
+[[models]]
+id = "google/gemini-4-neon"
+name = "Gemini 4 Neon (OpenRouter)"
+context = 1050000
+input_per_mtok = 3.0
+output_per_mtok = 15.0
+cache_read_per_mtok = 0.15
 caps = ["tools", "vision", "streaming", "thinking"]
 
 [[models]]

@@ -33,7 +33,7 @@
 
 > 9Hub 在 v0.3 及之前名为 **9AIHub**。你的设置、密钥和历史记录都会保留，参见[升级说明](../getting-started.md#upgrading-from-9aihub)。
 >
-> **状态：v0.4。** 路由器、CLI、桌面应用和服务器模式均已端到端可用，支持 118 家服务商的 API 密钥
+> **状态：v0.4。** 路由器、CLI、桌面应用和服务器模式均已端到端可用，支持 117 家服务商的 API 密钥
 > （另有本地服务器）和 13 款编程工具。这是早期软件：难免有粗糙之处，1.0 之前配置也可能变化。
 > 欢迎在 [Issues](https://github.com/9eco/9hub/issues) 反馈 bug 和想法。
 
@@ -122,7 +122,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9ec
   `brew install 9eco/tap/9hub`，然后运行 `9hub serve` 或 `brew services start ninehub`。
   如果 brew 提示 tap 不存在，说明它还没有发布：请先使用预编译二进制文件。桌面应用还没有 cask，
   因为它尚未签名和公证（[详情](../../docs/getting-started.md#homebrew)）。
-- **Docker**（服务器模式，用于团队共享的 hub）：`docker pull ghcr.io/9eco/9hub:0.4.0`，
+- **Docker**（服务器模式，用于团队共享的 hub）：`docker pull ghcr.io/9eco/9hub:0.4.1`，
   或使用自带自动 HTTPS 的 compose 文件，见[为团队部署](#run-it-for-your-team-vps--docker)。
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -193,7 +193,7 @@ echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, s
 | 层级 | Target |
 |---|---|
 | frontier | Claude Fable 5.2、GPT-6.3 Astra、Gemini 4 Carbon（先直连，再经 OpenRouter） |
-| strong | Claude Opus 5.5、Gemini 4 Argon、经 OpenRouter 的 Claude Opus 5.5 |
+| strong | Claude Opus 5.5、Gemini 4 Neon、经 OpenRouter 的 Claude Opus 5.5 |
 
 **`hub/balanced`**（默认）：强力的中型模型，然后是低价服务商，最后是本地模型。
 
@@ -439,7 +439,7 @@ docker compose exec 9hub 9hub user add admin --owner
 ```
 
 compose 文件会拉取 `ghcr.io/9eco/9hub`（linux/amd64 和 linux/arm64；在 `deploy/.env` 中用
-`NINEHUB_VERSION=0.4.0` 固定版本）。镜像由发布工作流推送，所以会比发布文件稍晚出现。若想从源码构建镜像，
+`NINEHUB_VERSION=0.4.1` 固定版本）。镜像由发布工作流推送，所以会比发布文件稍晚出现。若想从源码构建镜像，
 取消 `deploy/docker-compose.yml` 中 `build:` 一行的注释。
 
 然后在 `https://hub.example.com` 登录。不用 Docker：在任意 TLS 反向代理后运行 `9hub serve --server
@@ -478,12 +478,12 @@ compose 文件会拉取 `ghcr.io/9eco/9hub`（linux/amd64 和 linux/arm64；在 
 
 ## 支持的服务商
 
-由 [`providers/*.toml`](../../providers/) 生成：118 家 API 与本地服务商（三个需手动开启的 CLI Bridge 条目见
+由 [`providers/*.toml`](../../providers/) 生成：117 家 API 与本地服务商（三个需手动开启的 CLI Bridge 条目见
 [CLI Bridge](#cli-bridge-experimental-opt-in)）。价格和模型列表核对于 2026-12-21 和 2026-12-22。
 包含 id、层级、模型数量、免费额度和备注的完整表格见[英文 README](../../README.md#providers)。
 
 - **模型实验室（16）：** OpenAI、Anthropic、Google Gemini、xAI、Mistral、Cohere、DeepSeek、Meta、Amazon Nova、AI21、Arcee、Reflection AI、Sakana AI、poolside、WRITER、Upstage
-- **高速推理与 GPU 云（28）：** Groq、Cerebras、Fireworks、Together、Hyperbolic、Nebius、Chutes、SambaNova、DeepInfra、Novita、Baseten、Parasail、FriendliAI、Crusoe、GMI Cloud、Featherless、Inception、Morph、Doubleword、Tenstorrent、W&B (CoreWeave)、Prime Intellect、NEAR AI、Phala、Tinfoil、Synthetic、Tinker、Ollama Cloud
+- **高速推理与 GPU 云（27）：** Groq、Cerebras、Fireworks、Together、Hyperbolic、Nebius、Chutes、SambaNova、DeepInfra、Novita、Baseten、Parasail、FriendliAI、Crusoe、GMI Cloud、Featherless、Morph、Doubleword、Tenstorrent、W&B (CoreWeave)、Prime Intellect、NEAR AI、Phala、Tinfoil、Synthetic、Tinker、Ollama Cloud
 - **网关与聚合器（13）：** OpenRouter、NVIDIA NIM、Vercel AI Gateway、Requesty、Hugging Face、AI/ML API、Kilo、LLM Gateway、OpenCode Console、Abacus.AI、Poe、Venice、Cortecs
 - **超大规模云与平台（8）：** Amazon Bedrock、Azure OpenAI、Cloudflare Workers AI、Oracle OCI、Snowflake Cortex、DigitalOcean、Vultr、Hetzner
 - **欧洲（8）：** Scaleway、OVHcloud、STACKIT、Infomaniak、evroc、Berget、Regolo、CloudFerro

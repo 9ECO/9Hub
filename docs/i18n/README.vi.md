@@ -34,7 +34,7 @@ Fallback thông minh, nhiều key cho một nhà cung cấp, định tuyến gi�
 > Đến v0.3, 9Hub có tên là **9AIHub**. Cài đặt, key và lịch sử của bạn được giữ nguyên: xem [cách nâng cấp](../getting-started.md#upgrading-from-9aihub).
 >
 > **Trạng thái: v0.4.** Router, CLI, ứng dụng desktop và chế độ máy chủ đã chạy trọn luồng với API key
-> từ 118 nhà cung cấp (cộng các server cục bộ) và 13 công cụ lập trình. Đây là phần mềm còn sớm: sẽ có
+> từ 117 nhà cung cấp (cộng các server cục bộ) và 13 công cụ lập trình. Đây là phần mềm còn sớm: sẽ có
 > chỗ chưa mượt và cấu hình có thể thay đổi trước bản 1.0.
 > Báo lỗi và góp ý xin gửi vào [Issues](https://github.com/9eco/9hub/issues).
 
@@ -126,7 +126,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9ec
   Nếu brew báo tap không tồn tại nghĩa là tap chưa được phát hành: tạm thời dùng file nhị phân dựng sẵn.
   Ứng dụng desktop chưa có cask vì chưa được ký số và notarize
   ([chi tiết](../../docs/getting-started.md#homebrew)).
-- **Docker** (chế độ máy chủ, cho hub dùng chung của team): `docker pull ghcr.io/9eco/9hub:0.4.0`,
+- **Docker** (chế độ máy chủ, cho hub dùng chung của team): `docker pull ghcr.io/9eco/9hub:0.4.1`,
   hoặc file compose có HTTPS tự động ở phần [Chạy cho cả team](#run-it-for-your-team-vps--docker).
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -197,7 +197,7 @@ tên cụ thể (`anthropic/claude-sonnet-5-5`, hoặc chỉ `claude-sonnet-5-5`
 | Tier | Target |
 |---|---|
 | frontier | Claude Fable 5.2, GPT-6.3 Astra, Gemini 4 Carbon (gọi trực tiếp, rồi qua OpenRouter) |
-| strong | Claude Opus 5.5, Gemini 4 Argon, Claude Opus 5.5 qua OpenRouter |
+| strong | Claude Opus 5.5, Gemini 4 Neon, Claude Opus 5.5 qua OpenRouter |
 
 **`hub/balanced`** (mặc định): model tầm trung mạnh, rồi tới nhà cung cấp giá rẻ, rồi tới model cục bộ.
 
@@ -461,7 +461,7 @@ docker compose exec 9hub 9hub user add admin --owner
 ```
 
 File compose kéo image `ghcr.io/9eco/9hub` (linux/amd64 và linux/arm64; ghim phiên bản bằng
-`NINEHUB_VERSION=0.4.0` trong `deploy/.env`). Image do workflow release đẩy lên, nên xuất hiện muộn hơn các file
+`NINEHUB_VERSION=0.4.1` trong `deploy/.env`). Image do workflow release đẩy lên, nên xuất hiện muộn hơn các file
 release một chút. Muốn tự build từ mã nguồn, bỏ comment dòng `build:` trong `deploy/docker-compose.yml`.
 
 Sau đó đăng nhập tại `https://hub.example.com`. Không dùng Docker: `9hub serve --server --public-url
@@ -502,13 +502,13 @@ Messages cũng dùng được: trỏ nó tới
 
 ## Nhà cung cấp được hỗ trợ
 
-Sinh từ [`providers/*.toml`](../../providers/): 118 nhà cung cấp API và cục bộ (ba mục CLI Bridge phải tự bật
+Sinh từ [`providers/*.toml`](../../providers/): 117 nhà cung cấp API và cục bộ (ba mục CLI Bridge phải tự bật
 được nói ở phần [CLI Bridge](#cli-bridge-experimental-opt-in)). Giá và danh sách model được kiểm tra ngày
 2026-12-21 và 2026-12-22. Bảng đầy đủ với id, tier, số model, free tier và ghi chú nằm trong
 [README tiếng Anh](../../README.md#providers).
 
 - **Phòng lab model (16):** OpenAI, Anthropic, Google Gemini, xAI, Mistral, Cohere, DeepSeek, Meta, Amazon Nova, AI21, Arcee, Reflection AI, Sakana AI, poolside, WRITER, Upstage
-- **Inference tốc độ cao & GPU cloud (28):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Inception, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
+- **Inference tốc độ cao & GPU cloud (27):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
 - **Gateway & aggregator (13):** OpenRouter, NVIDIA NIM, Vercel AI Gateway, Requesty, Hugging Face, AI/ML API, Kilo, LLM Gateway, OpenCode Console, Abacus.AI, Poe, Venice, Cortecs
 - **Hyperscaler & nền tảng (8):** Amazon Bedrock, Azure OpenAI, Cloudflare Workers AI, Oracle OCI, Snowflake Cortex, DigitalOcean, Vultr, Hetzner
 - **Châu Âu (8):** Scaleway, OVHcloud, STACKIT, Infomaniak, evroc, Berget, Regolo, CloudFerro

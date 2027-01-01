@@ -33,7 +33,7 @@
 
 > 9Hub は v0.3 まで **9AIHub** という名前でした。設定、キー、履歴はそのまま引き継がれます。[アップグレード手順](../getting-started.md#upgrading-from-9aihub)をご覧ください。
 >
-> **ステータス：v0.4。** ルーター、CLI、デスクトップアプリ、サーバーモードは、118 のプロバイダー（加えてローカル
+> **ステータス：v0.4。** ルーター、CLI、デスクトップアプリ、サーバーモードは、117 のプロバイダー（加えてローカル
 > サーバー）の API キーと 13 のコーディングツールでエンドツーエンドに動作します。まだ初期のソフトウェアなので、
 > 粗い部分や 1.0 までの設定変更はありえます。
 > バグ報告やアイデアは [Issues](https://github.com/9eco/9hub/issues) へどうぞ。
@@ -125,7 +125,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9ec
   `brew install 9eco/tap/9hub` のあと `9hub serve` または `brew services start ninehub`。
   brew が tap が存在しないと言う場合は、まだ公開されていません。その間はビルド済みバイナリを使ってください。
   デスクトップアプリは署名・公証がまだのため cask はありません（[詳細](../../docs/getting-started.md#homebrew)）。
-- **Docker**（サーバーモード、チームで共有するハブ向け）：`docker pull ghcr.io/9eco/9hub:0.4.0`、
+- **Docker**（サーバーモード、チームで共有するハブ向け）：`docker pull ghcr.io/9eco/9hub:0.4.1`、
   または自動 HTTPS 付きの compose ファイル（[チームで運用する](#run-it-for-your-team-vps--docker)を参照）。
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -196,7 +196,7 @@ echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, s
 | ティア | ターゲット |
 |---|---|
 | frontier | Claude Fable 5.2、GPT-6.3 Astra、Gemini 4 Carbon（直接、次に OpenRouter 経由） |
-| strong | Claude Opus 5.5、Gemini 4 Argon、OpenRouter 経由の Claude Opus 5.5 |
+| strong | Claude Opus 5.5、Gemini 4 Neon、OpenRouter 経由の Claude Opus 5.5 |
 
 **`hub/balanced`**（デフォルト）：強力な中型モデル、次に安価なプロバイダー、最後にローカル。
 
@@ -459,7 +459,7 @@ docker compose exec 9hub 9hub user add admin --owner
 ```
 
 compose ファイルは `ghcr.io/9eco/9hub`（linux/amd64 と linux/arm64）を取得します。バージョンを固定
-するには `deploy/.env` に `NINEHUB_VERSION=0.4.0` を書きます。イメージはリリースワークフローが push するので、
+するには `deploy/.env` に `NINEHUB_VERSION=0.4.1` を書きます。イメージはリリースワークフローが push するので、
 リリースのファイルより少し遅れて公開されます。このチェックアウトからビルドする場合は
 `deploy/docker-compose.yml` の `build:` 行のコメントを外してください。
 
@@ -501,12 +501,12 @@ OpenAI Chat Completions、OpenAI Responses API（ステートレス）、Anthrop
 
 ## 対応プロバイダー
 
-[`providers/*.toml`](../../providers/) から生成：API とローカルのプロバイダーが 118（オプトインの CLI Bridge
+[`providers/*.toml`](../../providers/) から生成：API とローカルのプロバイダーが 117（オプトインの CLI Bridge
 3 件は [CLI Bridge](#cli-bridge-experimental-opt-in) を参照）。価格とモデル一覧は 2026-12-21 と 2026-12-22 に確認
 しました。ID、ティア、モデル数、無料枠、注記を含む完全な表は[英語版 README](../../README.md#providers) にあります。
 
 - **モデルラボ（16）：** OpenAI、Anthropic、Google Gemini、xAI、Mistral、Cohere、DeepSeek、Meta、Amazon Nova、AI21、Arcee、Reflection AI、Sakana AI、poolside、WRITER、Upstage
-- **高速推論と GPU クラウド（28）：** Groq、Cerebras、Fireworks、Together、Hyperbolic、Nebius、Chutes、SambaNova、DeepInfra、Novita、Baseten、Parasail、FriendliAI、Crusoe、GMI Cloud、Featherless、Inception、Morph、Doubleword、Tenstorrent、W&B (CoreWeave)、Prime Intellect、NEAR AI、Phala、Tinfoil、Synthetic、Tinker、Ollama Cloud
+- **高速推論と GPU クラウド（27）：** Groq、Cerebras、Fireworks、Together、Hyperbolic、Nebius、Chutes、SambaNova、DeepInfra、Novita、Baseten、Parasail、FriendliAI、Crusoe、GMI Cloud、Featherless、Morph、Doubleword、Tenstorrent、W&B (CoreWeave)、Prime Intellect、NEAR AI、Phala、Tinfoil、Synthetic、Tinker、Ollama Cloud
 - **ゲートウェイとアグリゲーター（13）：** OpenRouter、NVIDIA NIM、Vercel AI Gateway、Requesty、Hugging Face、AI/ML API、Kilo、LLM Gateway、OpenCode Console、Abacus.AI、Poe、Venice、Cortecs
 - **ハイパースケーラーとプラットフォーム（8）：** Amazon Bedrock、Azure OpenAI、Cloudflare Workers AI、Oracle OCI、Snowflake Cortex、DigitalOcean、Vultr、Hetzner
 - **ヨーロッパ（8）：** Scaleway、OVHcloud、STACKIT、Infomaniak、evroc、Berget、Regolo、CloudFerro

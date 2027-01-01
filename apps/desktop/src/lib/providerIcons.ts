@@ -36,7 +36,6 @@ import i_baseten from "@lobehub/icons-static-svg/icons/baseten.svg?raw";
 import i_deepinfra from "@lobehub/icons-static-svg/icons/deepinfra-color.svg?raw";
 import i_featherless from "@lobehub/icons-static-svg/icons/featherless-color.svg?raw";
 import i_huggingface from "@lobehub/icons-static-svg/icons/huggingface-color.svg?raw";
-import i_inception from "@lobehub/icons-static-svg/icons/inception.svg?raw";
 import i_novita from "@lobehub/icons-static-svg/icons/novita-color.svg?raw";
 import i_sambanova from "@lobehub/icons-static-svg/icons/sambanova-color.svg?raw";
 import i_stepfun from "@lobehub/icons-static-svg/icons/stepfun-color.svg?raw";
@@ -142,7 +141,6 @@ const BY_ID: Record<string, string> = {
   huggingface: i_huggingface,
   "hugging-face": i_huggingface,
   hf: i_huggingface,
-  inception: i_inception,
   novita: i_novita,
   sambanova: i_sambanova,
   stepfun: i_stepfun,

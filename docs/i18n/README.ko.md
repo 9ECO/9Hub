@@ -33,7 +33,7 @@
 
 > 9Hub의 이름은 v0.3까지 **9AIHub**였습니다. 설정, 키, 기록은 그대로 유지됩니다. [업그레이드 안내](../getting-started.md#upgrading-from-9aihub)를 참고하세요.
 >
-> **상태: v0.4.** 라우터, CLI, 데스크톱 앱, 서버 모드가 118개 프로바이더(로컬 서버 별도)의 API 키와 13개 코딩
+> **상태: v0.4.** 라우터, CLI, 데스크톱 앱, 서버 모드가 117개 프로바이더(로컬 서버 별도)의 API 키와 13개 코딩
 > 도구로 처음부터 끝까지 동작합니다. 아직 초기 소프트웨어라 다듬어지지 않은 부분이 있고, 1.0 전에는 설정이
 > 바뀔 수 있습니다.
 > 버그와 아이디어는 [Issues](https://github.com/9eco/9hub/issues)에 남겨 주세요.
@@ -125,7 +125,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9ec
   `brew install 9eco/tap/9hub` 후 `9hub serve` 또는 `brew services start ninehub`.
   brew가 tap이 없다고 하면 아직 공개되지 않은 것이니, 그동안은 미리 빌드된 바이너리를 쓰세요. 데스크톱 앱은
   아직 서명·공증이 안 되어 cask가 없습니다([자세히](../../docs/getting-started.md#homebrew)).
-- **Docker** (서버 모드, 팀이 함께 쓰는 허브용): `docker pull ghcr.io/9eco/9hub:0.4.0`, 또는
+- **Docker** (서버 모드, 팀이 함께 쓰는 허브용): `docker pull ghcr.io/9eco/9hub:0.4.1`, 또는
   자동 HTTPS가 포함된 compose 파일([팀용으로 운영하기](#run-it-for-your-team-vps--docker) 참고).
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -196,7 +196,7 @@ echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, s
 | 티어 | 타깃 |
 |---|---|
 | frontier | Claude Fable 5.2, GPT-6.3 Astra, Gemini 4 Carbon(직접, 그다음 OpenRouter 경유) |
-| strong | Claude Opus 5.5, Gemini 4 Argon, OpenRouter 경유 Claude Opus 5.5 |
+| strong | Claude Opus 5.5, Gemini 4 Neon, OpenRouter 경유 Claude Opus 5.5 |
 
 **`hub/balanced`**(기본값): 강한 중형 모델, 그다음 저렴한 프로바이더, 마지막으로 로컬.
 
@@ -451,7 +451,7 @@ docker compose exec 9hub 9hub user add admin --owner
 ```
 
 compose 파일은 `ghcr.io/9eco/9hub`(linux/amd64, linux/arm64)를 받습니다. 버전을 고정하려면
-`deploy/.env`에 `NINEHUB_VERSION=0.4.0`을 쓰세요. 이미지는 릴리스 워크플로가 푸시하므로 릴리스 파일보다 조금
+`deploy/.env`에 `NINEHUB_VERSION=0.4.1`을 쓰세요. 이미지는 릴리스 워크플로가 푸시하므로 릴리스 파일보다 조금
 늦게 올라옵니다. 이 체크아웃에서 직접 빌드하려면 `deploy/docker-compose.yml`의 `build:` 줄 주석을 해제하세요.
 
 그다음 `https://hub.example.com`에서 로그인합니다. Docker 없이 쓰려면 TLS 리버스 프록시 뒤에서
@@ -491,12 +491,12 @@ OpenAI Chat Completions, OpenAI Responses API(상태 비저장) 또는 Anthropic
 
 ## 지원 프로바이더
 
-[`providers/*.toml`](../../providers/)에서 생성: API·로컬 프로바이더 118개(옵트인 CLI Bridge 항목 3개는
+[`providers/*.toml`](../../providers/)에서 생성: API·로컬 프로바이더 117개(옵트인 CLI Bridge 항목 3개는
 [CLI Bridge](#cli-bridge-experimental-opt-in) 참고). 가격과 모델 목록은 2026-12-21과 2026-12-22에 확인했습니다.
 id, 티어, 모델 수, 무료 티어, 메모가 담긴 전체 표는 [영어 README](../../README.md#providers)에 있습니다.
 
 - **모델 연구소 (16):** OpenAI, Anthropic, Google Gemini, xAI, Mistral, Cohere, DeepSeek, Meta, Amazon Nova, AI21, Arcee, Reflection AI, Sakana AI, poolside, WRITER, Upstage
-- **고속 추론 & GPU 클라우드 (28):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Inception, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
+- **고속 추론 & GPU 클라우드 (27):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
 - **게이트웨이 & 애그리게이터 (13):** OpenRouter, NVIDIA NIM, Vercel AI Gateway, Requesty, Hugging Face, AI/ML API, Kilo, LLM Gateway, OpenCode Console, Abacus.AI, Poe, Venice, Cortecs
 - **하이퍼스케일러 & 플랫폼 (8):** Amazon Bedrock, Azure OpenAI, Cloudflare Workers AI, Oracle OCI, Snowflake Cortex, DigitalOcean, Vultr, Hetzner
 - **유럽 (8):** Scaleway, OVHcloud, STACKIT, Infomaniak, evroc, Berget, Regolo, CloudFerro

@@ -23,7 +23,7 @@ pub const DEFAULT_CATALOG_URL: &str =
 
 /// Bundle format version this build understands.
 pub const CATALOG_SCHEMA: u32 = 1;
-/// Largest `catalog.json` accepted (the 118-provider catalog is ~160 KiB).
+/// Largest `catalog.json` accepted (the 117-provider catalog is ~160 KiB).
 pub const MAX_CATALOG_BYTES: usize = 4 * 1024 * 1024;
 /// Largest `catalog.json.sig` accepted (128 hex chars plus whitespace).
 pub const MAX_SIGNATURE_BYTES: usize = 1024;
