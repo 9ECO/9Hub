@@ -34,7 +34,7 @@
 > До v0.3 включительно 9Hub назывался **9AIHub**. Настройки, ключи и история сохраняются: см. [обновление](../getting-started.md#upgrading-from-9aihub).
 >
 > **Статус: v0.4.** Роутер, CLI, десктопное приложение и серверный режим работают от начала до конца с API-ключами
-> 118 провайдеров (плюс локальные серверы) и 13 инструментами для программирования. Это ранняя версия: возможны
+> 117 провайдеров (плюс локальные серверы) и 13 инструментами для программирования. Это ранняя версия: возможны
 > шероховатости и изменения конфигурации до 1.0.
 > Баги и идеи приветствуются в [Issues](https://github.com/9eco/9hub/issues).
 
@@ -126,7 +126,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9ec
   Если brew сообщает, что tap не существует, значит, он ещё не опубликован: пока используйте готовые бинарники.
   Для десктопного приложения cask пока нет, потому что оно не подписано и не нотаризовано
   ([подробнее](../../docs/getting-started.md#homebrew)).
-- **Docker** (серверный режим, для общего хаба команды): `docker pull ghcr.io/9eco/9hub:0.4.0`
+- **Docker** (серверный режим, для общего хаба команды): `docker pull ghcr.io/9eco/9hub:0.4.1`
   или compose-файл с автоматическим HTTPS из раздела [Хаб для всей команды](#run-it-for-your-team-vps--docker).
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -197,7 +197,7 @@ echo "$ANTHROPIC_API_KEY" | 9hub add-key anthropic   # key is read from stdin, s
 | Уровень | Цели |
 |---|---|
 | frontier | Claude Fable 5.2, GPT-6.3 Astra, Gemini 4 Carbon (напрямую, затем через OpenRouter) |
-| strong | Claude Opus 5.5, Gemini 4 Argon, Claude Opus 5.5 через OpenRouter |
+| strong | Claude Opus 5.5, Gemini 4 Neon, Claude Opus 5.5 через OpenRouter |
 
 **`hub/balanced`** (по умолчанию): сильные модели среднего размера, затем дешёвые провайдеры, затем локальные.
 
@@ -462,7 +462,7 @@ docker compose exec 9hub 9hub user add admin --owner
 ```
 
 Compose-файл скачивает `ghcr.io/9eco/9hub` (linux/amd64 и linux/arm64; закрепить версию можно через
-`NINEHUB_VERSION=0.4.0` в `deploy/.env`). Образ публикует release-workflow, поэтому он появляется чуть позже
+`NINEHUB_VERSION=0.4.1` в `deploy/.env`). Образ публикует release-workflow, поэтому он появляется чуть позже
 файлов релиза. Чтобы собрать образ из этого checkout, раскомментируйте строку `build:` в `deploy/docker-compose.yml`.
 
 Затем войдите на `https://hub.example.com`. Без Docker: `9hub serve --server --public-url
@@ -501,13 +501,13 @@ Messages, тоже работает: укажите ему
 
 ## Поддерживаемые провайдеры
 
-Сгенерировано из [`providers/*.toml`](../../providers/): 118 API- и локальных провайдеров (три подключаемые по
+Сгенерировано из [`providers/*.toml`](../../providers/): 117 API- и локальных провайдеров (три подключаемые по
 желанию записи CLI Bridge описаны в разделе [CLI Bridge](#cli-bridge-experimental-opt-in)). Цены и списки моделей
 проверены 2026-12-21 и 2026-12-22. Полная таблица с id, уровнями, числом моделей, бесплатными тарифами и примечаниями
 есть в [английском README](../../README.md#providers).
 
 - **Лаборатории моделей (16):** OpenAI, Anthropic, Google Gemini, xAI, Mistral, Cohere, DeepSeek, Meta, Amazon Nova, AI21, Arcee, Reflection AI, Sakana AI, poolside, WRITER, Upstage
-- **Быстрый инференс и GPU-облака (28):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Inception, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
+- **Быстрый инференс и GPU-облака (27):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
 - **Шлюзы и агрегаторы (13):** OpenRouter, NVIDIA NIM, Vercel AI Gateway, Requesty, Hugging Face, AI/ML API, Kilo, LLM Gateway, OpenCode Console, Abacus.AI, Poe, Venice, Cortecs
 - **Гиперскейлеры и платформы (8):** Amazon Bedrock, Azure OpenAI, Cloudflare Workers AI, Oracle OCI, Snowflake Cortex, DigitalOcean, Vultr, Hetzner
 - **Европа (8):** Scaleway, OVHcloud, STACKIT, Infomaniak, evroc, Berget, Regolo, CloudFerro

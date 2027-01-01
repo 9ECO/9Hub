@@ -391,10 +391,6 @@ pub const BUILTIN_PROVIDER_FILES: &[(&str, &str)] = &[
         include_str!("../../../providers/hyperbolic.toml"),
     ),
     (
-        "inception.toml",
-        include_str!("../../../providers/inception.toml"),
-    ),
-    (
         "infomaniak.toml",
         include_str!("../../../providers/infomaniak.toml"),
     ),
@@ -1499,6 +1495,12 @@ context = 1000
             assert_eq!(reg.cost_on_tier(prov, model, &u, true), 0.0);
         }
         assert!(reg.cost("gemini", "gemini-3.8-flash", &u) > 0.0);
+        // Google retired Argon and serves it with Carbon: old configs must keep resolving.
+        let gemini = reg.get("gemini").expect("gemini");
+        assert_eq!(
+            gemini.model("gemini-4-argon").map(|m| m.id.as_str()),
+            Some("gemini-4-carbon")
+        );
         assert_eq!(
             reg.cost_on_tier("gemini", "gemini-3.8-flash", &u, true),
             0.0
