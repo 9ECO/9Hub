@@ -11,6 +11,15 @@ configuration.
 
 ### Added
 
+- **Muse models** on the Meta Model API (`meta`): Muse Spark 1.2 and 1.1 and Muse Ember 1.0 join
+  Spark 1.3, Wonder 1.0 and Ember 1.1. Prices now come from Meta's own price page, with cached-input
+  prices (before, cache hits were costed at the full input price), the exact 1,048,576-token context,
+  and Ember's 524,288-token output limit. Ember 1.1 is now marked as a thinking model.
+  `hub/balanced` and `hub/subscription` try `meta/muse-spark-1.3` after the other direct providers in
+  the `primary` tier (new configs only: an existing `config.toml` keeps its own profile list).
+  Fields that Muse answers with a 400 (`stop`, `n`, `logprobs`, `logit_bias`, …) are left out of
+  requests to it.
+
 ### Fixed
 
 ## [0.4.1] - 2027-01-01
@@ -53,14 +62,6 @@ configuration.
 
 ### Added
 
-- **Muse models** on the Meta Model API (`meta`): Muse Spark 1.2 and 1.1 and Muse Ember 1.0 join
-  Spark 1.3, Wonder 1.0 and Ember 1.1. Prices now come from Meta's own price page, with cached-input
-  prices (before, cache hits were costed at the full input price), the exact 1,048,576-token context,
-  and Ember's 524,288-token output limit. Ember 1.1 is now marked as a thinking model.
-  `hub/balanced` and `hub/subscription` try `meta/muse-spark-1.3` after the other direct providers in
-  the `primary` tier (new configs only: an existing `config.toml` keeps its own profile list).
-  Fields that Muse answers with a 400 (`stop`, `n`, `logprobs`, `logit_bias`, …) are left out of
-  requests to it.
 - **The web app is one command away.** Type `9hub` in a terminal: it starts the hub in the background
   and opens the web app in your browser, already signed in through a one-time local link. `9hub stop`
   ends it, `9hub open --no-browser` only prints the link. See
