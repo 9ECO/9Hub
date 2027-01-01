@@ -469,8 +469,8 @@ docker compose up -d                                  # 9Hub + Caddy (automatic 
 docker compose exec 9hub 9hub user add admin --owner
 ```
 
-The compose file pulls `ghcr.io/9eco/9hub` (linux/amd64 and linux/arm64; pin a version
-with `NINEHUB_VERSION=0.4.1` in `deploy/.env`). The image is pushed by the release workflow, so it
+The compose file pulls `ghcr.io/9eco/9hub` (linux/amd64 and linux/arm64) at the version
+set by `NINEHUB_VERSION` in `deploy/.env`. The image is pushed by the release workflow, so it
 appears a little after the release files. To build it from this checkout instead, uncomment the
 `build:` line in `deploy/docker-compose.yml`.
 

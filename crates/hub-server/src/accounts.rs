@@ -41,6 +41,23 @@ pub fn totp_secret_id(user_id: &str) -> String {
     format!("totp-{user_id}")
 }
 
+/// Password hashes computed at once. Each needs about 19 MiB, so a flood of sign-ins
+/// waits here instead of exhausting memory.
+static HASH_SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(8);
+
+/// `spawn_blocking` for work that hashes a password. The slot is held until the work
+/// ends, even when the client has gone.
+pub(crate) async fn spawn_hashing<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, tokio::task::JoinError> {
+    let slot = HASH_SLOTS.acquire().await;
+    tokio::task::spawn_blocking(move || {
+        let _slot = slot;
+        work()
+    })
+    .await
+}
+
 struct Challenge {
     user_id: String,
     expires: Instant,
@@ -217,7 +234,7 @@ pub async fn login(
     let password = b.password;
     let lookup = {
         let username = username.clone();
-        tokio::task::spawn_blocking(move || {
+        spawn_hashing(move || {
             let creds = store.user_credentials(&username).ok().flatten();
             let ok = match &creds {
                 Some((_, hash)) => crypto::verify_password(&password, hash),
@@ -428,9 +445,7 @@ pub async fn create(State(st): St, Json(b): Json<NewUser>) -> Response {
         return api_error(StatusCode::CONFLICT, "an owner account already exists");
     }
     let store = st.store.clone();
-    match tokio::task::spawn_blocking(move || create_user(&store, &b.username, &b.password, role))
-        .await
-    {
+    match spawn_hashing(move || create_user(&store, &b.username, &b.password, role)).await {
         Ok(Ok(u)) => (StatusCode::CREATED, Json(u)).into_response(),
         Ok(Err(e)) => api_error(StatusCode::BAD_REQUEST, e),
         Err(e) => api_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
@@ -466,7 +481,7 @@ pub async fn update(State(st): St, Path(id): Path<String>, Json(b): Json<UserPat
     if let Some(p) = b.password {
         let store = st.store.clone();
         let uid = user.id.clone();
-        match tokio::task::spawn_blocking(move || reset_password(&store, &uid, &p)).await {
+        match spawn_hashing(move || reset_password(&store, &uid, &p)).await {
             Ok(Ok(())) => {}
             Ok(Err(e)) => return api_error(StatusCode::BAD_REQUEST, e),
             Err(e) => return api_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
@@ -614,7 +629,7 @@ pub struct PasswordBody {
 async fn verify_current(st: &AppState, user: &User, current: String) -> bool {
     let store = st.store.clone();
     let uid = user.id.clone();
-    tokio::task::spawn_blocking(move || {
+    spawn_hashing(move || {
         store
             .password_hash(&uid)
             .map(|h| crypto::verify_password(&current, &h))
@@ -659,7 +674,7 @@ pub async fn me_password(
         return api_error(StatusCode::BAD_REQUEST, "missing new password");
     };
     let store = st.store.clone();
-    match tokio::task::spawn_blocking(move || reset_password(&store, &u.id, &new)).await {
+    match spawn_hashing(move || reset_password(&store, &u.id, &new)).await {
         Ok(Ok(())) => StatusCode::NO_CONTENT.into_response(),
         Ok(Err(e)) => api_error(StatusCode::BAD_REQUEST, e),
         Err(e) => api_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),

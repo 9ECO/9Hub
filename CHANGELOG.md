@@ -7,6 +7,17 @@ configuration.
 
 ## [Unreleased]
 
+### Changed
+
+- **Docker deployment**: `NINEHUB_VERSION` must be set in `deploy/.env` (it no longer falls back to
+  `latest`), container logs are capped at 50 MB each, the hub is limited to 1 GB of memory
+  (`HUB_MEMORY`) and Caddy to 256 MB, and Caddy sends a `Content-Security-Policy`. The systemd unit
+  sets `MemoryMax=1G`.
+
+### Added
+
+### Fixed
+
 ## [0.4.1] - 2027-01-01
 
 ### Fixed
