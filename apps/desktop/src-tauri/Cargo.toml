@@ -1,6 +1,6 @@
 [package]
 name = "ninehub-desktop"
-version = "0.4.0"
+version = "0.4.1"
 description = "9Hub desktop app: tray + dashboard with the hub server embedded in-process"
 authors = ["9ECO team", "9Hub contributors"]
 license = "MIT"

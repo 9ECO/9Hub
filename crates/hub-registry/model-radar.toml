@@ -30,7 +30,6 @@ minimax = { upstream = "minimax", new_models = "add" }
 minimax-cn = { upstream = "minimax-cn", new_models = "add" }
 dashscope = { upstream = "alibaba", new_models = "add" }
 dashscope-cn = { upstream = "alibaba-cn", new_models = "add" }
-inception = { upstream = "inception", new_models = "add" }
 upstage = { upstream = "upstage", new_models = "add" }
 xiaomi = { upstream = "xiaomi", new_models = "add" }
 meta = { upstream = "meta", new_models = "add" }

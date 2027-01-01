@@ -46,8 +46,8 @@ and put `9hub` (or `9hub.exe`) on your `PATH`:
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
-tar -xzf 9hub-v0.4.0-x86_64-unknown-linux-gnu.tar.gz
-sudo mv 9hub-v0.4.0-x86_64-unknown-linux-gnu/9hub /usr/local/bin/
+tar -xzf 9hub-v0.4.1-x86_64-unknown-linux-gnu.tar.gz
+sudo mv 9hub-v0.4.1-x86_64-unknown-linux-gnu/9hub /usr/local/bin/
 ```
 
 On macOS, binaries are not notarized yet. If Gatekeeper blocks the binary, run
