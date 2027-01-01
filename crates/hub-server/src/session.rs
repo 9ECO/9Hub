@@ -154,6 +154,7 @@ mod tests {
             messages: msgs
                 .iter()
                 .map(|(t, r)| Message {
+                    extra: Default::default(),
                     role: *r,
                     content: vec![ContentPart::text(*t)],
                 })

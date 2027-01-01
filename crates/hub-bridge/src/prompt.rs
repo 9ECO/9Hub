@@ -42,7 +42,9 @@ fn render_part(p: &ContentPart, out: &mut Vec<String>) {
             ));
         }
         // Reasoning is not replayed.
-        ContentPart::Thinking { .. } | ContentPart::RedactedThinking { .. } => {}
+        ContentPart::Thinking { .. }
+        | ContentPart::RedactedThinking { .. }
+        | ContentPart::Raw { .. } => {}
     }
 }
 
@@ -82,6 +84,7 @@ pub fn build_prompt(req: &ChatRequest) -> String {
         out.push_str(match role {
             Role::User => "[User]\n",
             Role::Assistant => "[Assistant]\n",
+            Role::System => "[System]\n",
         });
         out.push_str(text);
         out.push_str("\n\n");
@@ -116,10 +119,12 @@ mod tests {
             messages: vec![
                 Message::user_text("list files"),
                 Message {
+                    extra: Default::default(),
                     role: Role::Assistant,
                     content: vec![ContentPart::tool_use("t1", "ls", json!({"path": "."}))],
                 },
                 Message {
+                    extra: Default::default(),
                     role: Role::User,
                     content: vec![ContentPart::tool_result(
                         "t1",
@@ -147,6 +152,7 @@ mod tests {
             messages: vec![
                 Message::user_text("a"),
                 Message {
+                    extra: Default::default(),
                     role: Role::User,
                     content: vec![ContentPart::tool_result(
                         "t",

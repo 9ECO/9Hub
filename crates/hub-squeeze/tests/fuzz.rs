@@ -429,6 +429,7 @@ fn qa_panic_payload_is_squeezed_without_panic() {
         messages: vec![
             Message::user_text("show log"),
             Message {
+                extra: Default::default(),
                 role: Role::Assistant,
                 content: vec![ContentPart::tool_use(
                     "toolu_1",
@@ -437,6 +438,7 @@ fn qa_panic_payload_is_squeezed_without_panic() {
                 )],
             },
             Message {
+                extra: Default::default(),
                 role: Role::User,
                 content: vec![ContentPart::tool_result(
                     "toolu_1",

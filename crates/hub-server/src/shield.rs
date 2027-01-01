@@ -8,7 +8,7 @@
 //! restored to the local client; logs, the route reason and the dashboard see
 //! counts and types only.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
 use hmac::{Hmac, Mac};
@@ -17,7 +17,7 @@ use hub_store::{ShieldConfig, ShieldMode};
 use parking_lot::{Mutex, RwLock};
 use regex::Regex;
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
 /// Request header a client sends to skip the shield for one request.
@@ -25,6 +25,8 @@ pub const OPT_OUT_HEADER: &str = "x-9hub-shield";
 /// Longest placeholder (`[REDACTED:` + kind + `:` + 16 hex + `]`); bounds the
 /// streaming hold-back.
 pub const MAX_PLACEHOLDER: usize = 64;
+/// Anthropic response field with auto mode's verdict per tool call.
+const SAFEGUARD_RESULTS: &str = "safeguard_results";
 /// Stored secrets shorter than this are not matched exactly (too many false hits).
 const MIN_EXACT_LEN: usize = 8;
 
@@ -537,6 +539,7 @@ impl<'a> Masker<'a> {
                 ContentPart::Thinking { .. }
                 | ContentPart::RedactedThinking { .. }
                 | ContentPart::Image { .. } => {}
+                ContentPart::Raw { value } => self.mask_value(value),
             }
         }
     }
@@ -546,6 +549,11 @@ impl<'a> Masker<'a> {
         self.mask_parts(&mut req.system);
         for m in &mut req.messages {
             self.mask_parts(&mut m.content);
+        }
+        // Auto mode's check context quotes permission rules and refused commands. It
+        // has to show the same placeholders as the conversation it describes.
+        if let Some(s) = req.extra.get_mut("safeguards") {
+            self.mask_value(s);
         }
     }
 
@@ -609,6 +617,7 @@ impl Restorer {
     /// Restore placeholders in a complete answer; returns how many.
     pub fn restore_response(&self, resp: &mut ChatResponse) -> usize {
         let mut n = 0;
+        let mut changed = HashSet::new();
         for p in &mut resp.content {
             match p {
                 ContentPart::Text { text, .. } => {
@@ -616,10 +625,17 @@ impl Restorer {
                         *text = r;
                     }
                 }
-                ContentPart::ToolUse { input, .. } => self.restore_value(input, &mut n),
+                ContentPart::ToolUse { id, input, .. } => {
+                    let before = n;
+                    self.restore_value(input, &mut n);
+                    if n > before {
+                        changed.insert(id.clone());
+                    }
+                }
                 _ => {}
             }
         }
+        void_verdicts(&mut resp.extra, &changed);
         n
     }
 
@@ -628,7 +644,38 @@ impl Restorer {
             r: self.clone(),
             held: BTreeMap::new(),
             restored: 0,
+            tools: BTreeMap::new(),
+            changed: HashSet::new(),
         }
+    }
+}
+
+/// Remove auto mode's verdict for the tool calls in `ids`. The provider checked the call
+/// with a placeholder in it; once the real secret is back, that is no longer the command
+/// that will run, so Claude Code must not read "not flagged" for it. A call without a
+/// verdict is denied or checked again by Claude Code, never run unseen.
+fn void_verdicts(fields: &mut Map<String, Value>, ids: &HashSet<String>) {
+    fn strip(v: &mut Value, ids: &HashSet<String>) {
+        match v {
+            Value::Object(o) => {
+                o.retain(|k, _| !ids.contains(k));
+                o.values_mut().for_each(|x| strip(x, ids));
+            }
+            Value::Array(a) => a.iter_mut().for_each(|x| strip(x, ids)),
+            _ => {}
+        }
+    }
+    if ids.is_empty() {
+        return;
+    }
+    let Some(results) = fields.get_mut(SAFEGUARD_RESULTS) else {
+        return;
+    };
+    strip(results, ids);
+    // A shape we do not know that still names the call: drop all of it.
+    let left = results.to_string();
+    if ids.iter().any(|id| left.contains(id.as_str())) {
+        fields.remove(SAFEGUARD_RESULTS);
     }
 }
 
@@ -685,6 +732,9 @@ pub(crate) struct StreamRestore {
     r: Restorer,
     held: BTreeMap<usize, (Held, String)>,
     restored: usize,
+    /// Tool-call ids by block index, and those whose input was changed here.
+    tools: BTreeMap<usize, String>,
+    changed: HashSet<String>,
 }
 
 impl StreamRestore {
@@ -716,10 +766,15 @@ impl StreamRestore {
         if buf.is_empty() {
             return None;
         }
-        let out = self
-            .r
-            .restore(&buf, kind == Held::Json, &mut self.restored)
-            .unwrap_or(buf);
+        let out = match self.r.restore(&buf, kind == Held::Json, &mut self.restored) {
+            Some(s) => {
+                if let Some(id) = self.tools.get(&index) {
+                    self.changed.insert(id.clone());
+                }
+                s
+            }
+            None => buf,
+        };
         Some(Self::delta(index, kind, out))
     }
 
@@ -746,6 +801,18 @@ impl StreamRestore {
                 .feed(index, Held::Json, &partial_json)
                 .into_iter()
                 .collect(),
+            StreamEvent::ToolUseStart { index, ref id, .. } => {
+                self.tools.insert(index, id.clone());
+                vec![ev]
+            }
+            StreamEvent::MessageExtra {
+                mut delta,
+                mut message,
+            } => {
+                void_verdicts(&mut delta, &self.changed);
+                void_verdicts(&mut message, &self.changed);
+                vec![StreamEvent::MessageExtra { delta, message }]
+            }
             StreamEvent::BlockStop { index } => {
                 let mut out: Vec<StreamEvent> = self.flush(index).into_iter().collect();
                 out.push(StreamEvent::BlockStop { index });
@@ -1128,10 +1195,12 @@ mod tests {
             system: vec![ContentPart::text(format!("sys {secret}"))],
             messages: vec![
                 Message {
+                    extra: Default::default(),
                     role: Role::User,
                     content: vec![ContentPart::text("read .env")],
                 },
                 Message {
+                    extra: Default::default(),
                     role: Role::Assistant,
                     content: vec![
                         ContentPart::Thinking {
@@ -1146,6 +1215,7 @@ mod tests {
                     ],
                 },
                 Message {
+                    extra: Default::default(),
                     role: Role::User,
                     content: vec![ContentPart::ToolResult {
                         tool_use_id: "t1".into(),
@@ -1183,6 +1253,7 @@ mod tests {
         let masked = m.mask_str(&k).unwrap();
         let r = m.into_restorer();
         let mut resp = ChatResponse {
+            extra: Default::default(),
             id: "r".into(),
             model: "m".into(),
             content: vec![

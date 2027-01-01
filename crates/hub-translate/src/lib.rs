@@ -37,6 +37,12 @@ pub enum TranslateError {
 
 pub type Result<T> = std::result::Result<T, TranslateError>;
 
+/// Whether `model` is a Claude model: only those get (and answer with) Anthropic
+/// fields that 9Hub does not model, such as auto mode's `safeguards`.
+pub fn is_claude_model(model: &str) -> bool {
+    anthropic::is_claude(model)
+}
+
 /// Decode a client request body in `format` into the IR.
 pub fn decode_request(format: WireFormat, body: &Value) -> Result<ChatRequest> {
     if !body.is_object() {

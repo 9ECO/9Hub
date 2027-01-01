@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use hub_ir::{StopReason, StreamEvent, Usage, WireFormat};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 use crate::util::{ensure_object, now_unix, parse_args, short_id};
 use crate::{anthropic, gemini, openai, responses};
@@ -26,6 +26,8 @@ pub(crate) struct EncoderState {
     header_sent: bool,
     stopped: bool,
     usage: Option<Usage>,
+    /// Anthropic: unmodelled `message_delta` fields, inside `delta` and next to it.
+    extra: (Map<String, Value>, Map<String, Value>),
     /// Anthropic: open blocks by index.
     open: BTreeMap<usize, OpenKind>,
     /// OpenAI: IR block index → tool_calls index.
@@ -66,6 +68,11 @@ impl EncoderState {
                 Some(u) => u.merge_max(usage),
                 None => self.usage = Some(*usage),
             }
+            return Vec::new();
+        }
+        if let StreamEvent::MessageExtra { delta, message } = ev {
+            self.extra.0.extend(delta.clone());
+            self.extra.1.extend(message.clone());
             return Vec::new();
         }
         if !self.started {
@@ -173,7 +180,9 @@ impl EncoderState {
 
     fn encode_anthropic(&mut self, ev: &StreamEvent, out: &mut Vec<String>) {
         match ev {
-            StreamEvent::Start { .. } | StreamEvent::Usage { .. } => {}
+            StreamEvent::Start { .. }
+            | StreamEvent::Usage { .. }
+            | StreamEvent::MessageExtra { .. } => {}
             StreamEvent::TextStart { index } => {
                 self.anthropic_header(out);
                 self.anthropic_open(
@@ -267,17 +276,16 @@ impl EncoderState {
                     self.anthropic_stop_block(i, out);
                 }
                 let u = self.usage.unwrap_or_default();
-                out.push(anthropic_frame(
-                    "message_delta",
-                    &json!({
-                        "type": "message_delta",
-                        "delta": {
-                            "stop_reason": anthropic::stop_reason_str(*stop_reason),
-                            "stop_sequence": null,
-                        },
-                        "usage": anthropic::encode_usage(&u),
-                    }),
-                ));
+                let (mut delta, mut data) = std::mem::take(&mut self.extra);
+                delta.insert(
+                    "stop_reason".into(),
+                    json!(anthropic::stop_reason_str(*stop_reason)),
+                );
+                delta.insert("stop_sequence".into(), Value::Null);
+                data.insert("type".into(), json!("message_delta"));
+                data.insert("delta".into(), Value::Object(delta));
+                data.insert("usage".into(), anthropic::encode_usage(&u));
+                out.push(anthropic_frame("message_delta", &Value::Object(data)));
                 out.push(anthropic_frame(
                     "message_stop",
                     &json!({"type": "message_stop"}),

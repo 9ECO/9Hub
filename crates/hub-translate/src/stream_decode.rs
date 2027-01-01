@@ -386,6 +386,10 @@ impl DecoderState {
                         usage: anthropic::decode_usage(u),
                     });
                 }
+                let (delta, message) = anthropic::message_delta_extra(v);
+                if !delta.is_empty() || !message.is_empty() {
+                    out.push(StreamEvent::MessageExtra { delta, message });
+                }
                 if let Some(r) = get_str(v.pointer("/delta/stop_reason")) {
                     // The answer is complete once the stop reason arrived; a cut
                     // before `message_stop` loses nothing.

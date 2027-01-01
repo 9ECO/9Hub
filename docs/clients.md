@@ -95,7 +95,19 @@ through the proxy, and **Manual config** shows the exact file content for the cu
 - If `env.ANTHROPIC_API_KEY` is also set in that file, Claude Code may warn about two credentials.
   Remove it if requests fail with 401.
 
-Source: [Claude Code LLM gateway docs](https://code.claude.com/docs/en/llm-gateway-connect)
+**Auto mode.** Claude Code lets the API check risky commands before it runs them. 9Hub passes that
+check through for Claude models, in Claude Code 2.1.345 or later. Things to know:
+
+- On a model that is not Claude there is no check, also when a profile falls back to one. Claude Code
+  then asks you, or denies the command in `claude -p`. For auto mode, pick a Claude model.
+- If [Secret Shield](secret-shield.md) puts a real secret back into a command, the check no longer
+  covers that command and auto mode denies it. Run it in another permission mode.
+- Remove `CLAUDE_CODE_AUTO_MODE_SERVER=0` if you set it. `/status` should show **Auto mode server:
+  Enabled** before and after a reply.
+- `scripts/smoke-auto-mode.sh` tests all of this with your own key (a few cents).
+
+Source: [Claude Code LLM gateway docs](https://code.claude.com/docs/en/llm-gateway-connect),
+[gateway compatibility guide](https://code.claude.com/docs/en/llm-gateway-protocol)
 
 ## OpenCode (auto)
 

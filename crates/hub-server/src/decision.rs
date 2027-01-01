@@ -928,6 +928,7 @@ mod tests {
                 hub_ir::Message::user_text("old turn"),
                 hub_ir::Message::user_text(long.clone()),
                 hub_ir::Message {
+                    extra: Default::default(),
                     role: Role::User,
                     content: vec![ContentPart::ToolResult {
                         tool_use_id: "t1".into(),

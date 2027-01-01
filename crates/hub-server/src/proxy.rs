@@ -52,6 +52,8 @@ pub(crate) const TRUNCATED_MSG: &str = "upstream stream ended unexpectedly";
 /// Upstream bytes held before the first meaningful stream event; past this the
 /// stream commits anyway (ADR-014 empty-reply failover is best effort).
 const PRECOMMIT_MAX_BYTES: usize = 1 << 20;
+/// Anthropic keep-alive event.
+const PING_FRAME: &str = "event: ping\ndata: {\"type\":\"ping\"}\n\n";
 /// Failure text for a 200 answer without content (ADR-014).
 const EMPTY_REPLY_MSG: &str = "empty reply (no text or tool call)";
 
@@ -1075,6 +1077,9 @@ async fn run_attempts(
             if resp_ir.model.is_empty() {
                 resp_ir.model = a.model.clone();
             }
+            if !hub_translate::is_claude_model(&a.model) {
+                resp_ir.extra.clear();
+            }
             let recovered = ctx
                 .recover_tools
                 .as_ref()
@@ -1281,6 +1286,12 @@ pub(crate) fn response_events(resp: &ChatResponse) -> Vec<StreamEvent> {
         }
         evs.push(StreamEvent::BlockStop { index });
         index += 1;
+    }
+    if !resp.extra.is_empty() {
+        evs.push(StreamEvent::MessageExtra {
+            delta: resp.extra.clone(),
+            message: Default::default(),
+        });
     }
     evs.push(StreamEvent::Stop {
         stop_reason: resp.stop_reason,
@@ -1618,7 +1629,11 @@ async fn pump(
         .map(|t| StreamRecovery::new((**t).clone()));
     // ADR-015: placeholders are restored after tool-call recovery.
     let mut restore = ctx.restorer.as_ref().map(|r| r.stream());
-    let mut filter = |evs: Vec<StreamEvent>, end: bool| -> Vec<StreamEvent> {
+    // Only a Claude model was asked for Anthropic's extra fields (auto mode's
+    // `safeguard_results`); nobody else gets to answer with them.
+    let keep_extra = hub_translate::is_claude_model(&attempt.model);
+    let mut filter = |mut evs: Vec<StreamEvent>, end: bool| -> Vec<StreamEvent> {
+        evs.retain(|e| keep_extra || !matches!(e, StreamEvent::MessageExtra { .. }));
         let mut evs = match recovery.as_mut() {
             Some(r) => {
                 let mut out: Vec<StreamEvent> = evs.into_iter().flat_map(|e| r.push(e)).collect();
@@ -1678,7 +1693,12 @@ async fn pump(
         if evs.iter().any(|e| matches!(e, StreamEvent::Error { .. })) {
             ended = true;
         }
-        let frames = ps.frames(&filter(evs, false));
+        let mut frames = ps.frames(&filter(evs, false));
+        if frames.is_empty() && !ended && ctx.fmt == WireFormat::AnthropicMessages {
+            // Upstream `ping`s (and events held back here) have no frame of their own.
+            // Claude Code drops a stream that stays silent too long.
+            frames.push(PING_FRAME.into());
+        }
         if !send_frames(&tx, frames).await {
             client_gone = true;
         }

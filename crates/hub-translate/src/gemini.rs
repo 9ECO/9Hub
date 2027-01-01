@@ -140,16 +140,20 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
         if parts.is_empty() {
             continue;
         }
+        let role = match m.role {
+            Role::System => Role::User,
+            r => r,
+        };
         match contents.last_mut() {
-            Some((role, existing)) if *role == m.role => existing.extend(parts),
-            _ => contents.push((m.role, parts)),
+            Some((prev, existing)) if *prev == role => existing.extend(parts),
+            _ => contents.push((role, parts)),
         }
     }
     let contents: Vec<Value> = contents
         .into_iter()
         .map(|(role, parts)| {
             let role = match role {
-                Role::User => "user",
+                Role::User | Role::System => "user",
                 Role::Assistant => "model",
             };
             json!({"role": role, "parts": parts})
@@ -324,6 +328,7 @@ pub(crate) fn decode_response(body: &Value) -> Result<ChatResponse> {
         stop_reason = StopReason::ToolUse;
     }
     Ok(ChatResponse {
+        extra: Default::default(),
         id: get_str(body.get("responseId"))
             .map(str::to_string)
             .unwrap_or_else(|| format!("gen-{}", short_id())),
@@ -347,7 +352,9 @@ pub(crate) fn encode_part(p: &ContentPart) -> Option<Value> {
         ContentPart::ToolUse { name, input, .. } => {
             Some(json!({"functionCall": {"name": name, "args": ensure_object(input)}}))
         }
-        ContentPart::ToolResult { .. } | ContentPart::RedactedThinking { .. } => None,
+        ContentPart::ToolResult { .. }
+        | ContentPart::RedactedThinking { .. }
+        | ContentPart::Raw { .. } => None,
     }
 }
 

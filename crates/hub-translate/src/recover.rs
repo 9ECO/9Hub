@@ -607,6 +607,7 @@ mod tests {
 
     fn resp(text: &str) -> ChatResponse {
         ChatResponse {
+            extra: Default::default(),
             id: "r1".into(),
             model: "m".into(),
             content: vec![ContentPart::text(text)],

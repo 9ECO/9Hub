@@ -109,7 +109,21 @@ pub fn build(
             .get("anthropic-beta")
             .and_then(|v| v.to_str().ok())
         {
-            rb = rb.header("anthropic-beta", beta);
+            // The translator sends `safeguards` to Claude models only; the beta value
+            // that pairs with it follows the same rule.
+            let model = body.get("model").and_then(Value::as_str).unwrap_or("");
+            if hub_translate::is_claude_model(model) {
+                rb = rb.header("anthropic-beta", beta);
+            } else {
+                let kept: Vec<&str> = beta
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty() && !v.starts_with("dangerous-tool-use-"))
+                    .collect();
+                if !kept.is_empty() {
+                    rb = rb.header("anthropic-beta", kept.join(","));
+                }
+            }
         }
     }
     rb.json(body)
