@@ -34,7 +34,7 @@ Fallback cerdas, banyak key per penyedia, routing yang bisa dijelaskan, dan lebi
 > 9Hub bernama **9AIHub** hingga v0.3. Pengaturan, kunci, dan riwayat Anda tetap terpakai: lihat [cara upgrade](../getting-started.md#upgrading-from-9aihub).
 >
 > **Status: v0.4.** Router, CLI, aplikasi desktop, dan mode server berjalan dari ujung ke ujung dengan API key dari
-> 118 penyedia (plus server lokal) dan 13 tool coding. Ini masih perangkat lunak tahap awal: wajar jika ada bagian
+> 117 penyedia (plus server lokal) dan 13 tool coding. Ini masih perangkat lunak tahap awal: wajar jika ada bagian
 > yang belum mulus dan konfigurasi bisa berubah sebelum 1.0.
 > Laporan bug dan ide silakan kirim ke [Issues](https://github.com/9eco/9hub/issues).
 
@@ -126,7 +126,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/9ec
   Jika brew bilang tap tidak ada, berarti tap belum dipublikasikan: sementara itu pakai binary siap pakai.
   Aplikasi desktop belum punya cask karena belum ditandatangani dan dinotarisasi
   ([detail](../../docs/getting-started.md#homebrew)).
-- **Docker** (mode server, untuk hub bersama tim): `docker pull ghcr.io/9eco/9hub:0.4.0`, atau file
+- **Docker** (mode server, untuk hub bersama tim): `docker pull ghcr.io/9eco/9hub:0.4.1`, atau file
   compose dengan HTTPS otomatis di [Jalankan untuk tim Anda](#run-it-for-your-team-vps--docker).
 
 <a id="opening-the-unsigned-desktop-app"></a>
@@ -197,7 +197,7 @@ target dicoba berurutan, dan akun setiap penyedia dirotasi secara round-robin. K
 | Tier | Target |
 |---|---|
 | frontier | Claude Fable 5.2, GPT-6.3 Astra, Gemini 4 Carbon (langsung, lalu lewat OpenRouter) |
-| strong | Claude Opus 5.5, Gemini 4 Argon, Claude Opus 5.5 lewat OpenRouter |
+| strong | Claude Opus 5.5, Gemini 4 Neon, Claude Opus 5.5 lewat OpenRouter |
 
 **`hub/balanced`** (default): model menengah yang kuat, lalu penyedia murah, lalu lokal.
 
@@ -459,7 +459,7 @@ docker compose exec 9hub 9hub user add admin --owner
 ```
 
 File compose menarik `ghcr.io/9eco/9hub` (linux/amd64 dan linux/arm64; kunci versinya dengan
-`NINEHUB_VERSION=0.4.0` di `deploy/.env`). Image didorong oleh workflow rilis, jadi muncul sedikit setelah file
+`NINEHUB_VERSION=0.4.1` di `deploy/.env`). Image didorong oleh workflow rilis, jadi muncul sedikit setelah file
 rilis. Untuk membangunnya dari checkout ini, hapus komentar baris `build:` di `deploy/docker-compose.yml`.
 
 Lalu login di `https://hub.example.com`. Tanpa Docker: `9hub serve --server --public-url https://hub.example.com`
@@ -497,13 +497,13 @@ Messages juga bisa dipakai: arahkan ke
 
 ## Penyedia yang didukung
 
-Dihasilkan dari [`providers/*.toml`](../../providers/): 118 penyedia API dan lokal (tiga entri CLI Bridge yang harus
+Dihasilkan dari [`providers/*.toml`](../../providers/): 117 penyedia API dan lokal (tiga entri CLI Bridge yang harus
 diaktifkan sendiri dibahas di [CLI Bridge](#cli-bridge-experimental-opt-in)). Harga dan daftar model diverifikasi pada
 2026-12-21 dan 2026-12-22. Tabel lengkap dengan id, tier, jumlah model, free tier, dan catatan ada di
 [README bahasa Inggris](../../README.md#providers).
 
 - **Lab model (16):** OpenAI, Anthropic, Google Gemini, xAI, Mistral, Cohere, DeepSeek, Meta, Amazon Nova, AI21, Arcee, Reflection AI, Sakana AI, poolside, WRITER, Upstage
-- **Inferensi cepat & cloud GPU (28):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Inception, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
+- **Inferensi cepat & cloud GPU (27):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
 - **Gateway & agregator (13):** OpenRouter, NVIDIA NIM, Vercel AI Gateway, Requesty, Hugging Face, AI/ML API, Kilo, LLM Gateway, OpenCode Console, Abacus.AI, Poe, Venice, Cortecs
 - **Hyperscaler & platform (8):** Amazon Bedrock, Azure OpenAI, Cloudflare Workers AI, Oracle OCI, Snowflake Cortex, DigitalOcean, Vultr, Hetzner
 - **Eropa (8):** Scaleway, OVHcloud, STACKIT, Infomaniak, evroc, Berget, Regolo, CloudFerro

@@ -116,7 +116,7 @@ chmodSync(join(main, "bin/9hub.js"), 0o755);
 copyFileSync(join(here, "../../LICENSE"), join(main, "LICENSE"));
 writeJson(main, {
   name: "9hub",
-  description: "One local endpoint for every AI coding tool: Claude Code, Codex, Cline and more, with fallback across 118 providers",
+  description: "One local endpoint for every AI coding tool: Claude Code, Codex, Cline and more, with fallback across 117 providers",
   ...common,
   keywords: ["ai", "llm", "router", "gateway", "proxy", "claude-code", "codex", "openai", "anthropic", "gemini", "openrouter", "cli"],
   bin: { "9hub": "bin/9hub.js" },

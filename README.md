@@ -33,11 +33,11 @@ Smart fallback, multi-account keys, explainable routing, and fewer tokens spent 
 > **Coming shortly:** `npx 9hub` and Homebrew. Until they are live, use the install scripts below.
 >
 > **Status: v0.4.** Router, CLI, web app, desktop app and server mode work end to end with API keys from
-> 118 providers (plus local servers) and 13 coding tools. It is early software: expect rough edges
+> 117 providers (plus local servers) and 13 coding tools. It is early software: expect rough edges
 > and possible config changes before 1.0.
 > Bugs and ideas are welcome in [Issues](https://github.com/9eco/9hub/issues).
 
-**New in v0.4.0:** [the web app with one command](#1-install) · better fallback when a model is retired or full ·
+**New in v0.4.1:** [Gemini price and model update](CHANGELOG.md). **New in v0.4.0:** [the web app with one command](#1-install) · better fallback when a model is retired or full ·
 [model radar](docs/model-radar.md). **New in v0.3.0:** [118 providers and `hub/free`](#code-for-free) ·
 [accounts, hub keys and your own domain](#remote-access-accounts-and-hub-keys) ·
 [team hub on a VPS (Docker + HTTPS)](#run-it-for-your-team-vps--docker) ·
@@ -130,7 +130,7 @@ Other ways to install:
   binaries meanwhile. The desktop app has no cask yet because it is not signed or notarized, and
   Homebrew does not accept casks that fail macOS Gatekeeper checks
   ([details](docs/getting-started.md#homebrew)).
-- **Docker** (server mode, for a team hub): `docker pull ghcr.io/9eco/9hub:0.4.0`, or the
+- **Docker** (server mode, for a team hub): `docker pull ghcr.io/9eco/9hub:0.4.1`, or the
   compose file with automatic HTTPS in [Run it for your team](#run-it-for-your-team-vps--docker).
 
 #### Opening the unsigned desktop app
@@ -197,7 +197,7 @@ instead (`anthropic/claude-sonnet-5-6`, or just `claude-sonnet-5-6`) to bypass p
 | Tier | Targets |
 |---|---|
 | frontier | Claude Fable 5.2, GPT-6.3 Astra, Gemini 4 Carbon (direct, then via OpenRouter) |
-| strong | Claude Opus 5.6, Claude Opus 5.5, Gemini 4 Argon (direct, then via OpenRouter) |
+| strong | Claude Opus 5.6, Claude Opus 5.5, Gemini 4 Neon (direct, then via OpenRouter) |
 
 **`hub/balanced`** (default): strong mid-size models, then cheap providers, then local.
 
@@ -470,7 +470,7 @@ docker compose exec 9hub 9hub user add admin --owner
 ```
 
 The compose file pulls `ghcr.io/9eco/9hub` (linux/amd64 and linux/arm64; pin a version
-with `NINEHUB_VERSION=0.4.0` in `deploy/.env`). The image is pushed by the release workflow, so it
+with `NINEHUB_VERSION=0.4.1` in `deploy/.env`). The image is pushed by the release workflow, so it
 appears a little after the release files. To build it from this checkout instead, uncomment the
 `build:` line in `deploy/docker-compose.yml`.
 
@@ -507,17 +507,17 @@ Messages works too: point it at
 
 ## Supported providers
 
-Generated from [`providers/*.toml`](providers/): 118 API and local providers, all in v0.3.0
+Generated from [`providers/*.toml`](providers/): 117 API and local providers, all in v0.3.0
 (the three opt-in CLI Bridge entries are covered under
 [CLI Bridge](#cli-bridge-experimental-opt-in)). Prices and model lists were verified on 2026-12-21 and 2026-12-22.
 "Catalog prices" means the price and context window come from the models.dev catalog, not from the
 provider's own price page: treat them as approximate. "Costed at $0" means no per-token price is
 recorded, so spend on that provider is under-reported.
 
-**At a glance (118):**
+**At a glance (117):**
 
 - **Model labs (16):** OpenAI, Anthropic, Google Gemini, xAI, Mistral, Cohere, DeepSeek, Meta, Amazon Nova, AI21, Arcee, Reflection AI, Sakana AI, poolside, WRITER, Upstage
-- **Fast inference & GPU clouds (28):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Inception, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
+- **Fast inference & GPU clouds (27):** Groq, Cerebras, Fireworks, Together, Hyperbolic, Nebius, Chutes, SambaNova, DeepInfra, Novita, Baseten, Parasail, FriendliAI, Crusoe, GMI Cloud, Featherless, Morph, Doubleword, Tenstorrent, W&B (CoreWeave), Prime Intellect, NEAR AI, Phala, Tinfoil, Synthetic, Tinker, Ollama Cloud
 - **Gateways & aggregators (13):** OpenRouter, NVIDIA NIM, Vercel AI Gateway, Requesty, Hugging Face, AI/ML API, Kilo, LLM Gateway, OpenCode Console, Abacus.AI, Poe, Venice, Cortecs
 - **Hyperscalers & platforms (8):** Amazon Bedrock, Azure OpenAI, Cloudflare Workers AI, Oracle OCI, Snowflake Cortex, DigitalOcean, Vultr, Hetzner
 - **Europe (8):** Scaleway, OVHcloud, STACKIT, Infomaniak, evroc, Berget, Regolo, CloudFerro
@@ -568,7 +568,6 @@ Full list with ids, tiers, model counts and free tiers:
 | Hugging Face Inference Providers | `huggingface` | paid | `openai-chat` | 1 | | Open catalog; HF token; listed model pins a provider (`:novita`) |
 | Hugging Face TGI (local) | `tgi` | local | `openai-chat` | 0 | Local | Open catalog; port 8080; upstream in maintenance mode |
 | Hyperbolic | `hyperbolic` | paid | `openai-chat` | 5 | | Open catalog; tool calling documented for GLM models only |
-| Inception (Mercury) | `inception` | cheap | `openai-chat` | 2 | | Mercury diffusion models; launch discount on Mercury 3 |
 | Infomaniak AI Tools | `infomaniak` | cheap | `openai-chat` | 4 | | Switzerland; set `--base-url` with your product id; catalog prices |
 | Jan (local) | `jan` | local | `openai-chat` | 0 | Local | Open catalog; port 1337; optional key |
 | Kilo AI Gateway | `kilo` | paid | `openai-chat` | 4 | | Open catalog; catalog prices |
@@ -601,7 +600,7 @@ Full list with ids, tiers, model counts and free tiers:
 | Ollama Cloud | `ollama-cloud` | paid | `openai-chat` | 4 | | Open catalog; ollama.com API key; catalog prices |
 | OpenAI | `openai` | paid | `openai-chat` | 4 | | |
 | OpenCode Console | `opencode` | paid | `openai-chat` | 5 | | Open catalog; free models are OpenCode-only and not listed |
-| OpenRouter | `openrouter` | paid | `openai-chat` | 12 | Yes (`hub/free`) | Open catalog: any `vendor/model` slug |
+| OpenRouter | `openrouter` | paid | `openai-chat` | 13 | Yes (`hub/free`) | Open catalog: any `vendor/model` slug |
 | Oracle OCI Generative AI | `oci` | paid | `openai-chat` | 4 | | us-chicago-1 (override base URL for other regions); catalog prices |
 | OVHcloud AI Endpoints | `ovhcloud` | cheap | `openai-chat` | 3 | | EU; case-sensitive model ids |
 | Parasail | `parasail` | cheap | `openai-chat` | 5 | | Open catalog; `-fast` variants cost more |

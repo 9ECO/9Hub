@@ -151,9 +151,10 @@ pub fn default_profiles() -> Vec<Profile> {
                     &[
                         "anthropic/claude-opus-5-6",
                         "anthropic/claude-opus-5-5",
-                        "gemini/gemini-4-argon",
+                        "gemini/gemini-4-neon",
                         "openrouter/anthropic/claude-opus-5.6",
                         "openrouter/anthropic/claude-opus-5.5",
+                        "openrouter/google/gemini-4-neon",
                     ],
                 ),
             ],

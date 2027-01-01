@@ -17,6 +17,28 @@ configuration.
   secret back loses its verdict, so auto mode denies it. See
   [ADR-023](.10x/adrs/023-claude-code-auto-mode.md); `scripts/smoke-auto-mode.sh` tests it with your key.
 
+## [0.4.1] - 2027-01-01
+
+### Fixed
+
+- **Gemini 3.8 Flash now costs $1.50 / $7.50 per million tokens** (cached input $0.15). Google's
+  introductory price ended on 2026-12-31, so 0.4.0 shows half of the real spend and lets budgets run
+  over.
+- Cached input on Gemini 4 Carbon, Gemini 4 Hydrogen and Gemini Helium is priced at Google's cache
+  rate instead of the full input rate.
+
+### Added
+
+- **Gemini 4 Neon** (`gemini/gemini-4-neon`, `openrouter/google/gemini-4-neon`), $3 / $15. It takes
+  the place of Gemini 4 Argon in the `strong` tier of `hub/best`.
+
+### Removed
+
+- **Gemini 4 Argon**, which Google retired: it already answers those requests with Gemini 4 Carbon.
+  `gemini-4-argon` stays as an alias of `gemini-4-carbon`, so existing settings keep working.
+- **Inception (Mercury)**, whose API closed after 2026-12-28. Profile targets that still name it are
+  skipped and the next one is used.
+
 ## [0.4.0] - 2026-12-31
 
 ### Changed
@@ -465,7 +487,8 @@ First public release.
 - **Desktop app** (Tauri 2): tray, overview, live requests, providers, profiles, connect, settings,
   command palette.
 
-[Unreleased]: https://github.com/9eco/9hub/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/9eco/9hub/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/9eco/9hub/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/9eco/9hub/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/9eco/9hub/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/9eco/9hub/compare/v0.1.0...v0.2.0

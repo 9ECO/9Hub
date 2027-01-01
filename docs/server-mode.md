@@ -205,7 +205,7 @@ The project was called 9AIHub up to v0.3.0. **Keep your existing compose file or
 change only what is listed here. The new `docker-compose.yml` uses a new project and volume name, so
 starting it in place of the old one gives you an empty hub (your old data stays in the old volume).
 
-- **Docker**: change the image to `ghcr.io/9eco/9hub:0.4.0`, then `docker compose pull` and
+- **Docker**: change the image to `ghcr.io/9eco/9hub:0.4.1`, then `docker compose pull` and
   `docker compose up -d`. The old service, volume, secret and `NINEAIHUB_*` names keep working, and
   the image still has a `9aihub` command.
 - **systemd**: install the new binary over the path your unit starts

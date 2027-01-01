@@ -62,7 +62,7 @@ You can edit these profiles, add your own, or ask for a concrete model such as
 Cursor is not supported: it calls custom endpoints from its own servers, which cannot reach your
 computer.
 
-**118 providers**, including Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Groq, Cerebras,
+**117 providers**, including Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Groq, Cerebras,
 NVIDIA, Mistral, xAI, and local models through Ollama.
 [Full list](https://github.com/9eco/9hub#providers).
 

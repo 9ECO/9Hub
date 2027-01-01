@@ -218,7 +218,7 @@ Four profiles ship: `hub/best`, `hub/balanced` (default), `hub/cheap` and `hub/f
 | Tier | Targets (in order) |
 |---|---|
 | `frontier` | `anthropic/claude-fable-5-2`, `openai/gpt-6.3-astra`, `gemini/gemini-4-carbon`, `openrouter/anthropic/claude-fable-5.2`, `openrouter/openai/gpt-6.3-astra`, `openrouter/google/gemini-4-carbon` |
-| `strong` | `anthropic/claude-opus-5-6`, `anthropic/claude-opus-5-5`, `gemini/gemini-4-argon`, `openrouter/anthropic/claude-opus-5.6`, `openrouter/anthropic/claude-opus-5.5` |
+| `strong` | `anthropic/claude-opus-5-6`, `anthropic/claude-opus-5-5`, `gemini/gemini-4-neon`, `openrouter/anthropic/claude-opus-5.6`, `openrouter/anthropic/claude-opus-5.5`, `openrouter/google/gemini-4-neon` |
 
 ### `hub/balanced` (default)
 
