@@ -469,10 +469,12 @@ systemd 유닛과 함께 실행하세요. 백업, 업그레이드, 키 교체, �
 | **Qwen Code** | 자동 + 모델 매핑 | `~/.qwen/settings.json`에 `modelProviders.openai` 항목을 추가하고, OpenAI 인증 방식을 선택하고, `model.name`을 설정합니다. |
 | **Factory Droid** | 자동 + 모델 매핑 | `~/.factory/settings.json`의 `customModels`에 `9Hub · <model>` 항목을 최대 세 개 추가합니다. |
 | **DeepSeek Harness** | 자동 | `~/.dsh/.env`에 `DEEPSEEK_BASE_URL`과 `DEEPSEEK_API_KEY`를 설정합니다(`9hub connect dsh`). DeepSeek 경로는 Anthropic Messages를 사용하며, `deepseek-*`는 `model_map`으로 매핑합니다. |
+| **Zed** | 자동 + 모델 매핑 | Zed의 `settings.json`에 `9Hub` 프로바이더와 기본 모델을 추가합니다(주석은 그대로 유지). 허브 키는 Settings → AI → LLM Providers에 한 번만 붙여 넣으면 됩니다. |
+| **Goose** | 자동 + 모델 매핑 | `custom_9hub` 프로바이더를 추가하고 `~/.config/goose/config.yaml`의 `GOOSE_PROVIDER`와 `GOOSE_MODEL`로 선택합니다. |
+| **Aider** | 자동 + 모델 매핑 | `~/.aider.conf.yml`에 `openai-api-base`, `openai-api-key`, `model`(선택적으로 `weak-model`)을 설정합니다. |
 | **Cline**, **Roo Code**, **Kilo Code** | 수동 | base URL `http://127.0.0.1:31391/v1`과 `sk-hub-…` 키를 쓰는 OpenAI Compatible 프로바이더. 이 확장들은 설정을 에디터 저장소에 보관하므로 우리가 쓸 수 없습니다. |
 | **Continue** | 수동 | `~/.continue/config.yaml`에 `apiBase`가 있는 `provider: openai` 모델. |
-| **Zed** | 수동 | Zed 설정의 `language_models.openai_compatible`. 키는 Agent Panel에서 입력합니다. |
-| **Crush**, **Goose**, **Aider** | 수동 | 사용자 정의 completions 프로바이더(`crushrc`), `OPENAI_HOST`를 쓰는 OpenAI 프로바이더(`goose configure`), 또는 `openai-api-base` + `openai/<model>`(aider). |
+| **Crush** | 수동 | `crushrc`의 사용자 정의 completions 프로바이더. |
 | **Codex CLI** | 자동 + 모델 매핑 | `~/.codex/config.toml`에 `wire_api = "responses"`인 `[model_providers.9hub]` 프로바이더와 `model_provider`, `model`을 추가합니다. Codex는 9Hub의 OpenAI **Responses API**(`/v1/responses`)와 통신하고, 여기서 어떤 프로바이더로든 라우팅됩니다. |
 | **Cursor** | 지원 안 함 | Cursor는 사용자 정의 엔드포인트를 자사 서버에서 호출하므로, `127.0.0.1`에 있는 허브에 닿을 수 없습니다. 9Hub를 인터넷에 노출하는 것은 지원하지 않으며 권장하지도 않습니다. |
 
@@ -654,8 +656,8 @@ CLI마다 자체 시스템 프롬프트가 붙음, 로컬 요청만, CLI당 기�
 
 ### 어떤 도구가 동작하나요?
 
-Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness는 자동으로 연결됩니다. Cline, Roo Code,
-Kilo Code, Continue, Zed, Crush, Goose, Aider는 9Hub가 출력해 주는 몇 가지 수동 단계가 필요합니다.
+Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness, Zed, Goose, Aider는 자동으로 연결됩니다. Cline, Roo Code,
+Kilo Code, Continue, Crush는 9Hub가 출력해 주는 몇 가지 수동 단계가 필요합니다.
 OpenAI Chat Completions, OpenAI Responses API, Anthropic Messages를 말하는 다른 도구도 동작합니다.
 Cursor는 자사 서버에서 사용자 정의 엔드포인트를 호출하므로 동작하지 않습니다. [지원 도구](#supported-tools)를 참고하세요.
 

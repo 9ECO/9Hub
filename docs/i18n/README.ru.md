@@ -481,10 +481,12 @@ https://hub.example.com` за любым обратным прокси с TLS, �
 | **Qwen Code** | Авто + маппинг моделей | Добавляет запись `modelProviders.openai`, выбирает тип аутентификации OpenAI и задаёт `model.name` в `~/.qwen/settings.json`. |
 | **Factory Droid** | Авто + маппинг моделей | Добавляет до трёх записей `9Hub · <model>` в `customModels` в `~/.factory/settings.json`. |
 | **DeepSeek Harness** | Авто | Задаёт `DEEPSEEK_BASE_URL` и `DEEPSEEK_API_KEY` в `~/.dsh/.env` (`9hub connect dsh`). Маршрут DeepSeek работает по Anthropic Messages; `deepseek-*` можно перенаправить через `model_map`. |
+| **Zed** | Авто + маппинг моделей | Добавляет провайдера `9Hub` и модель по умолчанию в `settings.json` Zed, сохраняя комментарии. Ключ хаба нужно один раз вставить в Settings → AI → LLM Providers. |
+| **Goose** | Авто + маппинг моделей | Добавляет провайдера `custom_9hub` и выбирает его через `GOOSE_PROVIDER` и `GOOSE_MODEL` в `~/.config/goose/config.yaml`. |
+| **Aider** | Авто + маппинг моделей | Задаёт `openai-api-base`, `openai-api-key` и `model` (при желании `weak-model`) в `~/.aider.conf.yml`. |
 | **Cline**, **Roo Code**, **Kilo Code** | Вручную | Провайдер OpenAI Compatible с base URL `http://127.0.0.1:31391/v1` и вашим ключом `sk-hub-…`. Эти расширения хранят настройки в хранилище редактора, поэтому записать их мы не можем. |
 | **Continue** | Вручную | Модель `provider: openai` с `apiBase` в `~/.continue/config.yaml`. |
-| **Zed** | Вручную | `language_models.openai_compatible` в настройках Zed; ключ вводится в Agent Panel. |
-| **Crush**, **Goose**, **Aider** | Вручную | Собственный completions-провайдер (`crushrc`), провайдер OpenAI с `OPENAI_HOST` (`goose configure`) или `openai-api-base` + `openai/<model>` (aider). |
+| **Crush** | Вручную | Собственный completions-провайдер в `crushrc`. |
 | **Codex CLI** | Авто + маппинг моделей | Добавляет провайдера `[model_providers.9hub]` с `wire_api = "responses"`, а также `model_provider` и `model` в `~/.codex/config.toml`. Codex общается с OpenAI **Responses API** в 9Hub (`/v1/responses`), который маршрутизирует к любому провайдеру. |
 | **Cursor** | Не поддерживается | Cursor вызывает пользовательские эндпоинты со своих серверов, поэтому хаб на `127.0.0.1` для него недоступен. Открывать 9Hub в интернет не поддерживается и не рекомендуется. |
 
@@ -677,8 +679,8 @@ claude login                      # the vendor's own sign-in, once
 
 ### Какие инструменты поддерживаются?
 
-Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid и DeepSeek Harness подключаются автоматически. Для Cline, Roo
-Code, Kilo Code, Continue, Zed, Crush, Goose и Aider нужно несколько ручных шагов, которые 9Hub
+Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness, Zed, Goose и Aider подключаются автоматически. Для Cline, Roo
+Code, Kilo Code, Continue и Crush нужно несколько ручных шагов, которые 9Hub
 печатает за вас. Любой другой инструмент, говорящий на OpenAI Chat Completions, OpenAI Responses API или Anthropic
 Messages, тоже работает. Cursor — нет, потому что он вызывает пользовательские эндпоинты со своих серверов.
 См. [Поддерживаемые инструменты](#supported-tools).

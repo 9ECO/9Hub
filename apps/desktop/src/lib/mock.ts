@@ -614,26 +614,37 @@ const clients: MockClient[] = [
     config_path: "~/.continue/config.yaml",
     docs_url: "https://docs.continue.dev/customize/model-providers/top-level/openai",
   }),
-  mc("zed", "Zed", "Fast collaborative editor. Its agent panel can use 9Hub as an OpenAI-compatible provider.", {
-    mode: "manual",
+  mc("zed", "Zed", "Fast collaborative editor. 9Hub becomes a model provider for its agent; paste the hub key once.", {
+    mode: "auto",
     config_path: "~/.config/zed/settings.json",
     docs_url: "https://zed.dev/docs/ai/use-api-access",
+    slots: [
+      slot("model", "Default model", "Model new agent threads start on.", "agent.default_model", "hub/balanced"),
+      slot("small_model", "Small model", "Commit messages and thread titles (otherwise Zed picks).", "agent.commit_message_model, agent.thread_summary_model"),
+    ],
   }),
   mc("crush", "Crush", "Charm's glamorous terminal coding agent, via a custom completions provider.", {
     mode: "manual",
     config_path: "~/.config/crush/crushrc",
     docs_url: "https://github.com/charmbracelet/crush#custom-providers",
   }),
-  mc("goose", "Goose", "Block's open-source on-machine agent, via its OpenAI provider with a custom host.", {
-    mode: "manual",
+  mc("goose", "Goose", "Open-source on-machine agent (CLI and desktop). 9Hub becomes a custom provider.", {
+    mode: "auto",
     config_path: "~/.config/goose/config.yaml",
     docs_url: "https://block.github.io/goose/docs/getting-started/providers",
+    slots: [
+      slot("model", "Model", "Model goose sessions use (`GOOSE_MODEL`).", "GOOSE_MODEL", "hub/balanced"),
+    ],
   }),
-  mc("aider", "Aider", "AI pair programming in your terminal, via an OpenAI-compatible API base.", {
-    mode: "manual",
+  mc("aider", "Aider", "AI pair programming in your terminal, with a main and a weak model.", {
+    mode: "auto",
     detected: true,
     config_path: "~/.aider.conf.yml",
     docs_url: "https://aider.chat/docs/llms/openai-compat.html",
+    slots: [
+      slot("model", "Main model", "Model for the main chat.", "model", "hub/balanced"),
+      slot("weak_model", "Weak model", "Commit messages and chat history summaries (otherwise the main model).", "weak-model"),
+    ],
   }),
   mc("cursor", "Cursor", "AI code editor. Its custom endpoints are called from Cursor's cloud, so a local hub can't be used.", {
     mode: "manual",
@@ -687,7 +698,28 @@ function mockInstructions(c: MockClient, ov: Record<string, string>): string {
     case "continue":
       return `Add this model to ~/.continue/config.yaml (if the file already exists, add only the entry under \`models:\`):\nname: 9Hub\nversion: 1.0.0\nschema: v1\nmodels:\n  - name: 9Hub ${model}\n    provider: openai\n    model: ${model}\n    apiBase: ${base}\n    apiKey: ${MOCK_KEY}\n    roles:\n      - chat\n      - edit\n      - apply\n(Docs: ${c.docs_url})`;
     case "aider":
-      return `Put this in ~/.aider.conf.yml (or your repo's .aider.conf.yml):\nopenai-api-base: ${base}\nopenai-api-key: ${MOCK_KEY}\nmodel: openai/${model}\nOr: export OPENAI_API_BASE=${base} OPENAI_API_KEY=${MOCK_KEY}; aider --model openai/${model}\n(Docs: ${c.docs_url})`;
+      return `Run \`9hub connect aider\`, or put this in ~/.aider.conf.yml:\nopenai-api-base: "${base}"\nopenai-api-key: "${MOCK_KEY}"\nmodel: "openai/${model}"${ov.weak_model ? `\nweak-model: "openai/${ov.weak_model}"` : ""}\nshow-model-warnings: false\n(Docs: ${c.docs_url})`;
+    case "goose":
+      return `Run \`9hub connect goose\`, or save this as ~/.config/goose/custom_providers/custom_9hub.json:\n${json({
+        name: "custom_9hub",
+        engine: "openai",
+        display_name: "9Hub",
+        api_key_env: "",
+        base_url: base,
+        models: [{ name: model, context_limit: 128000 }],
+        headers: { Authorization: `Bearer ${MOCK_KEY}` },
+        supports_streaming: true,
+        requires_auth: false,
+      })}\nand set these in config.yaml one folder up:\nGOOSE_PROVIDER: "custom_9hub"\nGOOSE_MODEL: "${model}"\n(Docs: ${c.docs_url})`;
+    case "zed":
+      return `1. Run \`9hub connect zed\`, or merge this into Zed's settings.json:\n${json({
+        language_models: {
+          openai_compatible: {
+            "9Hub": { api_url: base, available_models: [{ name: model, display_name: `9Hub ${model}`, max_tokens: 128000 }] },
+          },
+        },
+        agent: { default_model: { provider: "9Hub", model } },
+      })}\n2. In Zed, open Settings → AI → LLM Providers → 9Hub and paste this API key once:\n${MOCK_KEY}\n(Docs: ${c.docs_url})`;
     case "cursor":
       return `Cursor is not supported in 9Hub v0.1. Cursor sends requests for custom models ("Override OpenAI Base URL") from Cursor's own servers, not from your computer, so this hub at ${base} is not reachable from Cursor.\nUse Cline, OpenCode or Claude Code instead: they call 9Hub directly from your machine.`;
     case "codex":

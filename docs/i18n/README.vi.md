@@ -480,10 +480,12 @@ https://hub.example.com` sau bất kỳ reverse proxy TLS nào, với unit syste
 | **Qwen Code** | Tự động + ánh xạ model | Thêm mục `modelProviders.openai`, chọn kiểu xác thực OpenAI và đặt `model.name` trong `~/.qwen/settings.json`. |
 | **Factory Droid** | Tự động + ánh xạ model | Thêm tối đa ba mục `9Hub · <model>` vào `customModels` trong `~/.factory/settings.json`. |
 | **DeepSeek Harness** | Tự động | Đặt `DEEPSEEK_BASE_URL` và `DEEPSEEK_API_KEY` trong `~/.dsh/.env` (`9hub connect dsh`). Route DeepSeek của nó dùng Anthropic Messages; ánh xạ `deepseek-*` bằng `model_map`. |
+| **Zed** | Tự động + ánh xạ model | Thêm provider `9Hub` và model mặc định vào `settings.json` của Zed, giữ nguyên các dòng ghi chú. Dán key của hub một lần ở Settings → AI → LLM Providers. |
+| **Goose** | Tự động + ánh xạ model | Thêm provider `custom_9hub` và chọn nó bằng `GOOSE_PROVIDER`, `GOOSE_MODEL` trong `~/.config/goose/config.yaml`. |
+| **Aider** | Tự động + ánh xạ model | Đặt `openai-api-base`, `openai-api-key` và `model` (tùy chọn `weak-model`) trong `~/.aider.conf.yml`. |
 | **Cline**, **Roo Code**, **Kilo Code** | Thủ công | Provider OpenAI Compatible với base URL `http://127.0.0.1:31391/v1` và key `sk-hub-…` của bạn. Các extension này lưu cài đặt trong bộ nhớ của editor nên chúng tôi không ghi vào được. |
 | **Continue** | Thủ công | Một model `provider: openai` có `apiBase` trong `~/.continue/config.yaml`. |
-| **Zed** | Thủ công | `language_models.openai_compatible` trong cài đặt của Zed; key nhập ở Agent Panel. |
-| **Crush**, **Goose**, **Aider** | Thủ công | Provider completions tùy chỉnh (`crushrc`), provider OpenAI với `OPENAI_HOST` (`goose configure`), hoặc `openai-api-base` + `openai/<model>` (aider). |
+| **Crush** | Thủ công | Provider completions tùy chỉnh trong `crushrc`. |
 | **Codex CLI** | Tự động + ánh xạ model | Thêm provider `[model_providers.9hub]` với `wire_api = "responses"` cùng `model_provider` và `model` vào `~/.codex/config.toml`. Codex nói chuyện với **Responses API** của OpenAI trên 9Hub (`/v1/responses`), từ đó định tuyến tới bất kỳ nhà cung cấp nào. |
 | **Cursor** | Không hỗ trợ | Cursor gọi endpoint tùy chỉnh từ máy chủ của chính họ, nên hub trên `127.0.0.1` không thể truy cập từ Cursor. Việc mở 9Hub ra internet không được hỗ trợ và cũng không được khuyến nghị. |
 
@@ -676,8 +678,8 @@ Xem [Quyền riêng tư & bảo mật](#privacy--security).
 
 ### Những công cụ nào dùng được?
 
-Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid và DeepSeek Harness kết nối tự động. Cline, Roo Code,
-Kilo Code, Continue, Zed, Crush, Goose và Aider cần vài bước thủ công mà 9Hub in sẵn cho bạn.
+Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness, Zed, Goose và Aider kết nối tự động. Cline, Roo Code,
+Kilo Code, Continue và Crush cần vài bước thủ công mà 9Hub in sẵn cho bạn.
 Mọi công cụ khác nói được OpenAI Chat Completions, OpenAI Responses API hoặc Anthropic Messages cũng chạy.
 Riêng Cursor thì không, vì nó gọi endpoint tùy chỉnh từ máy chủ của họ.
 Xem [Công cụ được hỗ trợ](#supported-tools).

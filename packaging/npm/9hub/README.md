@@ -55,8 +55,8 @@ You can edit these profiles, add your own, or ask for a concrete model such as
 
 ## Works with your tools
 
-- **Connected automatically:** Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness
-- **Guided setup:** Cline, Roo Code, Kilo Code, Continue, Zed, Crush, Goose, Aider
+- **Connected automatically:** Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness, Zed, Goose, Aider
+- **Guided setup:** Cline, Roo Code, Kilo Code, Continue, Crush
 - **Anything else** that speaks OpenAI Chat Completions, OpenAI Responses or Anthropic Messages
 
 Cursor is not supported: it calls custom endpoints from its own servers, which cannot reach your

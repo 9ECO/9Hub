@@ -487,10 +487,12 @@ firewall: [docs/server-mode.md](../../docs/server-mode.md).
 | **Qwen Code** | Automática + mapeo de modelos | Añade una entrada `modelProviders.openai`, selecciona el tipo de autenticación OpenAI y define `model.name` en `~/.qwen/settings.json`. |
 | **Factory Droid** | Automática + mapeo de modelos | Añade hasta tres entradas `9Hub · <model>` a `customModels` en `~/.factory/settings.json`. |
 | **DeepSeek Harness** | Automática | Define `DEEPSEEK_BASE_URL` y `DEEPSEEK_API_KEY` en `~/.dsh/.env` (`9hub connect dsh`). Su ruta DeepSeek habla Anthropic Messages; mapea `deepseek-*` con `model_map`. |
+| **Zed** | Automática + mapeo de modelos | Añade un proveedor `9Hub` y el modelo predeterminado al `settings.json` de Zed, sin tocar los comentarios. Pega la clave del hub una sola vez en Settings → AI → LLM Providers. |
+| **Goose** | Automática + mapeo de modelos | Añade un proveedor `custom_9hub` y lo selecciona con `GOOSE_PROVIDER` y `GOOSE_MODEL` en `~/.config/goose/config.yaml`. |
+| **Aider** | Automática + mapeo de modelos | Define `openai-api-base`, `openai-api-key` y `model` (opcionalmente `weak-model`) en `~/.aider.conf.yml`. |
 | **Cline**, **Roo Code**, **Kilo Code** | Manual | Proveedor OpenAI Compatible con base URL `http://127.0.0.1:31391/v1` y tu clave `sk-hub-…`. Estas extensiones guardan la configuración en el almacenamiento del editor, así que no podemos escribirla. |
 | **Continue** | Manual | Un modelo `provider: openai` con `apiBase` en `~/.continue/config.yaml`. |
-| **Zed** | Manual | `language_models.openai_compatible` en los ajustes de Zed; la clave va en el Agent Panel. |
-| **Crush**, **Goose**, **Aider** | Manual | Proveedor de completions personalizado (`crushrc`), proveedor OpenAI con `OPENAI_HOST` (`goose configure`), o `openai-api-base` + `openai/<model>` (aider). |
+| **Crush** | Manual | Proveedor de completions personalizado en `crushrc`. |
 | **Codex CLI** | Automática + mapeo de modelos | Añade un proveedor `[model_providers.9hub]` con `wire_api = "responses"` más `model_provider` y `model` a `~/.codex/config.toml`. Codex habla con la **Responses API** de OpenAI de 9Hub (`/v1/responses`), que enruta a cualquier proveedor. |
 | **Cursor** | No compatible | Cursor llama a los endpoints personalizados desde sus propios servidores, así que un hub en `127.0.0.1` es inalcanzable para Cursor. Exponer 9Hub a internet no está soportado ni recomendado. |
 
@@ -684,8 +686,8 @@ Consulta [Privacidad y seguridad](#privacy--security).
 
 ### ¿Qué herramientas funcionan?
 
-Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid y DeepSeek Harness se conectan automáticamente. Cline, Roo
-Code, Kilo Code, Continue, Zed, Crush, Goose y Aider necesitan unos pocos pasos manuales que 9Hub te imprime.
+Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness, Zed, Goose y Aider se conectan automáticamente. Cline, Roo
+Code, Kilo Code, Continue y Crush necesitan unos pocos pasos manuales que 9Hub te imprime.
 Cualquier otra herramienta que hable OpenAI Chat Completions, la OpenAI Responses API o Anthropic
 Messages también funciona. Cursor no, porque llama a los endpoints personalizados desde sus propios servidores.
 Consulta [Herramientas compatibles](#supported-tools).

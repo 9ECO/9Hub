@@ -3,7 +3,9 @@
 
 use crate::doc::{self, kp, ConfigDoc, DotenvDoc, JsonDoc, Setting, State, TomlDoc};
 use crate::fsutil;
+use crate::jsonc::JsoncDoc;
 use crate::ojson::select;
+use crate::yaml::YamlDoc;
 use crate::{
     ClientDetails, ClientInfo, ConnectError, ConnectOptions, ConnectReport, Env, HubEndpoint,
     ModelSlot, Result,
@@ -21,6 +23,18 @@ pub enum Format {
     Toml,
     /// Flat `KEY=value` file (DeepSeek Harness `~/.dsh/.env`).
     Dotenv,
+    /// JSON with comments and trailing commas, edited in place (Zed).
+    Jsonc,
+    /// Top-level keys of a YAML mapping, edited in place (Goose, Aider).
+    Yaml,
+}
+
+impl Format {
+    /// Disconnect deletes a file 9Hub created once it is empty again. Aider
+    /// refuses to start with an empty config, so leaving one is not harmless.
+    fn removes_created_file(self) -> bool {
+        matches!(self, Format::Jsonc | Format::Yaml)
+    }
 }
 
 /// Normalized hub root without trailing `/` or `/v1`.
@@ -44,6 +58,8 @@ fn parse_doc(format: Format, text: &str, file: &Path) -> Result<Box<dyn ConfigDo
         Format::Json => Box::new(JsonDoc::parse(text, &name)?),
         Format::Toml => Box::new(TomlDoc::parse(text, &name)?),
         Format::Dotenv => Box::new(DotenvDoc::parse(text)),
+        Format::Jsonc => Box::new(JsoncDoc::parse(text, &name)?),
+        Format::Yaml => Box::new(YamlDoc::parse(text, &name)?),
     })
 }
 
@@ -96,6 +112,69 @@ fn dsh_home(env: &Env) -> PathBuf {
 /// lowest environment layer, and it may set `DEEPSEEK_BASE_URL`.
 fn dsh_env_file(env: &Env) -> PathBuf {
     dsh_home(env).join(".env")
+}
+
+/// Per-user config root: `%APPDATA%` on Windows, `~/.config` elsewhere.
+fn config_root(env: &Env) -> PathBuf {
+    if cfg!(windows) {
+        env.system_dir("APPDATA")
+            .unwrap_or_else(|| env.home.join("AppData").join("Roaming"))
+    } else {
+        env.home.join(".config")
+    }
+}
+
+/// `$XDG_CONFIG_HOME` when set, else [`config_root`].
+fn xdg_config_root(env: &Env) -> PathBuf {
+    if cfg!(windows) {
+        return config_root(env);
+    }
+    env.system_dir("XDG_CONFIG_HOME")
+        .unwrap_or_else(|| config_root(env))
+}
+
+/// Zed follows `$XDG_CONFIG_HOME` on Linux but always uses `~/.config/zed` on
+/// macOS. Source: https://zed.dev/docs/configuring-zed
+fn zed_dir(env: &Env) -> PathBuf {
+    if cfg!(windows) {
+        config_root(env).join("Zed")
+    } else if cfg!(target_os = "macos") {
+        config_root(env).join("zed")
+    } else {
+        xdg_config_root(env).join("zed")
+    }
+}
+
+fn zed_settings(env: &Env) -> PathBuf {
+    zed_dir(env).join("settings.json")
+}
+
+/// `~/.config/goose`, `%APPDATA%\Block\goose\config` on Windows.
+/// Source: https://block.github.io/goose/docs/guides/config-files
+fn goose_dir(env: &Env) -> PathBuf {
+    if let Some(root) = env.system_dir("GOOSE_PATH_ROOT") {
+        return root.join("config");
+    }
+    let base = xdg_config_root(env);
+    if cfg!(windows) {
+        base.join("Block").join("goose").join("config")
+    } else {
+        base.join("goose")
+    }
+}
+
+fn goose_config(env: &Env) -> PathBuf {
+    goose_dir(env).join("config.yaml")
+}
+
+fn goose_provider_file(env: &Env) -> PathBuf {
+    goose_dir(env)
+        .join("custom_providers")
+        .join(format!("{GOOSE_PROVIDER}.json"))
+}
+
+fn aider_config(env: &Env) -> PathBuf {
+    env.home.join(".aider.conf.yml")
 }
 
 fn dir_has_prefix(dir: &Path, prefix: &str) -> bool {
@@ -210,7 +289,7 @@ pub(crate) const DEFS: &[ClientDef] = &[
     ClientDef {
         id: "zed",
         name: "Zed",
-        description: "Fast collaborative editor. Its agent panel can use 9Hub as an OpenAI-compatible provider.",
+        description: "Fast collaborative editor. 9Hub becomes a model provider for its agent; paste the hub key once.",
         docs: "https://zed.dev/docs/ai/use-api-access",
         protocol: Protocol::OpenAi,
     },
@@ -224,14 +303,14 @@ pub(crate) const DEFS: &[ClientDef] = &[
     ClientDef {
         id: "goose",
         name: "Goose",
-        description: "Block's open-source on-machine agent, via its OpenAI provider with a custom host.",
+        description: "Open-source on-machine agent (CLI and desktop). 9Hub becomes a custom provider.",
         docs: "https://block.github.io/goose/docs/getting-started/providers",
         protocol: Protocol::OpenAi,
     },
     ClientDef {
         id: "aider",
         name: "Aider",
-        description: "AI pair programming in your terminal, via an OpenAI-compatible API base.",
+        description: "AI pair programming in your terminal, with a main and a weak model.",
         docs: "https://aider.chat/docs/llms/openai-compat.html",
         protocol: Protocol::OpenAi,
     },
@@ -406,6 +485,60 @@ const CODEX_SLOTS: &[SlotDef] = &[SlotDef {
     uses_default: true,
 }];
 
+/// Zed `agent` models. Source: https://zed.dev/docs/ai/agent-settings
+const ZED_SLOTS: &[SlotDef] = &[
+    SlotDef {
+        key: "model",
+        label: "Default model",
+        description: "Model new agent threads start on.",
+        setting: "agent.default_model",
+        read: &["agent", "default_model", "model"],
+        strip: "",
+        uses_default: true,
+    },
+    SlotDef {
+        key: "small_model",
+        label: "Small model",
+        description: "Commit messages and thread titles (otherwise Zed picks).",
+        setting: "agent.commit_message_model, agent.thread_summary_model",
+        read: &["agent", "commit_message_model", "model"],
+        strip: "",
+        uses_default: false,
+    },
+];
+
+const GOOSE_SLOTS: &[SlotDef] = &[SlotDef {
+    key: "model",
+    label: "Model",
+    description: "Model goose sessions use (`GOOSE_MODEL`).",
+    setting: "GOOSE_MODEL",
+    read: &["GOOSE_MODEL"],
+    strip: "",
+    uses_default: true,
+}];
+
+/// Source: https://aider.chat/docs/config/options.html
+const AIDER_SLOTS: &[SlotDef] = &[
+    SlotDef {
+        key: "model",
+        label: "Main model",
+        description: "Model for the main chat.",
+        setting: "model",
+        read: &["model"],
+        strip: "openai/",
+        uses_default: true,
+    },
+    SlotDef {
+        key: "weak_model",
+        label: "Weak model",
+        description: "Commit messages and chat history summaries (otherwise the main model).",
+        setting: "weak-model",
+        read: &["weak-model"],
+        strip: "openai/",
+        uses_default: false,
+    },
+];
+
 pub(crate) fn slot_defs(id: &str) -> &'static [SlotDef] {
     match id {
         "claude-code" => CLAUDE_SLOTS,
@@ -413,6 +546,9 @@ pub(crate) fn slot_defs(id: &str) -> &'static [SlotDef] {
         "opencode" => OPENCODE_SLOTS,
         "qwen-code" => QWEN_SLOTS,
         "droid" => DROID_SLOTS,
+        "zed" => ZED_SLOTS,
+        "goose" => GOOSE_SLOTS,
+        "aider" => AIDER_SLOTS,
         _ => &[],
     }
 }
@@ -655,6 +791,122 @@ fn dsh_has_saved_key(env: &Env) -> bool {
         })
 }
 
+/// Provider name inside Zed (also what users see in its model picker).
+pub const ZED_PROVIDER: &str = "9Hub";
+
+/// Context window we declare to tools that require one. The hub's profiles
+/// route to different models; this is the smallest window common to current
+/// coding models, so a tool compacts early rather than overflowing.
+const CONTEXT_WINDOW: u32 = 128_000;
+
+/// Zed `settings.json`: an OpenAI-compatible provider plus the agent's default
+/// model. Zed never reads API keys from this file (only its LLM provider
+/// settings, which use the system keychain, or an environment variable), so
+/// the user pastes the key once.
+/// Sources: https://zed.dev/docs/ai/use-api-access ,
+/// https://zed.dev/docs/ai/agent-settings
+fn zed_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> Vec<Setting> {
+    let main = ov.get("model").unwrap_or(&hub.default_model);
+    let small = ov.get("small_model");
+    let mut models = vec![main];
+    models.extend(small.filter(|s| *s != main));
+    let choice = |m: &String| json!({ "provider": ZED_PROVIDER, "model": m });
+    let mut v = vec![
+        Setting {
+            path: kp(&["language_models", "openai_compatible", ZED_PROVIDER]),
+            value: json!({
+                "api_url": openai_base(hub),
+                "available_models": models
+                    .iter()
+                    .map(|m| json!({
+                        "name": m,
+                        "display_name": format!("9Hub {m}"),
+                        "max_tokens": CONTEXT_WINDOW,
+                    }))
+                    .collect::<Vec<_>>(),
+            }),
+        },
+        Setting {
+            path: kp(&["agent", "default_model"]),
+            value: choice(main),
+        },
+    ];
+    if let Some(s) = small {
+        for key in ["commit_message_model", "thread_summary_model"] {
+            v.push(Setting {
+                path: kp(&["agent", key]),
+                value: choice(s),
+            });
+        }
+    }
+    v
+}
+
+/// Goose provider id: the `name` and file stem of our custom provider.
+pub const GOOSE_PROVIDER: &str = "custom_9hub";
+
+/// Goose `config.yaml`: which provider and model sessions use.
+fn goose_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> Vec<Setting> {
+    vec![
+        Setting {
+            path: kp(&["GOOSE_PROVIDER"]),
+            value: json!(GOOSE_PROVIDER),
+        },
+        Setting {
+            path: kp(&["GOOSE_MODEL"]),
+            value: json!(ov.get("model").unwrap_or(&hub.default_model)),
+        },
+    ]
+}
+
+/// Goose `custom_providers/custom_9hub.json`. Goose looks `api_key_env` up in
+/// the environment or the system keyring, which we do not touch; the key goes
+/// in a static `Authorization` header instead (`requires_auth: false` stops
+/// goose from asking for one).
+/// Source: https://block.github.io/goose/docs/getting-started/providers
+/// ("Configure Custom Provider")
+fn goose_provider_json(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> String {
+    let v = json!({
+        "name": GOOSE_PROVIDER,
+        "engine": "openai",
+        "display_name": "9Hub",
+        "description": "Local 9Hub router",
+        "api_key_env": "",
+        "base_url": openai_base(hub),
+        "models": [{
+            "name": ov.get("model").unwrap_or(&hub.default_model),
+            "context_limit": CONTEXT_WINDOW,
+        }],
+        "headers": { "Authorization": format!("Bearer {}", hub.api_key) },
+        "supports_streaming": true,
+        "requires_auth": false,
+    });
+    format!("{v:#}\n")
+}
+
+/// Aider `~/.aider.conf.yml`. The `openai/` prefix selects the
+/// OpenAI-compatible client. Aider has no metadata for hub models and would
+/// offer to open a help page at every start, hence `show-model-warnings`.
+/// Sources: https://aider.chat/docs/llms/openai-compat.html ,
+/// https://aider.chat/docs/config/options.html
+fn aider_settings_list(hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> Vec<Setting> {
+    let set = |key: &str, value: serde_json::Value| Setting {
+        path: kp(&[key]),
+        value,
+    };
+    let main = ov.get("model").unwrap_or(&hub.default_model);
+    let mut v = vec![
+        set("openai-api-base", json!(openai_base(hub))),
+        set("openai-api-key", json!(hub.api_key)),
+        set("model", json!(format!("openai/{main}"))),
+    ];
+    if let Some(w) = ov.get("weak_model") {
+        v.push(set("weak-model", json!(format!("openai/{w}"))));
+    }
+    v.push(set("show-model-warnings", json!(false)));
+    v
+}
+
 // ------------------------------------------------------------ auto set ----
 
 /// Auto-configurable target: file, format and desired settings.
@@ -662,6 +914,8 @@ struct Auto {
     file: PathBuf,
     format: Format,
     settings: Vec<Setting>,
+    /// A second file that is entirely ours (path, contents).
+    owned: Option<(PathBuf, String)>,
 }
 
 fn auto_target(
@@ -674,6 +928,7 @@ fn auto_target(
         file,
         format: Format::Json,
         settings,
+        owned: None,
     };
     match id {
         "claude-code" => Some(json_auto(
@@ -691,6 +946,25 @@ fn auto_target(
             file: dsh_env_file(env),
             format: Format::Dotenv,
             settings: dsh_settings_list(hub),
+            owned: None,
+        }),
+        "zed" => Some(Auto {
+            file: zed_settings(env),
+            format: Format::Jsonc,
+            settings: zed_settings_list(hub, ov),
+            owned: None,
+        }),
+        "goose" => Some(Auto {
+            file: goose_config(env),
+            format: Format::Yaml,
+            settings: goose_settings_list(hub, ov),
+            owned: Some((goose_provider_file(env), goose_provider_json(hub, ov))),
+        }),
+        "aider" => Some(Auto {
+            file: aider_config(env),
+            format: Format::Yaml,
+            settings: aider_settings_list(hub, ov),
+            owned: None,
         }),
         _ => None,
     }
@@ -701,6 +975,7 @@ fn codex_auto(env: &Env, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> Au
         file: codex_config(env),
         format: Format::Toml,
         settings: codex_settings_list(hub, ov),
+        owned: None,
     }
 }
 
@@ -713,6 +988,9 @@ fn auto_file(env: &Env, id: &str) -> Option<(PathBuf, Format)> {
         "qwen-code" => Some((qwen_settings(env), Format::Json)),
         "droid" => Some((droid_settings(env), Format::Json)),
         "deepseek-harness" => Some((dsh_env_file(env), Format::Dotenv)),
+        "zed" => Some((zed_settings(env), Format::Jsonc)),
+        "goose" => Some((goose_config(env), Format::Yaml)),
+        "aider" => Some((aider_config(env), Format::Yaml)),
         _ => None,
     }
 }
@@ -728,6 +1006,15 @@ fn json_snippet(settings: &[Setting]) -> String {
         return String::new();
     }
     d.render().trim_end().to_string()
+}
+
+/// Top-level YAML settings, for copy-paste instructions.
+fn yaml_snippet(settings: &[Setting]) -> String {
+    settings
+        .iter()
+        .map(|s| format!("{}: {}", s.path.join("."), s.value))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 // -------------------------------------------------------- instructions ----
@@ -827,14 +1114,12 @@ fn instructions(id: &str, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> S
              (Docs: https://docs.continue.dev/customize/model-providers/top-level/openai)"
         ),
         "zed" => format!(
-            "Add this to Zed's settings.json (Zed: Open Settings):\n\
-             \"language_models\": {{\n  \"openai_compatible\": {{\n    \"9Hub\": {{\n      \
-             \"api_url\": \"{base}\",\n      \"available_models\": [\n        \
-             {{ \"name\": \"{model}\", \"display_name\": \"9Hub {model}\", \"max_tokens\": 128000 }}\n      \
-             ]\n    }}\n  }}\n}}\n\
-             Then open the Agent Panel settings, find the 9Hub provider and paste the API key \
-             {key} (Zed keeps keys in the system keychain, not in settings.json). \
-             (Docs: https://zed.dev/docs/ai/use-api-access)"
+            "1. Run `9hub connect zed`, or merge this into Zed's settings.json (Zed: Open Settings File):\n{}\n\
+             2. In Zed, open Settings → AI → LLM Providers → {ZED_PROVIDER} and paste this API key once:\n{key}\n\
+             Zed keeps keys in the system keychain and never reads them from settings.json, so 9Hub \
+             cannot do step 2 for you. \
+             (Docs: https://zed.dev/docs/ai/use-api-access)",
+            json_snippet(&zed_settings_list(hub, ov))
         ),
         "crush" => format!(
             "Add to ~/.config/crush/crushrc:\n\
@@ -844,21 +1129,20 @@ fn instructions(id: &str, hub: &HubEndpoint, ov: &BTreeMap<String, String>) -> S
              (Docs: https://github.com/charmbracelet/crush#custom-providers)"
         ),
         "goose" => format!(
-            "Run `goose configure` → Configure Providers → OpenAI and enter:\n\
-             - OPENAI_API_KEY: {key}\n\
-             - OPENAI_HOST: {root}\n\
-             - base path: v1/chat/completions (the default)\n\
-             - model: {model}\n\
-             Or start goose with GOOSE_PROVIDER=openai GOOSE_MODEL={model} OPENAI_HOST={root} \
-             OPENAI_API_KEY={key}. \
-             (Docs: https://block.github.io/goose/docs/getting-started/providers)"
+            "Run `9hub connect goose`, or save this as ~/.config/goose/custom_providers/{GOOSE_PROVIDER}.json \
+             (Windows: %APPDATA%\\Block\\goose\\config\\custom_providers):\n{}\
+             and set these in config.yaml one folder up:\n{}\n\
+             Then start a new goose session. An exported GOOSE_PROVIDER or GOOSE_MODEL wins over the file. \
+             (Docs: https://block.github.io/goose/docs/getting-started/providers)",
+            goose_provider_json(hub, ov),
+            yaml_snippet(&goose_settings_list(hub, ov)),
         ),
         "aider" => format!(
-            "Put this in ~/.aider.conf.yml (or your repo's .aider.conf.yml):\n\
-             openai-api-base: {base}\nopenai-api-key: {key}\nmodel: openai/{model}\n\
-             Or: export OPENAI_API_BASE={base} OPENAI_API_KEY={key}; aider --model openai/{model}\n\
-             The openai/ prefix tells aider the endpoint is OpenAI-compatible. \
-             (Docs: https://aider.chat/docs/llms/openai-compat.html , https://aider.chat/docs/config/aider_conf.html)"
+            "Run `9hub connect aider`, or put this in ~/.aider.conf.yml:\n{}\n\
+             The openai/ prefix tells aider the endpoint is OpenAI-compatible. A repo's own \
+             .aider.conf.yml and AIDER_* variables win over this file. \
+             (Docs: https://aider.chat/docs/llms/openai-compat.html , https://aider.chat/docs/config/aider_conf.html)",
+            yaml_snippet(&aider_settings_list(hub, ov))
         ),
         _ => format!(
             "Cursor is not supported in 9Hub v0.1. Cursor sends requests for custom models \
@@ -879,10 +1163,7 @@ fn manual_disconnect_hint(id: &str) -> &'static str {
         "cline" | "roo-code" => "in its settings, switch the API Provider back to your previous provider",
         "kilo-code" => "remove the 9hub custom provider in Kilo Code's settings",
         "continue" => "remove the 9Hub entries from ~/.continue/config.yaml",
-        "zed" => "remove the \"9Hub\" entry under language_models.openai_compatible in Zed's settings.json",
         "crush" => "remove the `provider add 9hub` and `model add 9hub/…` lines from ~/.config/crush/crushrc",
-        "goose" => "run `goose configure` and choose your previous provider",
-        "aider" => "remove the openai-api-base / openai-api-key lines from .aider.conf.yml",
         "cursor" => "in Cursor Settings -> Models, turn off \"Override OpenAI Base URL\" and remove the custom model",
         _ => "remove the `model_provider = \"9hub\"` line and the [model_providers.9hub] table from ~/.codex/config.toml",
     }
@@ -926,12 +1207,12 @@ fn detected(env: &Env, id: &str) -> bool {
         "roo-code" => has_extension(env, "rooveterinaryinc.roo-cline"),
         "continue" => h.join(".continue").is_dir() || has_extension(env, "continue.continue"),
         "zed" => {
-            cfg.join("zed").is_dir()
+            zed_dir(env).is_dir()
                 || env.find_binary("zed").is_some()
                 || env.find_binary("zeditor").is_some()
         }
         "crush" => cfg.join("crush").is_dir() || env.find_binary("crush").is_some(),
-        "goose" => cfg.join("goose").is_dir() || env.find_binary("goose").is_some(),
+        "goose" => goose_dir(env).is_dir() || env.find_binary("goose").is_some(),
         "aider" => h.join(".aider.conf.yml").is_file() || env.find_binary("aider").is_some(),
         "cursor" => h.join(".cursor").is_dir() || env.find_binary("cursor").is_some(),
         _ => false,
@@ -944,13 +1225,10 @@ fn manual_config_files(env: &Env, id: &str) -> Vec<PathBuf> {
     let cfg = env.home.join(".config");
     match id {
         "continue" => vec![env.home.join(".continue").join("config.yaml")],
-        "zed" => vec![cfg.join("zed").join("settings.json")],
         "crush" => vec![
             cfg.join("crush").join("crushrc"),
             cfg.join("crush").join("crush.json"),
         ],
-        "goose" => vec![cfg.join("goose").join("config.yaml")],
-        "aider" => vec![env.home.join(".aider.conf.yml")],
         _ => Vec::new(),
     }
 }
@@ -1027,6 +1305,32 @@ fn connected(env: &Env, id: &str, hub: &HubEndpoint) -> bool {
             &["customModels", "[id=9hub-primary]", "baseUrl"],
         ),
         "deepseek-harness" => check(dsh_env_file(env), Format::Dotenv, &["DEEPSEEK_BASE_URL"]),
+        "zed" => check(
+            zed_settings(env),
+            Format::Jsonc,
+            &[
+                "language_models",
+                "openai_compatible",
+                ZED_PROVIDER,
+                "api_url",
+            ],
+        ),
+        "goose" => {
+            let Some(d) = load_doc(Format::Yaml, &goose_config(env)) else {
+                return false;
+            };
+            match d.get_str(&kp(&["GOOSE_PROVIDER"])).as_deref() {
+                Some(GOOSE_PROVIDER) => {
+                    check(goose_provider_file(env), Format::Json, &["base_url"])
+                }
+                // Set up by hand with goose's built-in OpenAI provider.
+                Some("openai") => d
+                    .get_str(&kp(&["OPENAI_HOST"]))
+                    .is_some_and(|u| points_to_hub(&u, hub)),
+                _ => false,
+            }
+        }
+        "aider" => check(aider_config(env), Format::Yaml, &["openai-api-base"]),
         // Cline/Kilo/Roo/Cursor keep settings in app storage we do not read.
         other => manual_config_files(env, other)
             .iter()
@@ -1055,6 +1359,15 @@ pub fn info(env: &Env, id: &str, hub: &HubEndpoint) -> Option<ClientInfo> {
     })
 }
 
+/// Zed rewrites `agent.default_model` when the user picks a model in its
+/// panel; a model of another provider is not one of our mappings.
+fn zed_choice_is_ours(d: &dyn ConfigDoc, model_path: &[String]) -> bool {
+    let mut p = model_path.to_vec();
+    p.pop();
+    p.push("provider".into());
+    d.get_str(&p).as_deref() == Some(ZED_PROVIDER)
+}
+
 /// Full view of one client: info plus its model settings and their current
 /// values (read from the client's own config).
 pub fn details(env: &Env, id: &str, hub: &HubEndpoint) -> Result<ClientDetails> {
@@ -1070,7 +1383,10 @@ pub fn details(env: &Env, id: &str, hub: &HubEndpoint) -> Result<ClientDetails> 
         .iter()
         .map(|s| {
             let path = kp(s.read);
-            let raw = doc.as_ref().and_then(|d| d.get_str(&path));
+            let raw = doc
+                .as_ref()
+                .filter(|d| id != "zed" || zed_choice_is_ours(d.as_ref(), &path))
+                .and_then(|d| d.get_str(&path));
             let value = raw.map(|v| v.strip_prefix(s.strip).map(str::to_string).unwrap_or(v));
             // Droid reads the model inside the entry we manage; others the key itself.
             let managed = state.as_ref().is_some_and(|st| {
@@ -1185,6 +1501,22 @@ pub fn connect(
             }
             m
         }
+        "zed" => format!(
+            "Zed now has provider \"{ZED_PROVIDER}\" and uses it for the agent ({file}).{mapped} One step left, once: \
+             in Zed open Settings → AI → LLM Providers → {ZED_PROVIDER} and paste your hub key \
+             (`9hub key --show`). Revert with `9hub disconnect zed`; the key stays in your system \
+             keychain until you remove it there.",
+        ),
+        "goose" => format!(
+            "Goose now uses 9Hub as provider \"{GOOSE_PROVIDER}\" with model {} ({file}).{mapped} Start a new \
+             goose session. Revert with `9hub disconnect goose`.",
+            ov.get("model").unwrap_or(&hub.default_model)
+        ),
+        "aider" => format!(
+            "Aider now uses 9Hub with model openai/{} ({file}).{mapped} Restart running `aider` sessions. A \
+             repo's own .aider.conf.yml wins over this file. Revert with `9hub disconnect aider`.",
+            ov.get("model").unwrap_or(&hub.default_model)
+        ),
         _ => format!("{name} now uses 9Hub ({file}).{mapped} Revert with `9hub disconnect {id}`."),
     };
     if report.changed_files.is_empty() {
@@ -1225,8 +1557,22 @@ fn apply_to_file(id: &str, target: &Auto) -> Result<ConnectReport> {
     let mut state = prev_state.clone().unwrap_or_else(|| State {
         version: 1,
         client: id.to_string(),
+        created_file: original.is_none() && target.format.removes_created_file(),
         ..State::default()
     });
+    let owned_before = match &target.owned {
+        Some((path, _)) => {
+            let before = fsutil::read_opt(path)?;
+            if !state.owned.iter().any(|o| &o.path == path) {
+                state.owned.push(doc::OwnedPrev {
+                    path: path.clone(),
+                    previous: before.clone(),
+                });
+            }
+            before
+        }
+        None => None,
+    };
     // A re-connect with fewer model overrides undoes the dropped ones first.
     doc::prune_stale(d.as_mut(), &target.settings, &mut state)?;
     doc::apply(
@@ -1244,6 +1590,16 @@ fn apply_to_file(id: &str, target: &Auto) -> Result<ConnectReport> {
     let file_changed = original.as_deref() != Some(rendered.as_str());
     if prev_state.as_ref() != Some(&state) {
         state.save(file)?;
+    }
+    // Before the main file, which starts referring to it.
+    if let Some((path, contents)) = &target.owned {
+        if owned_before.as_ref() != Some(contents) {
+            if let Some(bak) = fsutil::backup_once(path)? {
+                report.backups.push(bak.display().to_string());
+            }
+            fsutil::write_atomic(path, contents)?;
+            report.changed_files.push(path.display().to_string());
+        }
     }
     if file_changed {
         if let Some(bak) = fsutil::backup_once(file)? {
@@ -1265,26 +1621,48 @@ fn revert_file(id: &str, file: &Path, format: Format) -> Result<ConnectReport> {
     };
     let state_file = fsutil::state_path(file);
     let Some(original) = fsutil::read_opt(file)? else {
-        // Config file is gone: nothing of ours left to remove.
+        // Config file is gone: nothing of ours left to remove in it.
+        revert_owned(&state, &mut report)?;
         std::fs::remove_file(&state_file)?;
         return Ok(report);
     };
     let mut d = parse_doc(format, &original, file)?;
     doc::revert(d.as_mut(), &state)?;
     let rendered = d.render();
-    if rendered != original {
+    if state.created_file && d.container_is_empty(&[]) {
+        // We created the file and nothing else was added to it.
+        std::fs::remove_file(file)?;
+        report.changed_files.push(file.display().to_string());
+    } else if rendered != original {
         if let Some(bak) = fsutil::backup_once(file)? {
             report.backups.push(bak.display().to_string());
         }
         fsutil::write_atomic(file, &rendered)?;
         report.changed_files.push(file.display().to_string());
     }
+    revert_owned(&state, &mut report)?;
     std::fs::remove_file(&state_file)?;
     // Report the state removal so callers can see we cleaned up.
     if report.changed_files.is_empty() {
         report.changed_files.push(state_file.display().to_string());
     }
     Ok(report)
+}
+
+/// Put back (or delete) the files that were entirely ours.
+fn revert_owned(state: &State, report: &mut ConnectReport) -> Result<()> {
+    for o in &state.owned {
+        let now = fsutil::read_opt(&o.path)?;
+        if now == o.previous {
+            continue;
+        }
+        match &o.previous {
+            Some(text) => fsutil::write_atomic(&o.path, text)?,
+            None => std::fs::remove_file(&o.path)?,
+        }
+        report.changed_files.push(o.path.display().to_string());
+    }
+    Ok(())
 }
 
 #[cfg(test)]

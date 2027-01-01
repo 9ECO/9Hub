@@ -24,14 +24,14 @@ you changed `default_profile`.
 | Qwen Code | `qwen-code` | auto | `model` | `~/.qwen`, `qwen` |
 | Factory Droid | `droid` | auto | `primary`, `fast`, `strong` | `~/.factory`, `droid` |
 | DeepSeek Harness | `deepseek-harness` (alias `dsh`) | auto | – (see below) | `~/.dsh`, `dsh` |
+| Zed | `zed` | auto, key pasted once | `model`, `small_model` | `~/.config/zed`, `zed` / `zeditor` |
+| Goose | `goose` | auto | `model` | `~/.config/goose`, `goose` |
+| Aider | `aider` | auto | `model`, `weak_model` | `~/.aider.conf.yml`, `aider` |
 | Cline | `cline` | manual | – | `~/.cline`, extension `saoudrizwan.claude-dev` |
 | Kilo Code | `kilo-code` | manual | – | extension `kilocode.kilo-code`, `kilo` |
 | Roo Code | `roo-code` | manual | – | extension `rooveterinaryinc.roo-cline` |
 | Continue | `continue` | manual | – | `~/.continue`, extension `continue.continue` |
-| Zed | `zed` | manual | – | `~/.config/zed`, `zed` / `zeditor` |
 | Crush | `crush` | manual | – | `~/.config/crush`, `crush` |
-| Goose | `goose` | manual | – | `~/.config/goose`, `goose` |
-| Aider | `aider` | manual | – | `~/.aider.conf.yml`, `aider` |
 | Cursor | `cursor` | not supported | – | `~/.cursor`, `cursor` |
 
 Extensions are looked up in `~/.vscode/extensions` and `~/.cursor/extensions`.
@@ -43,6 +43,8 @@ Extensions are looked up in `~/.vscode/extensions` and `~/.cursor/extensions`.
 - What was changed, including any values that were overwritten, is recorded in
   `<file>.9hub.json`. `disconnect` removes **only** 9Hub's keys and restores the overwritten
   values, without clobbering edits you made in the meantime.
+- Comments and formatting in Zed's, Goose's, Aider's and Codex's files are kept. A config file that
+  9Hub created for Zed, Goose or Aider is deleted on `disconnect` if nothing else was added to it.
 - A file that doesn't parse is **never** overwritten; you get an error instead.
 - Running `connect` twice is a no-op.
 - Model mappings are recorded the same way. Each `connect` applies exactly the mapping you pass:
@@ -294,6 +296,82 @@ Sources: [`dsh-llm-deepseek` (`baseURL`, `$DEEPSEEK_BASE_URL`)](https://github.c
 [credential precedence](https://github.com/deepseek-ai/deepseek-harness/blob/main/packages/credentials/credentials-local/README.md),
 [Configure models](https://github.com/deepseek-ai/deepseek-harness/blob/main/docs/user/guide/providers.md)
 
+## Zed (auto, key pasted once)
+
+**File:** `~/.config/zed/settings.json` (Linux: `$XDG_CONFIG_HOME/zed` when set; Windows:
+`%APPDATA%\Zed`). Comments and trailing commas are kept.
+
+```json
+"language_models": {
+  "openai_compatible": {
+    "9Hub": {
+      "api_url": "http://127.0.0.1:31391/v1",
+      "available_models": [
+        { "name": "hub/balanced", "display_name": "9Hub hub/balanced", "max_tokens": 128000 }
+      ]
+    }
+  }
+},
+"agent": {
+  "default_model": { "provider": "9Hub", "model": "hub/balanced" }
+}
+```
+
+**One step is yours:** in Zed open **Settings → AI → LLM Providers → 9Hub** and paste `<key>`. Zed
+keeps API keys in the system keychain and never reads them from `settings.json`, so 9Hub can't fill
+it in. Until then Zed answers "Credentials Missing". You do this once; the key stays in the keychain
+after `disconnect`, until you remove it in Zed.
+
+`--map small_model=hub/cheap` also sets `agent.commit_message_model` and
+`agent.thread_summary_model`. Zed saves the model you pick in its panel to `agent.default_model`;
+`disconnect` puts back the one from before you connected. The Flatpak build keeps its settings
+elsewhere (`~/.var/app/…`): paste the JSON there by hand.
+
+Sources: [Use API access](https://zed.dev/docs/ai/use-api-access),
+[Agent settings](https://zed.dev/docs/ai/agent-settings)
+
+## Goose (auto)
+
+**Files:** `~/.config/goose/config.yaml` and `~/.config/goose/custom_providers/custom_9hub.json`
+(`$XDG_CONFIG_HOME` and `$GOOSE_PATH_ROOT` are followed; Windows:
+`%APPDATA%\Block\goose\config`). The CLI and the desktop app share them.
+
+```yaml
+GOOSE_PROVIDER: "custom_9hub"
+GOOSE_MODEL: "hub/balanced"
+```
+
+The provider file holds the base URL `<base>/v1`, the model and the key as an `Authorization` header,
+so goose asks for nothing and your system keyring is not touched. `disconnect` deletes the provider
+file (or restores the one that was there) and your previous provider and model. Start a new session
+after connecting. An exported `GOOSE_PROVIDER` or `GOOSE_MODEL` wins over the file.
+
+Source: [Goose providers: custom providers](https://block.github.io/goose/docs/getting-started/providers)
+
+## Aider (auto)
+
+**File:** `~/.aider.conf.yml`
+
+```yaml
+openai-api-base: "http://127.0.0.1:31391/v1"
+openai-api-key: "sk-hub-…"
+model: "openai/hub/balanced"
+show-model-warnings: false
+```
+
+- The `openai/` prefix tells aider the endpoint is OpenAI-compatible.
+- `show-model-warnings: false` stops aider from offering a help page at every start because it has
+  no context size or price for hub models.
+- `--map weak_model=hub/cheap` sets `weak-model` (commit messages, chat summaries).
+- A repo's own `.aider.conf.yml` and `AIDER_*` variables win over this file. An exported
+  `OPENAI_API_KEY` or `OPENAI_API_BASE` does not.
+- Aider uses its `whole` edit format for models it doesn't know, which resends complete files. With a
+  strong model, `edit-format: diff` in the same file saves many output tokens; 9Hub leaves that
+  choice to you.
+
+Sources: [OpenAI compatible APIs](https://aider.chat/docs/llms/openai-compat.html),
+[.aider.conf.yml](https://aider.chat/docs/config/aider_conf.html)
+
 ## Kilo Code (manual)
 
 Settings → Providers → Custom provider: Provider ID `9hub`, Provider API **OpenAI Compatible**,
@@ -328,27 +406,6 @@ models:
 9Hub reads (never writes) this file to report Continue as connected.
 Source: [Continue: OpenAI provider](https://docs.continue.dev/customize/model-providers/top-level/openai)
 
-## Zed (manual)
-
-In Zed's `settings.json`:
-
-```json
-"language_models": {
-  "openai_compatible": {
-    "9Hub": {
-      "api_url": "http://127.0.0.1:31391/v1",
-      "available_models": [
-        { "name": "hub/balanced", "display_name": "9Hub hub/balanced", "max_tokens": 128000 }
-      ]
-    }
-  }
-}
-```
-
-Then paste `<key>` for the 9Hub provider in the Agent Panel settings (Zed keeps keys in the system
-keychain). Zed's settings file allows comments, so 9Hub doesn't edit it.
-Source: [Zed: use API access](https://zed.dev/docs/ai/use-api-access)
-
 ## Crush (manual)
 
 `~/.config/crush/crushrc`:
@@ -359,27 +416,6 @@ model add 9hub/hub/balanced --name "9Hub hub/balanced" --context-window 128000 -
 ```
 
 Then pick the model with ctrl+l. Source: [Crush README: custom providers](https://github.com/charmbracelet/crush#custom-providers)
-
-## Goose (manual)
-
-`goose configure` → Configure Providers → **OpenAI**: `OPENAI_API_KEY` = `<key>`, `OPENAI_HOST` =
-`<base>`, base path `v1/chat/completions` (the default), model `<model>`. Or set
-`GOOSE_PROVIDER=openai GOOSE_MODEL=<model> OPENAI_HOST=<base> OPENAI_API_KEY=<key>`.
-Source: [Goose providers](https://block.github.io/goose/docs/getting-started/providers)
-
-## Aider (manual)
-
-`~/.aider.conf.yml` (or a repo's `.aider.conf.yml`):
-
-```yaml
-openai-api-base: http://127.0.0.1:31391/v1
-openai-api-key: sk-hub-…
-model: openai/hub/balanced
-```
-
-The `openai/` prefix tells aider the endpoint is OpenAI-compatible.
-Sources: [OpenAI compatible APIs](https://aider.chat/docs/llms/openai-compat.html),
-[.aider.conf.yml](https://aider.chat/docs/config/aider_conf.html)
 
 ## Not supported
 
@@ -401,6 +437,6 @@ If it speaks OpenAI Chat Completions or Anthropic Messages, it works:
 ## Detection
 
 A tool is *detected* when one of the paths or binaries in the table above exists. *Connected* means
-the auto client's config points at this hub, or, for Continue, Zed, Crush, Goose and Aider, that
+the auto client's config points at this hub, or, for Continue and Crush, that
 their config file mentions this hub's address (read-only check). Cline, Kilo Code, Roo Code and
 Cursor keep settings in app storage that 9Hub doesn't read, so they never show as connected.

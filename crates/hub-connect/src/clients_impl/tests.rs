@@ -550,10 +550,10 @@ fn detection_by_dirs_and_path() {
             s("kilo-code", "manual", false),
             s("roo-code", "manual", false),
             s("continue", "manual", false),
-            s("zed", "manual", false),
+            s("zed", "auto", true),
             s("crush", "manual", false),
-            s("goose", "manual", false),
-            s("aider", "manual", false),
+            s("goose", "auto", true),
+            s("aider", "auto", true),
             s("cursor", "manual", false),
         ]
     );
@@ -583,19 +583,11 @@ fn manual_clients_return_instructions() {
         "kilo-code",
         "roo-code",
         "continue",
-        "zed",
         "crush",
-        "goose",
-        "aider",
     ] {
         match connect(&env, id, &hub()) {
             Err(ConnectError::Manual(_, instr)) => {
-                let url = if id == "goose" {
-                    "OPENAI_HOST: http://127.0.0.1:31391"
-                } else {
-                    "http://127.0.0.1:31391/v1"
-                };
-                assert!(instr.contains(url), "{id}: {instr}");
+                assert!(instr.contains("http://127.0.0.1:31391/v1"), "{id}: {instr}");
                 if id != "cursor" {
                     assert!(instr.contains("sk-hub-test123"), "{id}: {instr}");
                     assert!(instr.contains("hub/balanced"), "{id}: {instr}");
@@ -921,16 +913,6 @@ fn manual_clients_report_connected_from_their_config() {
     let i = info_for(&env, "continue");
     assert!(i.connected && i.detected);
     assert!(i.config_path.unwrap().ends_with("config.yaml"));
-    write(
-        &env.home.join(".aider.conf.yml"),
-        "openai-api-base: https://other:31391/v1\n",
-    );
-    assert!(!info_for(&env, "aider").connected);
-    write(
-        &env.home.join(".config/zed/settings.json"),
-        "{ // zed allows comments\n \"api_url\": \"http://127.0.0.1:31391/v1\" }",
-    );
-    assert!(info_for(&env, "zed").connected);
 }
 
 #[test]
@@ -1060,4 +1042,221 @@ fn dsh_instructions_and_connected_detection() {
         crate::connect_with(&env, "dsh", &hub(), &opts(&[("model", "hub/best")])),
         Err(ConnectError::Invalid(_))
     ));
+}
+
+// ------------------------------------------------------- zed/goose/aider ----
+
+#[test]
+fn zed_roundtrip_keeps_comments() {
+    let (_d, env) = setup();
+    let f = zed_settings(&env);
+    let original = "// Zed settings\n{\n  \"theme\": \"One Dark\", // mine\n  \"agent\": {\n    \
+        \"default_model\": { \"provider\": \"anthropic\", \"model\": \"claude-x\" },\n  },\n}\n";
+    write(&f, original);
+    assert!(!info_for(&env, "zed").connected);
+
+    let r = connect(&env, "zed", &hub()).unwrap();
+    assert_eq!(r.changed_files, vec![f.display().to_string()]);
+    assert_eq!(r.backups.len(), 1);
+    // The key is never written to the file; the message says what is left.
+    let on = fs::read_to_string(&f).unwrap();
+    assert!(!on.contains("sk-hub-test123"), "{on}");
+    assert!(r.message.contains("paste your hub key"), "{}", r.message);
+    assert!(!r.message.contains("sk-hub-test123"), "{}", r.message);
+    assert!(on.starts_with("// Zed settings\n"), "{on}");
+    assert!(on.contains("// mine"), "{on}");
+    let d = JsoncDoc::parse(&on, "t").unwrap();
+    let get = |p: &[&str]| d.get_str(&kp(p));
+    assert_eq!(
+        get(&["language_models", "openai_compatible", "9Hub", "api_url"]).as_deref(),
+        Some("http://127.0.0.1:31391/v1")
+    );
+    assert_eq!(
+        get(&["agent", "default_model", "model"]).as_deref(),
+        Some("hub/balanced")
+    );
+    assert!(info_for(&env, "zed").connected);
+
+    disconnect(&env, "zed").unwrap();
+    assert_eq!(fs::read_to_string(&f).unwrap(), original);
+    assert!(!fsutil::state_path(&f).exists());
+}
+
+#[test]
+fn zed_small_model_and_a_model_picked_in_zed() {
+    let (_d, env) = setup();
+    let map = opts(&[("model", "hub/best"), ("small_model", "hub/cheap")]);
+    crate::connect_with(&env, "zed", &hub(), &map).unwrap();
+    let d = crate::client_details(&env, "zed", &hub()).unwrap();
+    assert_eq!(d.model_overrides, map.model_overrides);
+    let f = zed_settings(&env);
+    let v = read_json(&f);
+    assert_eq!(v["agent"]["thread_summary_model"]["model"], "hub/cheap");
+    let models = &v["language_models"]["openai_compatible"]["9Hub"]["available_models"];
+    assert_eq!(models.as_array().unwrap().len(), 2);
+
+    // Zed saves the model picked in its panel: not one of our mappings.
+    let text = fs::read_to_string(&f).unwrap();
+    let mut doc = JsoncDoc::parse(&text, "t").unwrap();
+    doc.set(
+        &kp(&["agent", "default_model"]),
+        &json!({"provider": "anthropic", "model": "claude-x"}),
+    )
+    .unwrap();
+    write(&f, &doc.render());
+    let d = crate::client_details(&env, "zed", &hub()).unwrap();
+    assert!(!d.model_overrides.contains_key("model"));
+    assert_eq!(d.model_overrides["small_model"], "hub/cheap");
+
+    // Created by us and empty again: deleted.
+    disconnect(&env, "zed").unwrap();
+    assert!(!f.exists());
+}
+
+#[test]
+fn goose_roundtrip_writes_and_removes_its_provider() {
+    let (_d, env) = setup();
+    let f = goose_config(&env);
+    let p = goose_provider_file(&env);
+    let original =
+        "# mine\nGOOSE_PROVIDER: anthropic\nextensions:\n  developer:\n    enabled: true\n";
+    write(&f, original);
+    let r = connect(&env, "goose", &hub()).unwrap();
+    assert_eq!(
+        r.changed_files,
+        vec![p.display().to_string(), f.display().to_string()]
+    );
+    assert_eq!(
+        fs::read_to_string(&f).unwrap(),
+        "# mine\nGOOSE_PROVIDER: \"custom_9hub\"\nextensions:\n  developer:\n    enabled: true\n\
+         GOOSE_MODEL: \"hub/balanced\"\n"
+    );
+    let v = read_json(&p);
+    assert_eq!(v["name"], "custom_9hub");
+    assert_eq!(v["base_url"], "http://127.0.0.1:31391/v1");
+    assert_eq!(v["headers"]["Authorization"], "Bearer sk-hub-test123");
+    assert!(info_for(&env, "goose").connected);
+    // Goose loads every *.json in this folder: nothing but ours may be there.
+    assert_eq!(fs::read_dir(p.parent().unwrap()).unwrap().count(), 1);
+
+    let again = connect(&env, "goose", &hub()).unwrap();
+    assert!(again.changed_files.is_empty());
+
+    // Goose rewrites its config without comments or our quoting.
+    let rewritten = "GOOSE_PROVIDER: custom_9hub\nGOOSE_MODEL: hub/balanced\nextensions:\n  developer:\n    enabled: false\n";
+    write(&f, rewritten);
+    assert!(info_for(&env, "goose").connected);
+    disconnect(&env, "goose").unwrap();
+    assert_eq!(
+        fs::read_to_string(&f).unwrap(),
+        "GOOSE_PROVIDER: anthropic\nextensions:\n  developer:\n    enabled: false\n"
+    );
+    assert!(!p.exists());
+    assert!(!info_for(&env, "goose").connected);
+}
+
+#[test]
+fn goose_restores_a_provider_file_it_replaced() {
+    let (_d, env) = setup();
+    let p = goose_provider_file(&env);
+    write(&p, "{\"name\":\"custom_9hub\",\"mine\":1}");
+    connect(&env, "goose", &hub()).unwrap();
+    crate::connect_with(&env, "goose", &hub(), &opts(&[("model", "hub/best")])).unwrap();
+    assert_eq!(read_json(&p)["models"][0]["name"], "hub/best");
+    // Even when the user deleted config.yaml meanwhile.
+    fs::remove_file(goose_config(&env)).unwrap();
+    disconnect(&env, "goose").unwrap();
+    assert_eq!(
+        fs::read_to_string(&p).unwrap(),
+        "{\"name\":\"custom_9hub\",\"mine\":1}"
+    );
+}
+
+#[test]
+fn goose_set_up_by_hand_counts_as_connected() {
+    let (_d, env) = setup();
+    let f = goose_config(&env);
+    write(
+        &f,
+        "GOOSE_PROVIDER: openai\nOPENAI_HOST: http://127.0.0.1:31391\n",
+    );
+    assert!(info_for(&env, "goose").connected);
+    write(
+        &f,
+        "GOOSE_PROVIDER: anthropic\nOPENAI_HOST: http://127.0.0.1:31391\n",
+    );
+    assert!(!info_for(&env, "goose").connected);
+}
+
+#[test]
+fn aider_roundtrip() {
+    let (_d, env) = setup();
+    let f = aider_config(&env);
+    let original = "# aider\nmodel: gpt-4o # fav\n\n# files\nread:\n- CONVENTIONS.md\n";
+    write(&f, original);
+    crate::connect_with(&env, "aider", &hub(), &opts(&[("weak_model", "hub/cheap")])).unwrap();
+    assert_eq!(
+        fs::read_to_string(&f).unwrap(),
+        "# aider\nmodel: \"openai/hub/balanced\"\n\n# files\nread:\n- CONVENTIONS.md\n\
+         openai-api-base: \"http://127.0.0.1:31391/v1\"\nopenai-api-key: \"sk-hub-test123\"\n\
+         weak-model: \"openai/hub/cheap\"\nshow-model-warnings: false\n"
+    );
+    let d = crate::client_details(&env, "aider", &hub()).unwrap();
+    assert!(d.info.connected);
+    assert_eq!(d.model_overrides["model"], "hub/balanced");
+    assert_eq!(d.model_overrides["weak_model"], "hub/cheap");
+    disconnect(&env, "aider").unwrap();
+    assert_eq!(fs::read_to_string(&f).unwrap(), original);
+}
+
+/// Aider refuses to start when its config file is empty.
+#[test]
+fn aider_file_we_created_is_deleted() {
+    let (_d, env) = setup();
+    let f = aider_config(&env);
+    connect(&env, "aider", &hub()).unwrap();
+    disconnect(&env, "aider").unwrap();
+    assert!(!f.exists() && !fsutil::state_path(&f).exists());
+
+    // Unless the user added something.
+    connect(&env, "aider", &hub()).unwrap();
+    let text = fs::read_to_string(&f).unwrap();
+    write(&f, &format!("{text}dark-mode: true\n"));
+    disconnect(&env, "aider").unwrap();
+    assert_eq!(fs::read_to_string(&f).unwrap(), "dark-mode: true\n");
+}
+
+#[test]
+fn unreadable_configs_are_left_untouched() {
+    let (_d, env) = setup();
+    for (id, file, text) in [
+        ("zed", zed_settings(&env), "{ \"a\": "),
+        ("goose", goose_config(&env), "a: [1\n"),
+        ("aider", aider_config(&env), "{model: x}\n"),
+    ] {
+        write(&file, text);
+        assert!(
+            matches!(connect(&env, id, &hub()), Err(ConnectError::Parse { .. })),
+            "{id}"
+        );
+        assert_eq!(fs::read_to_string(&file).unwrap(), text);
+        assert!(!fsutil::state_path(&file).exists());
+    }
+    assert!(!goose_provider_file(&env).exists());
+}
+
+#[test]
+fn zed_goose_aider_instructions_carry_every_value() {
+    for id in ["zed", "goose", "aider"] {
+        let i = crate::preview_instructions(id, &hub(), &opts(&[("model", "hub/best")])).unwrap();
+        for needle in [
+            "http://127.0.0.1:31391/v1",
+            "sk-hub-test123",
+            "hub/best",
+            &format!("9hub connect {id}"),
+            "(Docs: https://",
+        ] {
+            assert!(i.contains(needle), "{id}: {needle}: {i}");
+        }
+    }
 }

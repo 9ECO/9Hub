@@ -18,7 +18,9 @@
 mod clients_impl;
 mod doc;
 mod fsutil;
+mod jsonc;
 mod ojson;
+mod yaml;
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -90,6 +92,17 @@ impl Env {
     pub fn with_path_dirs(mut self, dirs: Vec<PathBuf>) -> Self {
         self.path_dirs = Some(dirs);
         self
+    }
+
+    /// Absolute directory from environment variable `name`. `None` in a
+    /// hermetic environment, so tests never follow the real one.
+    pub(crate) fn system_dir(&self, name: &str) -> Option<PathBuf> {
+        if self.path_dirs.is_some() {
+            return None;
+        }
+        std::env::var_os(name)
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
     }
 
     pub(crate) fn find_binary(&self, name: &str) -> Option<PathBuf> {
