@@ -323,7 +323,8 @@ impl ChatRequest {
                     ContentPart::ToolResult { content, .. } => content
                         .iter()
                         .filter(|c| matches!(c, ContentPart::Image { .. }))
-                        .count() as u64,
+                        .count()
+                        as u64,
                     _ => 0,
                 };
                 chars += match p {

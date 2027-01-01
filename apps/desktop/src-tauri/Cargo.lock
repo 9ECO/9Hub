@@ -1919,6 +1919,8 @@ dependencies = [
  "tokio-stream",
  "toml 0.8.23",
  "tower-http",
+ "tower-layer",
+ "tower-service",
  "tracing",
  "uuid",
 ]

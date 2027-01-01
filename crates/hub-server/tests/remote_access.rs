@@ -1001,8 +1001,10 @@ async fn leaving_after_the_answer_keeps_the_reported_usage() {
     let up = scripted_upstream("text/event-stream", false, steps).await;
     hub.add_account_url("openai", "a", &up).await;
     let mut r = hub
-        .anthropic(json!({"model": "openai/gpt-6-luna", "max_tokens": 16, "stream": true,
-                          "messages": [{"role": "user", "content": "hi"}]}))
+        .anthropic(
+            json!({"model": "openai/gpt-6-luna", "max_tokens": 16, "stream": true,
+                          "messages": [{"role": "user", "content": "hi"}]}),
+        )
         .await;
     let mut seen = String::new();
     while !seen.contains("message_stop") {
