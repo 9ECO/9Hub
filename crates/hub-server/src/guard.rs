@@ -95,7 +95,8 @@ fn turn_sig(assistant: &Message, replies: &[Message]) -> Option<(u64, bool)> {
     if !any {
         return None;
     }
-    for m in replies {
+    // System messages are reminders that change from turn to turn.
+    for m in replies.iter().filter(|m| m.role != Role::System) {
         let has_results = m
             .content
             .iter()
@@ -702,7 +703,11 @@ mod tests {
     use serde_json::json;
 
     fn msg(role: Role, content: Vec<ContentPart>) -> Message {
-        Message { role, content }
+        Message {
+            extra: Default::default(),
+            role,
+            content,
+        }
     }
 
     fn result(id: &str, text: &str) -> ContentPart {
@@ -745,6 +750,24 @@ mod tests {
     fn run(g: &Guard, s: &str, req: &ChatRequest, cfg: &GuardConfig, now: Instant) -> Verdict {
         let mut ev = Vec::new();
         g.check(s, req, GuardMeta::default(), cfg, now, &mut ev)
+    }
+
+    #[test]
+    fn system_reminders_do_not_hide_a_loop() {
+        let mut messages = vec![msg(Role::User, vec![ContentPart::text("go")])];
+        for i in 0..3 {
+            messages.push(msg(Role::Assistant, vec![ContentPart::text("same")]));
+            messages.push(msg(Role::User, vec![ContentPart::text("again")]));
+            messages.push(msg(
+                Role::System,
+                vec![ContentPart::text(format!("note {i}"))],
+            ));
+        }
+        let r = ChatRequest {
+            messages,
+            ..Default::default()
+        };
+        assert_eq!(trailing_repeat(&r).unwrap().count, 3);
     }
 
     #[test]

@@ -226,6 +226,7 @@ mod tests {
         let mut req = ChatRequest {
             messages: vec![
                 Message {
+                    extra: Default::default(),
                     role: Role::Assistant,
                     content: vec![ContentPart::tool_use(
                         "t1",
@@ -234,6 +235,7 @@ mod tests {
                     )],
                 },
                 Message {
+                    extra: Default::default(),
                     role: Role::User,
                     content: vec![ContentPart::tool_result(
                         "t1",

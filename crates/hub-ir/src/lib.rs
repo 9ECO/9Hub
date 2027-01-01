@@ -43,6 +43,9 @@ impl WireFormat {
 pub enum Role {
     User,
     Assistant,
+    /// An Anthropic mid-conversation system message (`role: "system"` inside
+    /// `messages`). Encoders for other targets send it as user text.
+    System,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -99,6 +102,9 @@ pub enum ContentPart {
     /// Anthropic `redacted_thinking`: encrypted reasoning that must be echoed
     /// back unchanged. Only meaningful to Anthropic; other encoders drop it.
     RedactedThinking { data: String },
+    /// An Anthropic block kept verbatim because 9Hub does not model it (e.g.
+    /// `tool_reference`). Sent only to Claude models; other encoders drop it.
+    Raw { value: Value },
 }
 
 impl ContentPart {
@@ -145,7 +151,9 @@ impl ContentPart {
             | ContentPart::Image { cache_control, .. }
             | ContentPart::ToolUse { cache_control, .. }
             | ContentPart::ToolResult { cache_control, .. } => cache_control.as_ref(),
-            ContentPart::Thinking { .. } | ContentPart::RedactedThinking { .. } => None,
+            ContentPart::Thinking { .. }
+            | ContentPart::RedactedThinking { .. }
+            | ContentPart::Raw { .. } => None,
         }
     }
 
@@ -157,7 +165,9 @@ impl ContentPart {
             | ContentPart::Image { cache_control, .. }
             | ContentPart::ToolUse { cache_control, .. }
             | ContentPart::ToolResult { cache_control, .. } => *cache_control = cc,
-            ContentPart::Thinking { .. } | ContentPart::RedactedThinking { .. } => {}
+            ContentPart::Thinking { .. }
+            | ContentPart::RedactedThinking { .. }
+            | ContentPart::Raw { .. } => {}
         }
     }
 
@@ -186,20 +196,25 @@ impl ContentPart {
 pub struct Message {
     pub role: Role,
     pub content: Vec<ContentPart>,
+    /// Other fields of an Anthropic system message (e.g. a per-turn
+    /// `output_config`). Sent only to Claude models.
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub extra: Map<String, Value>,
 }
 
 impl Message {
-    pub fn user_text(s: impl Into<String>) -> Self {
+    pub fn new(role: Role, content: Vec<ContentPart>) -> Self {
         Message {
-            role: Role::User,
-            content: vec![ContentPart::text(s)],
+            role,
+            content,
+            extra: Map::new(),
         }
     }
+    pub fn user_text(s: impl Into<String>) -> Self {
+        Message::new(Role::User, vec![ContentPart::text(s)])
+    }
     pub fn assistant_text(s: impl Into<String>) -> Self {
-        Message {
-            role: Role::Assistant,
-            content: vec![ContentPart::text(s)],
-        }
+        Message::new(Role::Assistant, vec![ContentPart::text(s)])
     }
 }
 
@@ -213,6 +228,10 @@ pub struct Tool {
     /// Anthropic prompt-caching breakpoint (see [`ContentPart`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cache_control: Option<Value>,
+    /// Other Anthropic tool fields (`defer_loading`, `strict`, ...). Sent only
+    /// to Claude models.
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub extra: Map<String, Value>,
 }
 
 impl Tool {
@@ -222,6 +241,7 @@ impl Tool {
             description,
             input_schema,
             cache_control: None,
+            extra: Map::new(),
         }
     }
 }
@@ -383,6 +403,10 @@ pub struct ChatResponse {
     pub content: Vec<ContentPart>,
     pub stop_reason: StopReason,
     pub usage: Usage,
+    /// Anthropic response fields 9Hub does not model (`safeguard_results`,
+    /// `context_management`, ...). Returned only to Anthropic-format clients.
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub extra: Map<String, Value>,
 }
 
 /// Provider-neutral streaming events. Block indexes are contiguous from 0 in
@@ -432,6 +456,13 @@ pub enum StreamEvent {
     },
     Usage {
         usage: Usage,
+    },
+    /// Fields of an Anthropic `message_delta` that 9Hub does not model, sent
+    /// before [`StreamEvent::Stop`]: inside `delta` (e.g. `safeguard_results`)
+    /// and next to it. Other client formats ignore it.
+    MessageExtra {
+        delta: Map<String, Value>,
+        message: Map<String, Value>,
     },
     Stop {
         stop_reason: StopReason,

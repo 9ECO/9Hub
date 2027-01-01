@@ -333,6 +333,7 @@ impl Builder {
         match self.messages.last_mut() {
             Some(m) if m.role == Role::Assistant => m.content.push(part),
             _ => self.messages.push(Message {
+                extra: Default::default(),
                 role: Role::Assistant,
                 content: vec![part],
             }),
@@ -353,6 +354,7 @@ impl Builder {
         match self.messages.last_mut() {
             Some(m) if self.last_was_tool && m.role == Role::User => m.content.extend(parts),
             _ => self.messages.push(Message {
+                extra: Default::default(),
                 role: Role::User,
                 content: parts,
             }),
@@ -364,6 +366,7 @@ impl Builder {
         match self.messages.last_mut() {
             Some(m) if self.last_was_tool && m.role == Role::User => m.content.push(part),
             _ => self.messages.push(Message {
+                extra: Default::default(),
                 role: Role::User,
                 content: vec![part],
             }),
@@ -1068,7 +1071,9 @@ impl StreamState {
     ) -> bool {
         self.header(id, model, out);
         match ev {
-            StreamEvent::Start { .. } | StreamEvent::Usage { .. } => {}
+            StreamEvent::Start { .. }
+            | StreamEvent::Usage { .. }
+            | StreamEvent::MessageExtra { .. } => {}
             StreamEvent::TextStart { index } => self.open(
                 *index,
                 OpenKind::Text {

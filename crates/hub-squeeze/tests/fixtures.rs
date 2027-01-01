@@ -142,10 +142,12 @@ fn request_for(tool: &str, input: Value, result: &str) -> ChatRequest {
         messages: vec![
             Message::user_text("please run it"),
             Message {
+                extra: Default::default(),
                 role: Role::Assistant,
                 content: vec![ContentPart::tool_use("toolu_1", tool, input)],
             },
             Message {
+                extra: Default::default(),
                 role: Role::User,
                 content: vec![ContentPart::tool_result(
                     "toolu_1",
@@ -412,6 +414,7 @@ fn multi_turn_conversation_stats() {
     for (i, fx) in FIXTURES.iter().enumerate() {
         let id = format!("toolu_{i}");
         messages.push(Message {
+            extra: Default::default(),
             role: Role::Assistant,
             content: vec![
                 ContentPart::text("running"),
@@ -419,6 +422,7 @@ fn multi_turn_conversation_stats() {
             ],
         });
         messages.push(Message {
+            extra: Default::default(),
             role: Role::User,
             content: vec![ContentPart::tool_result(
                 id,
@@ -498,6 +502,7 @@ fn aggregate_savings_report() {
 fn two_result_request() -> ChatRequest {
     let noisy = load("npm_install.txt");
     let call = |id: &str| Message {
+        extra: Default::default(),
         role: Role::Assistant,
         content: vec![ContentPart::tool_use(
             id,
@@ -512,11 +517,13 @@ fn two_result_request() -> ChatRequest {
             Message::user_text("install deps"),
             call("toolu_1"),
             Message {
+                extra: Default::default(),
                 role: Role::User,
                 content: vec![result("toolu_1")],
             },
             call("toolu_2"),
             Message {
+                extra: Default::default(),
                 role: Role::User,
                 content: vec![result("toolu_2"), ContentPart::text("go on")],
             },
@@ -596,6 +603,7 @@ fn cached_prefix_bytes_are_stable_from_turn_to_turn() {
     // Claude Code moves the marker to the newest turn.
     turn2.messages.push(Message::assistant_text("done"));
     turn2.messages.push(Message {
+        extra: Default::default(),
         role: Role::User,
         content: vec![ContentPart::text("thanks").with_cache_control(ephemeral())],
     });

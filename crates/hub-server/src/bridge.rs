@@ -268,6 +268,7 @@ pub(crate) async fn collect(mut s: Started, model: &str) -> Result<ChatResponse,
     Ok(ChatResponse {
         id,
         model: model.to_string(),
+        extra: Default::default(),
         content: vec![ContentPart::text(text)],
         stop_reason,
         usage,

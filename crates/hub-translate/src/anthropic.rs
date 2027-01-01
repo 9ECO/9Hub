@@ -57,6 +57,7 @@ pub(crate) fn decode_request(body: &Value) -> Result<ChatRequest> {
         let role = match get_str(m.get("role")) {
             Some("user") => Role::User,
             Some("assistant") => Role::Assistant,
+            Some("system") => Role::System,
             other => {
                 return Err(TranslateError::Invalid(format!(
                     "unknown message role `{}`",
@@ -64,9 +65,10 @@ pub(crate) fn decode_request(body: &Value) -> Result<ChatRequest> {
                 )))
             }
         };
-        req.messages.push(Message {
-            role,
-            content: decode_blocks(m.get("content")),
+        req.messages.push(if role == Role::System {
+            decode_system_message(m)
+        } else {
+            Message::new(role, decode_blocks(m.get("content")))
         });
     }
     if let Some(tools) = obj.get("tools").and_then(Value::as_array) {
@@ -81,6 +83,7 @@ pub(crate) fn decode_request(body: &Value) -> Result<ChatRequest> {
                 description: get_str(t.get("description")).map(str::to_string),
                 input_schema: schema.clone(),
                 cache_control: cache_control_of(t),
+                extra: unknown_fields(t, &["name", "description", "input_schema", "cache_control"]),
             });
         }
     }
@@ -112,7 +115,52 @@ pub(crate) fn decode_request(body: &Value) -> Result<ChatRequest> {
             req.extra.insert(k.clone(), v.clone());
         }
     }
+    // `adaptive` and newer modes have no IR form: kept verbatim for Claude models.
+    if let Some(t) = obj.get("thinking").filter(|t| {
+        !t.is_null() && !matches!(get_str(t.get("type")), None | Some("enabled" | "disabled"))
+    }) {
+        req.extra.insert("thinking".into(), t.clone());
+    }
     Ok(req)
+}
+
+/// Whether `model` is a Claude model. Only those get the Anthropic fields 9Hub does
+/// not model; other providers that speak this format may reject them.
+pub(crate) fn is_claude(model: &str) -> bool {
+    model.to_ascii_lowercase().contains("claude")
+}
+
+/// Fields of `v` that are not in `known`.
+fn unknown_fields(v: &Value, known: &[&str]) -> Map<String, Value> {
+    v.as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| !known.contains(&k.as_str()))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
+}
+
+/// A `role: "system"` entry of `messages`. Blocks other than text (tool changes) are
+/// kept verbatim, and so are its other fields (a per-turn `output_config`).
+fn decode_system_message(m: &Value) -> Message {
+    let content = match m.get("content") {
+        Some(Value::Array(blocks)) => blocks
+            .iter()
+            .map(|b| {
+                match get_str(b.get("type")) {
+                    Some("text") => decode_block(b),
+                    _ => None,
+                }
+                .unwrap_or_else(|| ContentPart::Raw { value: b.clone() })
+            })
+            .collect(),
+        other => decode_blocks(other),
+    };
+    Message {
+        role: Role::System,
+        content,
+        extra: unknown_fields(m, &["role", "content"]),
+    }
 }
 
 /// A block's `cache_control`, kept verbatim (null/absent → None).
@@ -172,7 +220,14 @@ fn decode_block(b: &Value) -> Option<ContentPart> {
             get_str(b.get("tool_use_id"))?,
             decode_blocks(b.get("content"))
                 .into_iter()
-                .filter(|p| matches!(p, ContentPart::Text { .. } | ContentPart::Image { .. }))
+                .filter(|p| {
+                    matches!(
+                        p,
+                        ContentPart::Text { .. }
+                            | ContentPart::Image { .. }
+                            | ContentPart::Raw { .. }
+                    )
+                })
                 .collect(),
             b.get("is_error").and_then(Value::as_bool).unwrap_or(false),
         ),
@@ -189,6 +244,8 @@ fn decode_block(b: &Value) -> Option<ContentPart> {
                 data: get_str(b.get("data"))?.to_string(),
             })
         }
+        // Result of Claude Code's tool search: names tools sent with `defer_loading`.
+        "tool_reference" => return Some(ContentPart::Raw { value: b.clone() }),
         // document, server tool blocks: not representable.
         _ => return None,
     };
@@ -227,7 +284,8 @@ fn encode_image(source: &ImageSource) -> Value {
     }
 }
 
-fn encode_block(p: &ContentPart) -> Option<Value> {
+/// `native`: the target is a Claude model, so verbatim blocks are kept.
+fn encode_block(p: &ContentPart, native: bool) -> Option<Value> {
     let mut block = match p {
         ContentPart::Text { text, .. } => {
             if text.is_empty() {
@@ -256,8 +314,15 @@ fn encode_block(p: &ContentPart) -> Option<Value> {
             b.insert("tool_use_id".into(), json!(sanitize_id(tool_use_id)));
             let inner: Vec<Value> = content
                 .iter()
-                .filter(|c| matches!(c, ContentPart::Text { .. } | ContentPart::Image { .. }))
-                .filter_map(encode_block)
+                .filter(|c| {
+                    matches!(
+                        c,
+                        ContentPart::Text { .. }
+                            | ContentPart::Image { .. }
+                            | ContentPart::Raw { .. }
+                    )
+                })
+                .filter_map(|c| encode_block(c, native))
                 .collect();
             if !inner.is_empty() {
                 b.insert("content".into(), Value::Array(inner));
@@ -278,6 +343,7 @@ fn encode_block(p: &ContentPart) -> Option<Value> {
         ContentPart::RedactedThinking { data } => {
             return Some(json!({"type": "redacted_thinking", "data": data}))
         }
+        ContentPart::Raw { value } => return native.then(|| value.clone()),
     };
     // Prompt-caching breakpoints pass through as-is: the client already
     // obeys Anthropic's limit of 4 per request.
@@ -290,20 +356,33 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
     body.insert("model".into(), json!(upstream_model));
 
     // Encode, drop empty messages, merge consecutive same-role messages.
-    let mut merged: Vec<(Role, Vec<Value>)> = Vec::new();
+    let native = is_claude(upstream_model);
+    let no_extra = Map::new();
+    let mut merged: Vec<(Role, Vec<Value>, &Map<String, Value>)> = Vec::new();
     for m in &req.messages {
-        let blocks: Vec<Value> = m.content.iter().filter_map(encode_block).collect();
-        if blocks.is_empty() {
+        // Only Claude models know mid-conversation system messages.
+        let (role, extra) = match m.role {
+            Role::System if !native => (Role::User, &no_extra),
+            r => (r, &m.extra),
+        };
+        let blocks: Vec<Value> = m
+            .content
+            .iter()
+            .filter_map(|p| encode_block(p, native))
+            .collect();
+        if blocks.is_empty() && extra.is_empty() {
             continue;
         }
         match merged.last_mut() {
-            Some((role, existing)) if *role == m.role => existing.extend(blocks),
-            _ => merged.push((m.role, blocks)),
+            Some((prev, existing, _)) if *prev == role && role != Role::System => {
+                existing.extend(blocks)
+            }
+            _ => merged.push((role, blocks, extra)),
         }
     }
     let messages: Vec<Value> = merged
         .into_iter()
-        .map(|(role, blocks)| {
+        .map(|(role, blocks, extra)| {
             let blocks = if role == Role::User {
                 // tool_result blocks must come first in a user message.
                 let (mut results, others): (Vec<Value>, Vec<Value>) = blocks
@@ -317,8 +396,12 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
             let role = match role {
                 Role::User => "user",
                 Role::Assistant => "assistant",
+                Role::System => "system",
             };
-            json!({"role": role, "content": blocks})
+            let mut m = extra.clone();
+            m.insert("role".into(), json!(role));
+            m.insert("content".into(), Value::Array(blocks));
+            Value::Object(m)
         })
         .collect();
 
@@ -384,7 +467,7 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
             .tools
             .iter()
             .map(|t| {
-                let mut o = Map::new();
+                let mut o = if native { t.extra.clone() } else { Map::new() };
                 o.insert("name".into(), json!(t.name));
                 if let Some(d) = &t.description {
                     o.insert("description".into(), json!(d));
@@ -412,6 +495,14 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
         }
     }
     merge_extra(&mut body, req, WireFormat::AnthropicMessages);
+    if !native {
+        // Other providers on this wire do not know `adaptive` thinking, and
+        // `safeguards` (paths, permission rules) is meant for Anthropic's check only.
+        body.remove("safeguards");
+        if thinking_budget.is_none() {
+            body.remove("thinking");
+        }
+    }
     Ok(Value::Object(body))
 }
 
@@ -465,6 +556,19 @@ pub(crate) fn decode_response(body: &Value) -> Result<ChatResponse> {
         content,
         stop_reason: map_stop_reason(get_str(body.get("stop_reason")).unwrap_or("end_turn")),
         usage: body.get("usage").map(decode_usage).unwrap_or_default(),
+        extra: unknown_fields(
+            body,
+            &[
+                "id",
+                "type",
+                "role",
+                "model",
+                "content",
+                "stop_reason",
+                "stop_sequence",
+                "usage",
+            ],
+        ),
     })
 }
 
@@ -479,10 +583,10 @@ pub(crate) fn encode_response(resp: &ChatResponse) -> Value {
                 "thinking": text,
                 "signature": signature.clone().unwrap_or_default(),
             })),
-            other => encode_block(other),
+            other => encode_block(other, false),
         })
         .collect();
-    json!({
+    let mut body = json!({
         "id": resp.id,
         "type": "message",
         "role": "assistant",
@@ -491,5 +595,21 @@ pub(crate) fn encode_response(resp: &ChatResponse) -> Value {
         "stop_reason": stop_reason_str(resp.stop_reason),
         "stop_sequence": null,
         "usage": encode_usage(&resp.usage),
-    })
+    });
+    if let Some(o) = body.as_object_mut() {
+        for (k, v) in &resp.extra {
+            o.entry(k.clone()).or_insert_with(|| v.clone());
+        }
+    }
+    body
+}
+
+/// Fields of a `message_delta` event that the IR does not model: `(inside delta, next to it)`.
+pub(crate) fn message_delta_extra(v: &Value) -> (Map<String, Value>, Map<String, Value>) {
+    (
+        v.get("delta")
+            .map(|d| unknown_fields(d, &["stop_reason", "stop_sequence"]))
+            .unwrap_or_default(),
+        unknown_fields(v, &["type", "delta", "usage"]),
+    )
 }

@@ -334,6 +334,7 @@ fn ctx_with_custom_tool() -> ResponsesContext {
 #[test]
 fn response_restores_custom_and_namespaced_tools() {
     let resp = ChatResponse {
+        extra: Default::default(),
         id: "msg_1".into(),
         model: "claude-x".into(),
         content: vec![
@@ -394,6 +395,7 @@ fn response_restores_custom_and_namespaced_tools() {
 fn tool_call_round_trip() {
     let ctx = ctx_with_custom_tool();
     let resp = ChatResponse {
+        extra: Default::default(),
         id: "msg_1".into(),
         model: "claude-x".into(),
         content: vec![

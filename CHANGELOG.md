@@ -7,6 +7,16 @@ configuration.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Claude Code's auto mode works through 9Hub.** The API's safety verdicts (`safeguard_results`) now
+  reach Claude Code, streaming and not. Without them it refuses risky commands, and its own fallback
+  check ends on 16 February 2027. System messages inside a conversation no longer fail with a 400, and
+  Claude models also receive `adaptive` thinking, `defer_loading` and `tool_reference` as sent.
+  Claude models only: other models have no such check. A command into which Secret Shield puts a real
+  secret back loses its verdict, so auto mode denies it. See
+  [ADR-023](.10x/adrs/023-claude-code-auto-mode.md); `scripts/smoke-auto-mode.sh` tests it with your key.
+
 ## [0.4.0] - 2026-12-31
 
 ### Changed

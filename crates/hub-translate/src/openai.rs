@@ -51,6 +51,7 @@ pub(crate) fn decode_request(body: &Value) -> Result<ChatRequest> {
             let name = get_str(f.get("name"))
                 .ok_or_else(|| TranslateError::Invalid("tool function without name".into()))?;
             req.tools.push(Tool {
+                extra: Default::default(),
                 name: name.to_string(),
                 description: get_str(f.get("description")).map(str::to_string),
                 input_schema: f
@@ -118,6 +119,7 @@ fn decode_messages(msgs: &[Value], req: &mut ChatRequest) -> Result<()> {
                 match req.messages.last_mut() {
                     Some(last) if last_was_tool => last.content.extend(content),
                     _ => req.messages.push(Message {
+                        extra: Default::default(),
                         role: Role::User,
                         content,
                     }),
@@ -155,6 +157,7 @@ fn decode_messages(msgs: &[Value], req: &mut ChatRequest) -> Result<()> {
                     }
                 }
                 req.messages.push(Message {
+                    extra: Default::default(),
                     role: Role::Assistant,
                     content,
                 });
@@ -174,6 +177,7 @@ fn decode_messages(msgs: &[Value], req: &mut ChatRequest) -> Result<()> {
                 match req.messages.last_mut() {
                     Some(last) if last_was_tool => last.content.push(part),
                     _ => req.messages.push(Message {
+                        extra: Default::default(),
                         role: Role::User,
                         content: vec![part],
                     }),
@@ -235,7 +239,7 @@ pub(crate) fn encode_request(req: &ChatRequest, upstream_model: &str) -> Result<
     }
     for m in &req.messages {
         match m.role {
-            Role::User => encode_user(m, &mut messages),
+            Role::User | Role::System => encode_user(m, &mut messages),
             Role::Assistant => encode_assistant(m, &mut messages),
         }
     }
@@ -476,6 +480,7 @@ pub(crate) fn decode_response(body: &Value) -> Result<ChatResponse> {
         stop_reason = StopReason::ToolUse;
     }
     Ok(ChatResponse {
+        extra: Default::default(),
         id: get_str(body.get("id"))
             .map(str::to_string)
             .unwrap_or_else(|| format!("chatcmpl-{}", crate::util::short_id())),

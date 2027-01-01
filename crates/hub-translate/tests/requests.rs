@@ -469,8 +469,36 @@ fn invalid_requests() {
     assert!(matches!(
         decode_request(
             AN,
-            &json!({"model": "m", "messages": [{"role": "system", "content": "x"}]})
+            &json!({"model": "m", "messages": [{"role": "wizard", "content": "x"}]})
         ),
         Err(TranslateError::Invalid(_))
     ));
+}
+
+/// Claude Code sends reminders as `role: "system"` inside `messages` (ADR-023).
+#[test]
+fn mid_conversation_system_messages() {
+    let req = decode_request(
+        AN,
+        &json!({"model": "m", "max_tokens": 9, "messages": [
+            {"role": "user", "content": "hi"},
+            {"role": "system", "content": "reminder"},
+            {"role": "system", "content": [], "output_config": {"effort": "high"}}
+        ]}),
+    )
+    .unwrap();
+    let claude = encode_request(AN, &req, "claude-opus-5-6").unwrap();
+    assert_eq!(claude["messages"][1]["role"], "system");
+    assert_eq!(claude["messages"][2]["output_config"]["effort"], "high");
+    let other = encode_request(AN, &req, "MiniMax-M3").unwrap();
+    assert_eq!(
+        other["messages"],
+        json!([{"role": "user", "content": [
+            {"type": "text", "text": "hi"}, {"type": "text", "text": "reminder"}]}])
+    );
+    let openai = encode_request(OA, &req, "gpt-x").unwrap();
+    assert_eq!(openai["messages"].as_array().unwrap().len(), 2);
+    assert_eq!(openai["messages"][1]["role"], "user");
+    let gemini = encode_request(WireFormat::Gemini, &req, "gemini-x").unwrap();
+    assert_eq!(gemini["contents"].as_array().unwrap().len(), 1);
 }
