@@ -22,7 +22,7 @@ Fallback inteligente, várias chaves por provedor, roteamento explicável e meno
 
 [Início rápido](#quick-start) · [Recursos](#features) · [Equipe / VPS](#run-it-for-your-team-vps--docker) · [Ferramentas suportadas](#supported-tools) · [Provedores](#providers) · [FAQ](#faq) · [Changelog](../../CHANGELOG.md)
 
-[🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · 🇧🇷 **Português (Brasil)** · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · [🇮🇩 Bahasa Indonesia](README.id.md)
+[🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · 🇧🇷 **Português (Brasil)** · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · [🇮🇩 Bahasa Indonesia](README.id.md) · [🇹🇭 ภาษาไทย](README.th.md) · [🇵🇭 Filipino](README.fil.md)
 
 ![App desktop do 9Hub: visão geral](../../docs/images/overview.png)
 
