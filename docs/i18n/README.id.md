@@ -22,7 +22,7 @@ Fallback cerdas, banyak key per penyedia, routing yang bisa dijelaskan, dan lebi
 
 [Mulai cepat](#quick-start) · [Fitur](#features) · [Tim / VPS](#run-it-for-your-team-vps--docker) · [Tool yang didukung](#supported-tools) · [Penyedia](#providers) · [FAQ](#faq) · [Changelog](../../CHANGELOG.md)
 
-[🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · 🇮🇩 **Bahasa Indonesia**
+[🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · 🇮🇩 **Bahasa Indonesia** · [🇹🇭 ภาษาไทย](README.th.md) · [🇵🇭 Filipino](README.fil.md)
 
 ![Aplikasi desktop 9Hub: ringkasan](../../docs/images/overview.png)
 

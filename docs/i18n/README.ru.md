@@ -22,7 +22,7 @@
 
 [Быстрый старт](#quick-start) · [Возможности](#features) · [Команда / VPS](#run-it-for-your-team-vps--docker) · [Поддерживаемые инструменты](#supported-tools) · [Провайдеры](#providers) · [FAQ](#faq) · [Changelog](../../CHANGELOG.md)
 
-[🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · 🇷🇺 **Русский** · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · [🇮🇩 Bahasa Indonesia](README.id.md)
+[🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · 🇷🇺 **Русский** · [🇩🇪 Deutsch](README.de.md) · [🇫🇷 Français](README.fr.md) · [🇻🇳 Tiếng Việt](README.vi.md) · [🇮🇩 Bahasa Indonesia](README.id.md) · [🇹🇭 ภาษาไทย](README.th.md) · [🇵🇭 Filipino](README.fil.md)
 
 ![Десктопное приложение 9Hub: обзор](../../docs/images/overview.png)
 

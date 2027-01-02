@@ -22,7 +22,7 @@ Fallback intelligent, plusieurs clés par fournisseur, routage explicable et moi
 
 [Démarrage rapide](#quick-start) · [Fonctionnalités](#features) · [Équipe / VPS](#run-it-for-your-team-vps--docker) · [Outils pris en charge](#supported-tools) · [Fournisseurs](#providers) · [FAQ](#faq) · [Changelog](../../CHANGELOG.md)
 
-[🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · 🇫🇷 **Français** · [🇻🇳 Tiếng Việt](README.vi.md) · [🇮🇩 Bahasa Indonesia](README.id.md)
+[🇬🇧 English](../../README.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇷🇺 Русский](README.ru.md) · [🇩🇪 Deutsch](README.de.md) · 🇫🇷 **Français** · [🇻🇳 Tiếng Việt](README.vi.md) · [🇮🇩 Bahasa Indonesia](README.id.md) · [🇹🇭 ภาษาไทย](README.th.md) · [🇵🇭 Filipino](README.fil.md)
 
 ![Application de bureau 9Hub : vue d'ensemble](../../docs/images/overview.png)
 

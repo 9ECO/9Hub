@@ -14,6 +14,7 @@ configuration.
   and formatting in Zed's `settings.json` and in the YAML files are kept. Zed still needs the hub key
   pasted once, because it only reads keys from the system keychain. See
   [Client setup](docs/clients.md) and [ADR-023](.10x/adrs/023-zed-goose-aider-connect.md).
+- README translations in Thai (ภาษาไทย) and Filipino, for 12 languages besides English.
 
 ## [0.4.1] - 2027-01-01
 
