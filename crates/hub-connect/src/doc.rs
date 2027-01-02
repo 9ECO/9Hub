@@ -5,7 +5,7 @@ use crate::fsutil;
 use crate::ojson::J;
 use crate::{ConnectError, Result};
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use toml_edit::{DocumentMut, Item, Table, Value};
 
 /// A key path inside a config document, e.g. `["env", "ANTHROPIC_BASE_URL"]`.
@@ -47,6 +47,19 @@ pub struct State {
     /// Containers (objects/tables) 9Hub created; removed on disconnect if
     /// they end up empty.
     pub created: Vec<KeyPath>,
+    /// The config file itself did not exist before 9Hub wrote it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub created_file: bool,
+    /// Extra files written whole by 9Hub, with what they held before.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub owned: Vec<OwnedPrev>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct OwnedPrev {
+    pub path: PathBuf,
+    /// `None`: the file did not exist before 9Hub wrote it.
+    pub previous: Option<String>,
 }
 
 impl State {
@@ -91,7 +104,7 @@ pub trait ConfigDoc {
     fn render(&self) -> String;
 }
 
-fn shape_err(file: &str, path: &[String]) -> ConnectError {
+pub(crate) fn shape_err(file: &str, path: &[String]) -> ConnectError {
     ConnectError::Parse {
         path: file.to_string(),
         message: format!("expected an object/table at `{}`", path.join(".")),

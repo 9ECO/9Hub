@@ -9,6 +9,11 @@ configuration.
 
 ### Added
 
+- **`9hub connect zed`, `goose` and `aider`** now write the configuration themselves, with model
+  mapping, a backup and a full `disconnect`; before, they printed steps to follow by hand. Comments
+  and formatting in Zed's `settings.json` and in the YAML files are kept. Zed still needs the hub key
+  pasted once, because it only reads keys from the system keychain. See
+  [Client setup](docs/clients.md) and [ADR-023](.10x/adrs/023-zed-goose-aider-connect.md).
 - README translations in Thai (ภาษาไทย) and Filipino, for 12 languages besides English.
 
 ## [0.4.1] - 2027-01-01

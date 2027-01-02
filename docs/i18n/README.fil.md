@@ -549,10 +549,12 @@ sa likod ng anumang TLS reverse proxy, gamit ang systemd unit sa
 | **Qwen Code** | Auto + model mapping | Nagdaragdag ng `modelProviders.openai` entry, pinipili ang OpenAI auth type at itinatakda ang `model.name` sa `~/.qwen/settings.json`. |
 | **Factory Droid** | Auto + model mapping | Nagdaragdag ng hanggang tatlong `9Hub · <model>` entry sa `customModels` sa `~/.factory/settings.json`. |
 | **DeepSeek Harness** | Auto | Itinatakda ang `DEEPSEEK_BASE_URL` at `DEEPSEEK_API_KEY` sa `~/.dsh/.env` (`9hub connect dsh`). Anthropic Messages ang gamit ng DeepSeek route nito; i-map ang `deepseek-*` gamit ang `model_map`. |
+| **Zed** | Auto + model mapping | Nagdaragdag ng `9Hub` provider at default na model sa `settings.json` ng Zed nang hindi ginagalaw ang mga comment. I-paste ang hub key nang isang beses sa Settings → AI → LLM Providers. |
+| **Goose** | Auto + model mapping | Nagdaragdag ng `custom_9hub` provider at pinipili ito gamit ang `GOOSE_PROVIDER` at `GOOSE_MODEL` sa `~/.config/goose/config.yaml`. |
+| **Aider** | Auto + model mapping | Itinatakda ang `openai-api-base`, `openai-api-key` at `model` (opsyonal ang `weak-model`) sa `~/.aider.conf.yml`. |
 | **Cline**, **Roo Code**, **Kilo Code** | Manwal | OpenAI Compatible provider na may base URL na `http://127.0.0.1:31391/v1` at ang `sk-hub-…` key mo. Nasa storage ng editor ang mga setting ng mga extension na ito, kaya hindi namin maisusulat ang mga iyon. |
 | **Continue** | Manwal | Isang `provider: openai` na model na may `apiBase` sa `~/.continue/config.yaml`. |
-| **Zed** | Manwal | `language_models.openai_compatible` sa settings ng Zed; ilagay ang key sa Agent Panel. |
-| **Crush**, **Goose**, **Aider** | Manwal | Custom completions provider (`crushrc`), OpenAI provider na may `OPENAI_HOST` (`goose configure`), o `openai-api-base` + `openai/<model>` (aider). |
+| **Crush** | Manwal | Custom completions provider sa `crushrc`. |
 | **Codex CLI** | Auto + model mapping | Nagdaragdag ng `[model_providers.9hub]` provider na may `wire_api = "responses"` pati `model_provider` at `model` sa `~/.codex/config.toml`. Nakikipag-usap ang Codex sa OpenAI **Responses API** ng 9Hub (`/v1/responses`), na nagra-route sa anumang provider. |
 | **Cursor** | Hindi suportado | Tinatawag ng Cursor ang mga custom endpoint mula sa sarili nitong mga server, kaya hindi nito maabot ang hub sa `127.0.0.1`. Hindi suportado at hindi inirerekomenda ang paglalantad ng 9Hub sa internet. |
 
@@ -757,8 +759,8 @@ Tingnan ang [Privacy at seguridad](#privacy--security).
 
 ### Aling mga tool ang gumagana?
 
-Awtomatikong kumokonekta ang Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid at DeepSeek Harness. May ilang manwal na hakbang ang Cline, Roo
-Code, Kilo Code, Continue, Zed, Crush, Goose at Aider na ipi-print ng 9Hub
+Awtomatikong kumokonekta ang Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness, Zed, Goose at Aider. May ilang manwal na hakbang ang Cline, Roo
+Code, Kilo Code, Continue at Crush na ipi-print ng 9Hub
 para sa iyo. Gagana rin ang anumang ibang gumagamit ng OpenAI Chat Completions, OpenAI Responses API o Anthropic
 Messages. Hindi gumagana ang Cursor, dahil tinatawag nito ang mga custom endpoint mula sa sarili nitong mga server.
 Tingnan ang [Mga suportadong tool](#supported-tools).

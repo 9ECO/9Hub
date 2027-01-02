@@ -549,10 +549,12 @@ docker compose exec 9hub 9hub user add admin --owner
 | **Qwen Code** | อัตโนมัติ + จับคู่โมเดล | เพิ่มรายการ `modelProviders.openai` เลือกการยืนยันตัวตนแบบ OpenAI และตั้ง `model.name` ใน `~/.qwen/settings.json` |
 | **Factory Droid** | อัตโนมัติ + จับคู่โมเดล | เพิ่มรายการ `9Hub · <model>` ได้สูงสุดสามรายการใน `customModels` ของ `~/.factory/settings.json` |
 | **DeepSeek Harness** | อัตโนมัติ | ตั้ง `DEEPSEEK_BASE_URL` และ `DEEPSEEK_API_KEY` ใน `~/.dsh/.env` (`9hub connect dsh`) เส้นทาง DeepSeek ของมันใช้ Anthropic Messages ให้จับคู่ `deepseek-*` ด้วย `model_map` |
+| **Zed** | อัตโนมัติ + จับคู่โมเดล | เพิ่ม provider `9Hub` และโมเดลเริ่มต้นใน `settings.json` ของ Zed โดยคงคอมเมนต์ไว้ วาง key ของ hub ครั้งเดียวที่ Settings → AI → LLM Providers |
+| **Goose** | อัตโนมัติ + จับคู่โมเดล | เพิ่ม provider `custom_9hub` และเลือกใช้ผ่าน `GOOSE_PROVIDER` และ `GOOSE_MODEL` ใน `~/.config/goose/config.yaml` |
+| **Aider** | อัตโนมัติ + จับคู่โมเดล | ตั้ง `openai-api-base`, `openai-api-key` และ `model` (เลือกตั้ง `weak-model` ได้) ใน `~/.aider.conf.yml` |
 | **Cline**, **Roo Code**, **Kilo Code** | ทำเอง | ใช้ provider แบบ OpenAI Compatible กับ base URL `http://127.0.0.1:31391/v1` และ key `sk-hub-…` ของคุณ ส่วนขยายเหล่านี้เก็บการตั้งค่าไว้ในพื้นที่จัดเก็บของ editor เราจึงเขียนให้ไม่ได้ |
 | **Continue** | ทำเอง | โมเดล `provider: openai` พร้อม `apiBase` ใน `~/.continue/config.yaml` |
-| **Zed** | ทำเอง | `language_models.openai_compatible` ในการตั้งค่าของ Zed และใส่ key ใน Agent Panel |
-| **Crush**, **Goose**, **Aider** | ทำเอง | provider แบบ completions ที่กำหนดเอง (`crushrc`), provider OpenAI พร้อม `OPENAI_HOST` (`goose configure`) หรือ `openai-api-base` + `openai/<model>` (aider) |
+| **Crush** | ทำเอง | provider แบบ completions ที่กำหนดเองใน `crushrc` |
 | **Codex CLI** | อัตโนมัติ + จับคู่โมเดล | เพิ่ม provider `[model_providers.9hub]` พร้อม `wire_api = "responses"` รวมถึง `model_provider` และ `model` ใน `~/.codex/config.toml` Codex คุยกับ OpenAI **Responses API** ของ 9Hub (`/v1/responses`) ซึ่งส่งต่อไปยังผู้ให้บริการรายใดก็ได้ |
 | **Cursor** | ไม่รองรับ | Cursor เรียก endpoint ที่กำหนดเองจากเซิร์ฟเวอร์ของ Cursor จึงเข้าถึง hub บน `127.0.0.1` ไม่ได้ เราไม่รองรับและไม่แนะนำให้เปิด 9Hub สู่อินเทอร์เน็ต |
 
@@ -758,8 +760,8 @@ claude login                      # the vendor's own sign-in, once
 
 ### ใช้กับเครื่องมือใดได้บ้าง?
 
-Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid และ DeepSeek Harness เชื่อมต่ออัตโนมัติ ส่วน Cline, Roo
-Code, Kilo Code, Continue, Zed, Crush, Goose และ Aider ต้องทำเองไม่กี่ขั้นตอน ซึ่ง 9Hub จะพิมพ์
+Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness, Zed, Goose และ Aider เชื่อมต่ออัตโนมัติ ส่วน Cline, Roo
+Code, Kilo Code, Continue และ Crush ต้องทำเองไม่กี่ขั้นตอน ซึ่ง 9Hub จะพิมพ์
 ให้คุณ เครื่องมืออื่นใดที่ใช้ OpenAI Chat Completions, OpenAI Responses API หรือ Anthropic
 Messages ก็ใช้ได้เช่นกัน ยกเว้น Cursor เพราะเรียก endpoint ที่กำหนดเองจากเซิร์ฟเวอร์ของตัวเอง
 ดู[เครื่องมือที่รองรับ](#supported-tools)

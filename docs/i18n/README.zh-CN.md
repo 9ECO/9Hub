@@ -457,10 +457,12 @@ compose 文件会拉取 `ghcr.io/9eco/9hub`（linux/amd64 和 linux/arm64；在 
 | **Qwen Code** | 自动 + 模型映射 | 在 `~/.qwen/settings.json` 中添加 `modelProviders.openai` 条目，选择 OpenAI 认证类型并设置 `model.name`。 |
 | **Factory Droid** | 自动 + 模型映射 | 在 `~/.factory/settings.json` 的 `customModels` 中添加最多三个 `9Hub · <model>` 条目。 |
 | **DeepSeek Harness** | 自动 | 在 `~/.dsh/.env` 中设置 `DEEPSEEK_BASE_URL` 和 `DEEPSEEK_API_KEY`（`9hub connect dsh`）。其 DeepSeek 路由使用 Anthropic Messages；可用 `model_map` 映射 `deepseek-*`。 |
+| **Zed** | 自动 + 模型映射 | 在 Zed 的 `settings.json` 中添加 `9Hub` provider 和默认模型，保留注释。hub 密钥只需在 Settings → AI → LLM Providers 中粘贴一次。 |
+| **Goose** | 自动 + 模型映射 | 添加 `custom_9hub` provider，并在 `~/.config/goose/config.yaml` 中用 `GOOSE_PROVIDER` 和 `GOOSE_MODEL` 选中它。 |
+| **Aider** | 自动 + 模型映射 | 在 `~/.aider.conf.yml` 中设置 `openai-api-base`、`openai-api-key` 和 `model`（可选 `weak-model`）。 |
 | **Cline**、**Roo Code**、**Kilo Code** | 手动 | OpenAI Compatible provider，base URL 为 `http://127.0.0.1:31391/v1`，配上你的 `sk-hub-…` 密钥。这些扩展把设置存在编辑器存储里，我们无法写入。 |
 | **Continue** | 手动 | 在 `~/.continue/config.yaml` 中添加一个带 `apiBase` 的 `provider: openai` 模型。 |
-| **Zed** | 手动 | Zed 设置中的 `language_models.openai_compatible`；密钥在 Agent Panel 中填写。 |
-| **Crush**、**Goose**、**Aider** | 手动 | 自定义 completions provider（`crushrc`）、带 `OPENAI_HOST` 的 OpenAI provider（`goose configure`），或 `openai-api-base` + `openai/<model>`（aider）。 |
+| **Crush** | 手动 | `crushrc` 中的自定义 completions provider。 |
 | **Codex CLI** | 自动 + 模型映射 | 在 `~/.codex/config.toml` 中添加 `wire_api = "responses"` 的 `[model_providers.9hub]` provider，以及 `model_provider` 和 `model`。Codex 使用 9Hub 的 OpenAI **Responses API**（`/v1/responses`），可路由到任意服务商。 |
 | **Cursor** | 不支持 | Cursor 从它自己的服务器调用自定义端点，因此无法访问位于 `127.0.0.1` 的 hub。不支持也不建议把 9Hub 暴露到公网。 |
 
@@ -637,8 +639,8 @@ claude login                      # the vendor's own sign-in, once
 
 ### 哪些工具可以用？
 
-Claude Code、Codex CLI、OpenCode、Qwen Code、Factory Droid 和 DeepSeek Harness 可以自动连接。Cline、Roo Code、
-Kilo Code、Continue、Zed、Crush、Goose 和 Aider 需要几个手动步骤，9Hub 会把步骤打印出来。
+Claude Code、Codex CLI、OpenCode、Qwen Code、Factory Droid、DeepSeek Harness、Zed、Goose 和 Aider 可以自动连接。Cline、Roo Code、
+Kilo Code、Continue 和 Crush 需要几个手动步骤，9Hub 会把步骤打印出来。
 其他支持 OpenAI Chat Completions、OpenAI Responses API 或 Anthropic Messages 的工具也能用。
 Cursor 不行，因为它从自己的服务器调用自定义端点。参见[支持的工具](#supported-tools)。
 

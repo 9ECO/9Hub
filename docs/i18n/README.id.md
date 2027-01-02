@@ -477,10 +477,12 @@ Backup, upgrade, rotasi key, dan firewall: [docs/server-mode.md](../../docs/serv
 | **Qwen Code** | Otomatis + pemetaan model | Menambahkan entri `modelProviders.openai`, memilih tipe autentikasi OpenAI, dan menyetel `model.name` di `~/.qwen/settings.json`. |
 | **Factory Droid** | Otomatis + pemetaan model | Menambahkan hingga tiga entri `9Hub · <model>` ke `customModels` di `~/.factory/settings.json`. |
 | **DeepSeek Harness** | Otomatis | Mengatur `DEEPSEEK_BASE_URL` dan `DEEPSEEK_API_KEY` di `~/.dsh/.env` (`9hub connect dsh`). Rute DeepSeek-nya memakai Anthropic Messages; petakan `deepseek-*` dengan `model_map`. |
+| **Zed** | Otomatis + pemetaan model | Menambahkan provider `9Hub` dan model default ke `settings.json` Zed, komentar tetap utuh. Tempel key hub sekali saja di Settings → AI → LLM Providers. |
+| **Goose** | Otomatis + pemetaan model | Menambahkan provider `custom_9hub` dan memilihnya lewat `GOOSE_PROVIDER` dan `GOOSE_MODEL` di `~/.config/goose/config.yaml`. |
+| **Aider** | Otomatis + pemetaan model | Mengatur `openai-api-base`, `openai-api-key`, dan `model` (opsional `weak-model`) di `~/.aider.conf.yml`. |
 | **Cline**, **Roo Code**, **Kilo Code** | Manual | Provider OpenAI Compatible dengan base URL `http://127.0.0.1:31391/v1` dan key `sk-hub-…` Anda. Ekstensi-ekstensi ini menyimpan pengaturan di penyimpanan editor, jadi kami tidak bisa menuliskannya. |
 | **Continue** | Manual | Model `provider: openai` dengan `apiBase` di `~/.continue/config.yaml`. |
-| **Zed** | Manual | `language_models.openai_compatible` di pengaturan Zed; key diisi di Agent Panel. |
-| **Crush**, **Goose**, **Aider** | Manual | Provider completions kustom (`crushrc`), provider OpenAI dengan `OPENAI_HOST` (`goose configure`), atau `openai-api-base` + `openai/<model>` (aider). |
+| **Crush** | Manual | Provider completions kustom di `crushrc`. |
 | **Codex CLI** | Otomatis + pemetaan model | Menambahkan provider `[model_providers.9hub]` dengan `wire_api = "responses"` serta `model_provider` dan `model` ke `~/.codex/config.toml`. Codex berbicara dengan OpenAI **Responses API** milik 9Hub (`/v1/responses`), yang me-routing ke penyedia mana pun. |
 | **Cursor** | Tidak didukung | Cursor memanggil endpoint kustom dari server miliknya sendiri, jadi hub di `127.0.0.1` tidak bisa dijangkau Cursor. Membuka 9Hub ke internet tidak didukung dan tidak disarankan. |
 
@@ -674,8 +676,8 @@ Lihat [Privasi & keamanan](#privacy--security).
 
 ### Tool apa saja yang bisa dipakai?
 
-Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, dan DeepSeek Harness terhubung otomatis. Cline, Roo
-Code, Kilo Code, Continue, Zed, Crush, Goose, dan Aider butuh beberapa langkah manual yang dicetakkan
+Claude Code, Codex CLI, OpenCode, Qwen Code, Factory Droid, DeepSeek Harness, Zed, Goose, dan Aider terhubung otomatis. Cline, Roo
+Code, Kilo Code, Continue, dan Crush butuh beberapa langkah manual yang dicetakkan
 9Hub untuk Anda. Tool lain apa pun yang berbicara OpenAI Chat Completions, OpenAI Responses API, atau Anthropic
 Messages juga bisa. Cursor tidak, karena ia memanggil endpoint kustom dari servernya sendiri.
 Lihat [Tool yang didukung](#supported-tools).
