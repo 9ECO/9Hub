@@ -7,6 +7,10 @@ configuration.
 
 ## [Unreleased]
 
+### Added
+
+- README translations in Thai (ภาษาไทย) and Filipino, for 12 languages besides English.
+
 ## [0.4.1] - 2027-01-01
 
 ### Fixed
